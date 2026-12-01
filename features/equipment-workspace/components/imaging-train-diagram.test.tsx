@@ -21,6 +21,12 @@ describe("imaging train diagram", () => {
       "catadioptric",
     );
     expect(classifyOpticalDesign("Newtonian reflector")).toBe("reflector");
+    expect(classifyOpticalDesign("Corrected Dall-Kirkham reflector")).toBe(
+      "generic",
+    );
+    expect(classifyOpticalDesign("Rowe-Ackermann Schmidt astrograph")).toBe(
+      "generic",
+    );
     expect(classifyOpticalDesign(null)).toBe("generic");
   });
 
@@ -42,6 +48,32 @@ describe("imaging train diagram", () => {
     expect(screen.getByText("Effective focal length")).toBeInTheDocument();
     expect(screen.getByText("Sensor")).toBeInTheDocument();
     expect(screen.getByText("Image scale")).toBeInTheDocument();
+  });
+
+  it("shows side focus only while the Newtonian preset is selected", () => {
+    const preset = {
+      ...fieldOfViewCatalogueFixture.telescopes[0]!,
+      opticalDesign: "Newtonian reflector",
+    };
+    const state = equipmentConfigurationReducer(
+      createEquipmentConfiguration(fieldOfViewCatalogueFixture),
+      { type: "telescope-preset", preset },
+    );
+    const { rerender } = render(<ImagingTrainDiagram state={state} />);
+    expect(screen.getByRole("img")).toHaveAccessibleName(/side-mounted sensor/);
+    expect(screen.getByText("diagonal mirror")).toBeInTheDocument();
+    rerender(
+      <ImagingTrainDiagram
+        state={equipmentConfigurationReducer(state, {
+          type: "telescope-mode",
+          mode: "manual",
+        })}
+      />,
+    );
+    expect(screen.getByRole("img")).toHaveAccessibleName(
+      /optical cutaway is unavailable/,
+    );
+    expect(screen.queryByText("diagonal mirror")).toBeNull();
   });
 
   it("uses a distinct folded light path for a Schmidt-Cassegrain", () => {

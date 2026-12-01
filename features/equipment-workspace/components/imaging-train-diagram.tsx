@@ -19,8 +19,9 @@ export function classifyOpticalDesign(
   opticalDesign: string | null | undefined,
 ): OpticalDesignFamily {
   const design = opticalDesign?.toLowerCase() ?? "";
-  if (/schmidt|cassegrain|maksutov|edgehd/.test(design)) return "catadioptric";
-  if (/newton|reflector|ritchey|dall-kirkham/.test(design)) return "reflector";
+  if (/schmidt.cassegrain|maksutov.cassegrain|edgehd/.test(design))
+    return "catadioptric";
+  if (/newton/.test(design)) return "reflector";
   if (/refractor|doublet|triplet|petzval|apochromat/.test(design))
     return "refractor";
   return "generic";
@@ -35,82 +36,152 @@ const format = (value: number, digits = 2) =>
 function TelescopeOptics({
   family,
   sensorX,
+  sensorY,
 }: {
   family: OpticalDesignFamily;
   sensorX: number;
+  sensorY: number;
 }) {
-  if (family === "catadioptric") {
-    return (
-      <g data-light-path="catadioptric">
-        <path className={styles.tube} d="M58 38 H315 M58 154 H315" />
-        <path className={styles.corrector} d="M64 40 Q48 96 64 152" />
-        <path className={styles.primaryMirror} d="M304 43 Q334 96 304 149" />
-        <path className={styles.secondaryMirror} d="M91 79 Q108 96 91 113" />
-        <circle className={styles.primaryOpening} cx="312" cy="96" r="10" />
-        <path
-          className={styles.lightPath}
-          d={`M20 58 L302 58 L99 88 L312 94 L${sensorX} 96`}
-        />
-        <path
-          className={styles.lightPathSecondary}
-          d={`M20 134 L302 134 L99 104 L312 98 L${sensorX} 96`}
-        />
-        <text className={styles.opticLabel} x="76" y="28">
-          corrector + secondary
-        </text>
-        <text className={styles.opticLabel} x="270" y="28">
-          primary mirror
-        </text>
-      </g>
-    );
+  switch (family) {
+    case "refractor":
+      return (
+        <g data-light-path="refractor">
+          <path
+            className={styles.tube}
+            d="M210 58 H263 L278 64 H481 L510 78 H575 V83 H507 L478 70 H274 L260 65 H210 Z M210 142 H263 L278 136 H481 L510 122 H575 V117 H507 L478 130 H274 L260 135 H210 Z"
+          />
+          <path
+            className={styles.optic}
+            d="M253 65 Q234 100 253 135 Q272 100 253 65 Z"
+          />
+          <path className={styles.ray} d={`M148 76 H253 L${sensorX} 100`} />
+          <path
+            className={styles.ray}
+            transform="translate(196 76)"
+            d="M-5 -3 L0 0 L-5 3"
+          />
+          <path className={styles.ray} d={`M148 124 H253 L${sensorX} 100`} />
+          <path
+            className={styles.ray}
+            transform="translate(196 124)"
+            d="M-5 -3 L0 0 L-5 3"
+          />
+          <text x="222" y="163">
+            objective lens
+          </text>
+        </g>
+      );
+    case "reflector":
+      return (
+        <g data-light-path="reflector">
+          <path
+            className={styles.tube}
+            d="M210 62 H317 V68 H210 Z M350 62 H532 V68 H350 Z M210 136 H532 V142 H210 Z"
+          />
+          <path
+            className={styles.optic}
+            d="M518 68 Q546 100 518 136 L525 136 Q554 100 525 68 Z"
+          />
+          <path className={styles.optic} d="M318 84 L348 114" />
+          <path
+            className={styles.ray}
+            d={`M148 76 H524 L328 94 L334 ${sensorY}`}
+          />
+          <path
+            className={styles.ray}
+            d={`M148 124 H526 L340 106 L334 ${sensorY}`}
+          />
+          <path
+            className={styles.ray}
+            transform="translate(196 76)"
+            d="M-5 -3 L0 0 L-5 3"
+          />
+          <path
+            className={styles.ray}
+            transform="translate(196 124)"
+            d="M-5 -3 L0 0 L-5 3"
+          />
+          <path
+            className={styles.ray}
+            transform="translate(425 85) rotate(180)"
+            d="M-5 -3 L0 0 L-5 3"
+          />
+          <text x="290" y="163">
+            diagonal mirror
+          </text>
+          <text x="522" y="163" textAnchor="middle">
+            primary mirror
+          </text>
+        </g>
+      );
+    case "catadioptric":
+      return (
+        <g data-light-path="catadioptric">
+          <path
+            className={styles.tube}
+            d="M210 58 H529 V64 H210 Z M210 136 H529 V142 H210 Z"
+          />
+          <path
+            className={styles.optic}
+            d="M223 64 Q217 80 223 94 V106 Q217 120 223 136"
+          />
+          <path
+            className={styles.optic}
+            d="M245 86 Q255 100 245 114 L240 114 V86 Z"
+          />
+          <path
+            className={styles.optic}
+            d="M515 65 Q528 76 530 93 L536 93 Q534 76 522 65 Z M530 107 Q528 124 515 136 L522 136 Q534 124 536 107 Z"
+          />
+          <path
+            className={styles.ray}
+            d={`M148 76 H523 L249 91 L${sensorX} 100`}
+          />
+          <path
+            className={styles.ray}
+            d={`M148 124 H524 L249 109 L${sensorX} 100`}
+          />
+          <path
+            className={styles.ray}
+            transform="translate(196 76)"
+            d="M-5 -3 L0 0 L-5 3"
+          />
+          <path
+            className={styles.ray}
+            transform="translate(196 124)"
+            d="M-5 -3 L0 0 L-5 3"
+          />
+          <path
+            className={styles.ray}
+            transform="translate(418 82) rotate(180)"
+            d="M-5 -3 L0 0 L-5 3"
+          />
+          <text x="188" y="164">
+            corrector + secondary
+          </text>
+          <text x="515" y="164" textAnchor="middle">
+            primary mirror
+          </text>
+        </g>
+      );
+    case "generic":
+      return (
+        <g data-light-path="generic">
+          <rect
+            x="207"
+            y="62"
+            width="308"
+            height="76"
+            rx="8"
+            className={styles.tube}
+          />
+          <text x="361" y="105" textAnchor="middle">
+            Telescope
+          </text>
+          <path className={styles.link} d={`M515 100 H${sensorX}`} />
+        </g>
+      );
   }
-  if (family === "reflector") {
-    return (
-      <g data-light-path="reflector">
-        <path className={styles.tube} d="M48 38 H315 M48 154 H315" />
-        <path className={styles.primaryMirror} d="M304 43 Q334 96 304 149" />
-        <line
-          className={styles.secondaryMirror}
-          x1="132"
-          y1="76"
-          x2="154"
-          y2="98"
-        />
-        <path
-          className={styles.lightPath}
-          d={`M20 58 L302 58 L144 85 L${sensorX} 96`}
-        />
-        <path
-          className={styles.lightPathSecondary}
-          d={`M20 134 L302 134 L144 91 L${sensorX} 96`}
-        />
-        <text className={styles.opticLabel} x="270" y="28">
-          primary mirror
-        </text>
-        <text className={styles.opticLabel} x="112" y="68">
-          secondary
-        </text>
-      </g>
-    );
-  }
-  return (
-    <g data-light-path={family}>
-      <path className={styles.tube} d="M58 38 H330 M58 154 H330" />
-      <path
-        className={styles.objective}
-        d="M68 40 Q48 96 68 152 M72 40 Q92 96 72 152"
-      />
-      <path className={styles.focuser} d="M330 74 H354 M330 118 H354" />
-      <path className={styles.lightPath} d={`M20 58 L70 58 L${sensorX} 96`} />
-      <path
-        className={styles.lightPathSecondary}
-        d={`M20 134 L70 134 L${sensorX} 96`}
-      />
-      <text className={styles.opticLabel} x="48" y="28">
-        {family === "refractor" ? "objective lens" : "optical entrance"}
-      </text>
-    </g>
-  );
 }
 
 export function ImagingTrainDiagram({
@@ -123,7 +194,10 @@ export function ImagingTrainDiagram({
   const resolvedTelescope = resolveTelescopeInputs(state.telescope);
   const resolvedCamera = resolveCameraSensor(state.camera);
   const multipliers = resolveModifierMultipliers(state.modifiers);
-  const opticalDesign = state.telescope.lastPreset?.opticalDesign ?? null;
+  const opticalDesign =
+    state.telescope.mode === "preset"
+      ? (state.telescope.lastPreset?.opticalDesign ?? null)
+      : null;
   const family = classifyOpticalDesign(opticalDesign);
   const result =
     resolvedTelescope.nativeFocalLengthMm !== null &&
@@ -148,10 +222,22 @@ export function ImagingTrainDiagram({
     ),
     camera?.label ?? "Incomplete camera",
   ];
-  const description = `${parts.join(" then ")}; ${state.binning}× binning. Two-dimensional ${family} line diagram shows the representative light path to the sensor.`;
-  const modifierCount = state.modifiers.length;
-  const viewWidth = 660 + modifierCount * 140;
-  const cameraX = 485 + modifierCount * 140;
+  const paths = {
+    refractor: "The objective lens brings incoming light to rear focus.",
+    reflector:
+      "The primary reflects light to the diagonal mirror, which directs it to the side-mounted sensor.",
+    catadioptric:
+      "Light crosses the corrector and reflects from the primary to the secondary, then passes through the primary opening to the rear sensor.",
+    generic:
+      "The diagram shows the equipment order. An optical cutaway is unavailable for this design.",
+  };
+  const description = `${parts.join(" then ")}; ${state.binning}× binning. Two-dimensional ${family} line diagram shows the ${family === "generic" ? "equipment order" : "representative light path"}. ${paths[family]}`;
+  const sideFocus = family === "reflector";
+  const extension = state.modifiers.length * 52;
+  const sensorX = sideFocus ? 334 : 617 + extension;
+  const sensorY = sideFocus ? 44 - extension : 100;
+  const top = sideFocus ? -extension : 28;
+  const width = sideFocus ? 500 : 574 + extension;
   const facts = [
     ["Optical design", designLabel],
     resolvedTelescope.apertureMm !== null
@@ -224,132 +310,70 @@ export function ImagingTrainDiagram({
         aria-label={description}
         tabIndex={0}
       >
-        <svg viewBox={`0 0 ${viewWidth} 225`} aria-hidden="true">
-          <defs>
-            <marker
-              id="ray-arrow"
-              markerHeight="5"
-              markerWidth="7"
-              orient="auto"
-              refX="6"
-              refY="2.5"
-            >
-              <path className={styles.rayArrow} d="M0 0 L7 2.5 L0 5 Z" />
-            </marker>
-          </defs>
-          <line
-            className={styles.axis}
-            x1="30"
-            y1="96"
-            x2={viewWidth - 30}
-            y2="96"
-          />
-          <TelescopeOptics family={family} sensorX={cameraX + 28} />
-          <line className={styles.dimension} x1="28" y1="41" x2="28" y2="151" />
-          <text
-            className={styles.measurement}
-            x="20"
-            y="100"
-            textAnchor="middle"
-            transform="rotate(-90 20 100)"
+        <svg
+          viewBox={`112 ${top} ${width} ${188 - top}`}
+          aria-hidden="true"
+          style={{ minWidth: sideFocus ? undefined : extension * 0.8 + 264 }}
+        >
+          <g
+            transform={`translate(${sensorX} ${sensorY}) rotate(${sideFocus ? -90 : 0})`}
           >
-            {resolvedTelescope.apertureMm !== null
-              ? `Ø ${format(resolvedTelescope.apertureMm, 1)} mm`
-              : "aperture ?"}
-          </text>
-          <text x="190" y="177" textAnchor="middle">
-            {telescope?.label ?? "Telescope incomplete"}
-          </text>
-          <text
-            className={styles.measurement}
-            x="190"
-            y="198"
-            textAnchor="middle"
-          >
-            {designLabel}
-            {resolvedTelescope.nativeFocalLengthMm !== null
-              ? ` · ${format(resolvedTelescope.nativeFocalLengthMm, 0)} mm`
-              : ""}
-          </text>
-          {state.modifiers.map((modifier, index) => {
-            const x = 370 + index * 140;
+            <path
+              className={styles.tube}
+              d="M-17 -12 H-6 V-23 H29 L35 -17 V17 L29 23 H-6 V12 H-17 Z"
+            />
+            <path className={styles.optic} d="M0 -12 V12" />
+          </g>
+          {state.modifiers.map((modifier, i) => {
+            const x = sideFocus ? 334 : 596 + i * 52;
+            const y = sideFocus ? 44 - i * 52 : 100;
             return (
-              <g key={modifier.instanceId}>
-                <rect
-                  className={styles.connector}
-                  x={x - 18}
-                  y="79"
-                  width="20"
-                  height="34"
-                />
-                <rect
-                  className={styles.modifier}
-                  x={x}
-                  y="61"
-                  width="88"
-                  height="70"
-                  rx="8"
-                />
-                <circle className={styles.glass} cx={x + 44} cy="96" r="23" />
-                <text x={x + 44} y="158" textAnchor="middle">
-                  {modifier.multiplier}×
-                </text>
+              <g key={modifier.instanceId} transform={`translate(${x} ${y})`}>
+                <g transform={sideFocus ? "rotate(-90)" : undefined}>
+                  <rect
+                    className={styles.accessory}
+                    x="-14"
+                    y="-17"
+                    width="28"
+                    height="34"
+                    rx="3"
+                  />
+                  <path
+                    className={styles.optic}
+                    d="M0 -13 Q-5 0 0 13 Q5 0 0 -13Z"
+                  />
+                </g>
                 <text
-                  className={styles.measurement}
-                  x={x + 44}
-                  y="178"
-                  textAnchor="middle"
+                  x={sideFocus ? 26 : 0}
+                  y={sideFocus ? 5 : 40}
+                  textAnchor={sideFocus ? "start" : "middle"}
                 >
-                  {modifier.modifierType}
+                  {modifier.multiplier}×
                 </text>
               </g>
             );
           })}
-          <g>
-            <rect
-              className={styles.connector}
-              x={cameraX - 30}
-              y="78"
-              width="31"
-              height="36"
-            />
-            <rect
-              className={styles.camera}
-              x={cameraX}
-              y="43"
-              width="112"
-              height="106"
-              rx="12"
-            />
-            <rect
-              className={styles.sensor}
-              x={cameraX + 28}
-              y="65"
-              width="56"
-              height="62"
-              rx="4"
-            />
-            <text x={cameraX + 56} y="177" textAnchor="middle">
-              {camera?.label ?? "Camera incomplete"}
-            </text>
-            <text
-              className={styles.measurement}
-              x={cameraX + 56}
-              y="198"
-              textAnchor="middle"
-            >
-              {camera
-                ? `${camera.sensorWidthMm} × ${camera.sensorHeightMm} mm · ${camera.pixelSizeUm} µm`
-                : "sensor incomplete"}
-            </text>
-          </g>
+          <TelescopeOptics
+            family={family}
+            sensorX={sensorX}
+            sensorY={sensorY}
+          />
           <text
-            className={styles.binning}
-            x={viewWidth - 20}
-            y="25"
-            textAnchor="end"
+            x={sideFocus ? sensorX + 38 : sensorX}
+            y={sideFocus ? sensorY - 8 : 158}
+            textAnchor={sideFocus ? "start" : "middle"}
           >
-            {state.binning}× binning
+            Sensor
+          </text>
+          <text
+            x="170"
+            y="108"
+            textAnchor="middle"
+            transform="rotate(-90 170 108) translate(0 -33)"
+          >
+            {resolvedTelescope.apertureMm !== null
+              ? `Ø ${format(resolvedTelescope.apertureMm, 1)} mm`
+              : "Aperture ?"}
           </text>
         </svg>
       </div>
