@@ -9,12 +9,12 @@ test("a visitor can start the equipment-first journey from the homepage", async 
     "One equipment profile.Every calculation.",
   );
   await expect(page.getByText("Search all 23 calculators")).toBeVisible();
-  await page.getByText("Optics & framing", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: "Optics & framing" }).click();
   await expect(
     page.getByRole("link", { name: /^Field of View/ }),
   ).toHaveAttribute("href", "/calculators/field-of-view");
   await page.getByRole("link", { name: "Create my equipment profile" }).click();
-  await expect(page).toHaveURL(/\/equipment$/);
+  await expect(page).toHaveURL((url) => url.pathname === "/equipment");
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -40,7 +40,7 @@ test("the primary journey is keyboard operable", async ({
     page.getByRole("link", { name: "Create my equipment profile" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/equipment$/);
+  await expect(page).toHaveURL((url) => url.pathname === "/equipment");
 });
 
 test("primary links meet the minimum pointer target height", async ({
