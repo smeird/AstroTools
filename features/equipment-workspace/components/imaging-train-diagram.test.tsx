@@ -46,7 +46,7 @@ describe("imaging train diagram", () => {
     expect(screen.getByText("Clear aperture")).toBeInTheDocument();
     expect(screen.getAllByText("Ø 80.0 mm")).toHaveLength(2);
     expect(screen.getByText("Effective focal length")).toBeInTheDocument();
-    expect(screen.getByText("Sensor")).toBeInTheDocument();
+    expect(screen.getByText("Sensor", { selector: "dt" })).toBeInTheDocument();
     expect(screen.getByText("Image scale")).toBeInTheDocument();
   });
 
