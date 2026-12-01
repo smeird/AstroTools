@@ -136,10 +136,10 @@ test("the complete configuration reading order is reachable by keyboard", async 
   });
   await telescope.focus();
   await telescope.press("ControlOrMeta+A");
-  await telescope.pressSequentially("Celestron");
+  await telescope.pressSequentially("Celestron EdgeHD 8");
   await telescope.press("ArrowDown");
   await telescope.press("Enter");
-  await expect(telescope).toHaveValue(/celestron edgehd/i);
+  await expect(telescope).toHaveValue(/celestron edgehd 8-inch/i);
 
   const binning = page.getByRole("radio", { name: "1×" });
   await binning.focus();

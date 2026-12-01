@@ -53,19 +53,25 @@ export function CalculatorNavigation({
     <>
       <nav aria-label="Planning workspaces" className={styles.primary}>
         <Link
+          prefetch={false}
           aria-current={active === "equipment" ? "page" : undefined}
           href="/equipment"
         >
           My Equipment
         </Link>
         <Link
+          prefetch={false}
           aria-current={active === "calculations" ? "page" : undefined}
           href="/calculations"
         >
           All Calculations
         </Link>
-        <Link href="/find">Find a Calculation</Link>
-        <Link href="/compare">Compare Rigs</Link>
+        <Link prefetch={false} href="/find">
+          Find a Calculation
+        </Link>
+        <Link prefetch={false} href="/compare">
+          Compare Rigs
+        </Link>
       </nav>
       <details className={styles.browser}>
         <summary>
@@ -79,6 +85,7 @@ export function CalculatorNavigation({
                 .filter((item) => item.group === group)
                 .map((item) => (
                   <Link
+                    prefetch={false}
                     aria-current={active === item.slug ? "page" : undefined}
                     href={`/calculators/${item.slug}`}
                     key={item.slug}
@@ -127,7 +134,11 @@ export function CalculatorNavigation({
               {reference.related.map((slug) => {
                 const item = calculatorBySlug(slug);
                 return item ? (
-                  <Link href={`/calculators/${slug}`} key={slug}>
+                  <Link
+                    prefetch={false}
+                    href={`/calculators/${slug}`}
+                    key={slug}
+                  >
                     {item.name} →
                   </Link>
                 ) : null;

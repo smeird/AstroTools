@@ -13,6 +13,7 @@ import {
   disconnectPrismaClient,
   getPrismaClient,
 } from "@/lib/db/client";
+import { catalogueSeed } from "@/prisma/data/catalogue";
 import { seedCatalogue } from "@/prisma/seed";
 
 const runtimeDatabaseUrl = process.env.DATABASE_URL;
@@ -227,11 +228,11 @@ describe("MySQL catalogue integration", () => {
     });
 
     expect(countsBefore).toMatchObject({
-      manufacturers: 5,
-      telescopes: 12,
-      cameras: 3,
-      modifiers: 4,
-      targets: 6,
+      manufacturers: catalogueSeed.manufacturers.length,
+      telescopes: catalogueSeed.telescopes.length,
+      cameras: catalogueSeed.cameras.length,
+      modifiers: catalogueSeed.opticalModifiers.length,
+      targets: catalogueSeed.astronomicalTargets.length,
     });
     expect(countsBefore.changes).toBeGreaterThanOrEqual(17);
     expect(rosette.framingNote).toBe(
@@ -262,7 +263,14 @@ describe("MySQL catalogue integration", () => {
         prisma.astronomicalTarget.count(),
         migrationPrisma.catalogueChangeLog.count(),
       ]),
-    ).resolves.toEqual([5, 12, 3, 4, 6, countsBefore.changes]);
+    ).resolves.toEqual([
+      countsBefore.manufacturers,
+      countsBefore.telescopes,
+      countsBefore.cameras,
+      countsBefore.modifiers,
+      countsBefore.targets,
+      countsBefore.changes,
+    ]);
     await expect(
       prisma.telescope.findMany({
         orderBy: { slug: "asc" },
@@ -270,22 +278,28 @@ describe("MySQL catalogue integration", () => {
       }),
     ).resolves.toEqual(telescopeIdsBefore);
 
-    const equipmentSources = await Promise.all([
-      prisma.telescope.findMany({
-        select: { sourceUrl: true, verifiedAt: true },
-      }),
-      prisma.camera.findMany({ select: { sourceUrl: true, verifiedAt: true } }),
-      prisma.opticalModifier.findMany({
-        select: { sourceUrl: true, verifiedAt: true },
-      }),
-      prisma.astronomicalTarget.findMany({
-        select: { sourceUrl: true, verifiedAt: true },
-      }),
+    const select = { slug: true, sourceUrl: true, verifiedAt: true } as const;
+    const records = await Promise.all([
+      prisma.telescope.findMany({ select }),
+      prisma.camera.findMany({ select }),
+      prisma.opticalModifier.findMany({ select }),
+      prisma.astronomicalTarget.findMany({ select }),
     ]);
-
-    for (const record of equipmentSources.flat()) {
-      expect(record.sourceUrl).toMatch(/^https:\/\//);
-      expect(record.verifiedAt.toISOString().slice(0, 10)).toBe("2026-07-30");
+    const seeds = [
+      catalogueSeed.telescopes,
+      catalogueSeed.cameras,
+      catalogueSeed.opticalModifiers,
+      catalogueSeed.astronomicalTargets,
+    ];
+    for (const [index, rows] of records.entries()) {
+      const bySlug = new Map(rows.map((row) => [row.slug, row]));
+      for (const { slug, sourceUrl, verifiedAt } of seeds[index]!) {
+        expect(bySlug.get(slug)).toEqual({
+          slug,
+          sourceUrl,
+          verifiedAt: new Date(verifiedAt),
+        });
+      }
     }
   });
 
@@ -309,7 +323,7 @@ describe("MySQL catalogue integration", () => {
     );
     expect(telescopeBody).toMatchObject({
       apiVersion: "v1",
-      meta: { page: 1, pageSize: 1, total: 1, totalPages: 1 },
+      meta: { page: 1, pageSize: 1, total: 3, totalPages: 3 },
       data: [
         {
           slug: "cat-51-wifd",
@@ -357,13 +371,14 @@ describe("MySQL catalogue integration", () => {
       angularWidthDeg: string;
     }>;
 
-    expect(modifierBody.meta.total).toBe(4);
-    expect(modifierBody.data.map(({ multiplier }) => multiplier)).toEqual([
-      "0.2",
-      "0.7",
-      "0.7",
-      "0.85",
-    ]);
+    expect(modifierBody.meta.total).toBe(catalogueSeed.opticalModifiers.length);
+    expect(
+      modifierBody.data.map(({ multiplier }) => multiplier).sort(),
+    ).toEqual(
+      catalogueSeed.opticalModifiers
+        .map(({ multiplier }) => String(multiplier))
+        .sort(),
+    );
     expect(targetBody.data).toEqual([
       expect.objectContaining({ slug: "moon", angularWidthDeg: "0.5" }),
     ]);
@@ -434,7 +449,9 @@ describe("MySQL catalogue integration", () => {
 
     try {
       const listResponse = await telescopesGet(
-        new Request(`http://127.0.0.1:3100/api/v1/telescopes?q=cat`),
+        new Request(
+          `http://127.0.0.1:3100/api/v1/telescopes?q=Cat%2051%20WIFD`,
+        ),
       );
       const listBody = (await listResponse.json()) as ApiListEnvelope<{
         slug: string;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   startTransition,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useState,
@@ -82,9 +83,7 @@ export function EquipmentWorkspace({
   const [copyStatus, setCopyStatus] = useState("");
   const [rigName, setRigName] = useState(initialRigName);
   const [site, setSite] = useState(initialSite);
-  const [persistedStateLoaded, setPersistedStateLoaded] = useState(
-    !restorePersistedState,
-  );
+  const [persistedStateLoaded, setPersistedStateLoaded] = useState(false);
   const telescope = resolveTelescopeInputs(state.telescope);
   const camera = resolveCameraSensor(state.camera);
   const modifiers = resolveModifierMultipliers(state.modifiers);
@@ -128,7 +127,7 @@ export function EquipmentWorkspace({
     });
   }, [catalogue, restorePersistedState]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!persistedStateLoaded) return;
     const url = equipmentUrl(window.location.origin, state, rigName, site);
     if (url) window.history.replaceState(null, "", url);
@@ -188,7 +187,7 @@ export function EquipmentWorkspace({
       <Link className={styles.backLink} href="/">
         ← Astrotools home
       </Link>
-      <CalculatorNavigation active="equipment" />
+      {persistedStateLoaded && <CalculatorNavigation active="equipment" />}
       <header className={styles.intro}>
         <p className="eyebrow">Your equipment workspace</p>
         <h1>One setup. Complete equipment context.</h1>
@@ -317,9 +316,11 @@ export function EquipmentWorkspace({
             <p>Complete the equipment fields to verify the effective train.</p>
           )}
           <ImagingTrainDiagram state={state} />
-          <Link className={styles.calculationsLink} href="/calculations">
-            View all calculations →
-          </Link>
+          {persistedStateLoaded && (
+            <Link className={styles.calculationsLink} href="/calculations">
+              View all calculations →
+            </Link>
+          )}
         </aside>
         <section
           hidden

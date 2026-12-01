@@ -25,94 +25,38 @@
 .viewport svg {
   display: block;
   width: 100%;
-  min-height: 11rem;
+  max-width: 54rem;
+  margin-inline: auto;
 }
 .viewport text {
   fill: var(--color-text-soft);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
-.viewport .measurement {
-  fill: var(--color-signal);
-  font-size: 10px;
+.tube {
+  stroke: #8aa5ae;
+  fill: #203741;
 }
-.axis {
-  stroke: rgba(201, 222, 226, 0.28);
-  stroke-dasharray: 5 8;
+.optic {
+  stroke: #8ddfd6;
+  fill: #2d595b;
+  stroke-width: 2.5;
 }
-.tube,
-.focuser,
-.corrector,
-.objective,
-.primaryMirror,
-.secondaryMirror,
-.primaryOpening,
-.dimension {
+.ray {
   fill: none;
-  stroke: var(--color-text-soft);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
+  stroke: #ffd177;
+  stroke-width: 2;
 }
-.corrector,
-.objective {
-  stroke: var(--color-signal);
-}
-.primaryMirror,
-.secondaryMirror,
-.primaryOpening {
-  stroke: var(--color-accent);
-}
-.lightPath,
-.lightPathSecondary {
+.accessory,
+.link {
   fill: none;
-  stroke: #ffcf4a;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-  marker-end: url("#ray-arrow");
-  vector-effect: non-scaling-stroke;
+  stroke: var(--color-text-muted);
 }
-.lightPathSecondary {
-  stroke: #f3a83b;
-  stroke-dasharray: 4 3;
+.link {
+  stroke-dasharray: 5 4;
 }
-.rayArrow {
-  fill: #ffcf4a;
-  stroke: none;
-}
-.viewport .opticLabel {
-  fill: var(--color-text-muted);
-  font-size: 8px;
-  text-transform: uppercase;
-}
-.dimension {
-  marker-end: none;
-  marker-start: none;
-}
-.ring,
-.connector {
-  fill: none;
-  stroke: #67808d;
-}
-.modifier {
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 1.5;
-}
-.camera {
-  fill: none;
-  stroke: #8199a4;
-  stroke-width: 1.5;
-}
-.glass {
-  fill: none;
-  stroke: var(--color-signal);
-  stroke-width: 1.5;
-}
-.sensor {
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 2.2;
+:global(html[data-view-mode="academic"]) .ray {
+  stroke: #875306;
 }
 .facts {
   display: grid;
@@ -137,10 +81,6 @@
   font-size: var(--font-size-small);
   text-align: right;
 }
-.binning {
-  fill: var(--color-accent) !important;
-  font-weight: 700;
-}
 :global(html[data-view-mode="academic"]) .figure {
   margin-top: var(--space-2);
   padding-top: var(--space-2);
@@ -149,9 +89,6 @@
   margin-bottom: var(--space-2);
 }
 @media (max-width: 700px) {
-  .viewport svg {
-    width: 620px;
-  }
   .facts {
     grid-template-columns: 1fr;
   }

@@ -654,13 +654,12 @@ export function CalculationsOverview() {
       setSections(restored ? buildSections(restored) : []);
     });
   }, []);
-  useEffect(() => {
-    document.title = train?.rigName
-      ? `${train.rigName} · Calculations · Astrotools`
-      : "All Calculations · Astrotools";
-  }, [train]);
+  const title = train?.rigName
+    ? `${train.rigName} · Calculations · Astrotools`
+    : "All Calculations · Astrotools";
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
+      <title>{title}</title>
       <Link className={styles.backLink} href="/">
         ← Astrotools home
       </Link>

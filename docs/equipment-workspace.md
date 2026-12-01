@@ -22,6 +22,11 @@ and explicit missing measurement. Both routes consume the same locally published
 full imaging train. A bare `/equipment` route may restore the last locally
 remembered setup as a convenience; the URL remains the portable source of truth.
 
+Calculator navigation fetches the destination when the user follows a link.
+Changing equipment or opening the calculator directory keeps interaction local.
+
+Equipment navigation becomes available after the browser restores the profile
+and writes the shared train, so an immediate handoff uses the selected rig.
 Calculator handoff is idempotent. Equipment-derived values are applied when the
 published train changes and the applied marker is committed only after the
 calculator state is persisted. Development-mode effect replay therefore cannot
@@ -51,16 +56,16 @@ configuration used by the calculations. Its accessible description lists those
 parts in optical order, and a horizontally constrained viewport protects narrow
 screens when a train contains many modifiers.
 
-Catalogue optical-design text selects a refractor, reflector or catadioptric
-two-dimensional optical section. Manual scopes remain generic because shape is
-never inferred from focal ratio alone. Flat linework identifies lenses, mirrors,
-correctors, the sensor and two representative rays. A refractor converges rays
-after its objective; a catadioptric path folds primary-to-secondary-to-rear
-focus; and a reflector uses its mirror path. The diagram is explanatory rather
-than a prescription for collimation or fabrication. The schematic and adjacent
-fact table progressively expose aperture, native and effective focal properties,
-modifier types and factors, sensor dimensions, resolution, pixel pitch, binning,
-exact field and image scale only when each value is valid.
+The selected preset determines the optical cutaway. Gold rays enter from the
+left. Refractors bring them to rear focus, Newtonians use a diagonal mirror to
+direct them to a side camera, and Schmidt- and Maksutov-Cassegrains fold them
+through the primary opening to a rear camera. Modifiers appear in order on the
+corresponding camera axis. These are representative paths, drawn out of scale
+for legibility. Manual telescopes and other optical layouts show a generic
+equipment outline. The schematic and adjacent fact table progressively expose
+aperture, native and effective focal properties, modifier types and factors,
+sensor dimensions, resolution, pixel pitch, binning, exact field and image scale
+only when each value is valid.
 
 Other than the optional user-authored rig label and observing-site measurements,
 the equipment URL contains no personal data, analytics identifier, secret, or
