@@ -22,6 +22,9 @@ and explicit missing measurement. Both routes consume the same locally published
 full imaging train. A bare `/equipment` route may restore the last locally
 remembered setup as a convenience; the URL remains the portable source of truth.
 
+Calculator navigation fetches the destination when the user follows a link.
+Changing equipment or opening the calculator directory keeps interaction local.
+
 Calculator handoff is idempotent. Equipment-derived values are applied when the
 published train changes and the applied marker is committed only after the
 calculator state is persisted. Development-mode effect replay therefore cannot
