@@ -83,26 +83,20 @@ analytics or non-essential tracking is authorised.
 the deployed dependency tree. `npm run audit:all` remains intentionally visible
 for the complete development-tool tree.
 
-The full-tree audit currently reports `GHSA-mh99-v99m-4gvg` through
-`brace-expansion` used by lint tooling. The vulnerable code is development-only,
-receives no application or user input, and is absent from the production audit.
-A cross-major override was rejected because it breaks the callable API expected
-by ESLint plugins. Remove this exception when the ESLint dependency chain
-publishes compatible patched ranges; review it with every dependency update.
+Both audits reported zero findings on 1 December 2026. The lint-tool
+brace-expansion exception has been retired after updating the lockfile.
 
-## Temporary Next.js compatibility overrides
+## Scoped dependency overrides
 
-Next.js 16.2.12 declares Sharp `^0.34.5` and pins an older PostCSS release. The
-manifest scopes these patched versions only beneath that exact Next.js release:
+- Next.js 16.4.6 pins PostCSS 8.5.23. Use 8.5.34 beneath that framework version
+  for the fix to `GHSA-r28c-9q8g-f849`. The framework now accepts patched Sharp
+  versions directly. The integration suite exercises the image optimizer using
+  the lockfile resolution.
+- Prisma config 7.10.1 pins Effect 3.20.0. Use 3.22.5 beneath that config
+  version for the fix to `GHSA-7589-6fvf-x4pw`. Client generation, migration
+  deployment and catalogue seeding exercise the updated configuration stack.
 
-- Sharp 0.35.3 addresses `GHSA-f88m-g3jw-g9cj`. It is outside Next.js's declared
-  semver range, so the integration suite exercises Next's actual image optimizer
-  pipeline and the production browser suite runs the standalone server. Remove
-  the override as soon as Next.js declares a patched compatible range.
-- PostCSS 8.5.24 addresses `GHSA-r28c-9q8g-f849`. Revalidate the override with
-  every Next.js update and remove it once the framework's dependency is patched.
-
-Direct dependencies and these two scoped overrides are pinned exactly in the
-lockfile. npm 11.16's `allowScripts` field records reviewed lifecycle scripts
-and warns about additions; it is advisory in that npm release and is not treated
-as a security boundary.
+Review each override on parent-package upgrades and remove it when upstream
+selects a patched version. Direct dependency pins and the committed lockfile
+control the install. npm 11.16's `allowScripts` field records the reviewed
+lifecycle script inventory.
