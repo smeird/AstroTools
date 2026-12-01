@@ -25,6 +25,8 @@ remembered setup as a convenience; the URL remains the portable source of truth.
 Calculator navigation fetches the destination when the user follows a link.
 Changing equipment or opening the calculator directory keeps interaction local.
 
+Equipment navigation becomes available after the browser restores the profile
+and writes the shared train, so an immediate handoff uses the selected rig.
 Calculator handoff is idempotent. Equipment-derived values are applied when the
 published train changes and the applied marker is committed only after the
 calculator state is persisted. Development-mode effect replay therefore cannot
