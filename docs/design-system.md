@@ -87,18 +87,19 @@ calibrated sky survey.
 ## Calculator technical figures
 
 Every calculator starts with one compact explanatory figure from
-`components/diagrams`. These are flat, unfilled two-dimensional schematics: cyan
-identifies physical structure, chartreuse identifies a transformed path or
-relationship, and visible labels carry the meaning independently of colour. They
-explain the calculator's geometry or data flow and are not calibrated output
-plots.
+`components/diagrams`. The explanatory figures share the imaging-train palette.
+Blue-grey outlines and fills define structure, teal marks optical parts, and
+gold highlights light paths and relationships. Dashed lines mark reference
+geometry. Labels and shape distinguish the elements in either view mode.
 
 Each figure is a semantic `figure` with a visible heading and plain-language
 caption. Its SVG is exposed as an image with the same calculator-specific title
 and description, rather than as a collection of unnamed drawing primitives. The
 shared component keeps this contract consistent across all calculator routes.
-Academic view reduces the surrounding space without removing the caption; narrow
-layouts place the caption above the drawing to avoid horizontal overflow.
+Academic view uses a paper surface with darker diagram inks. Narrow layouts
+place the caption above a keyboard-scrollable drawing, keeping labels legible
+within the viewport. The homepage rig and framing simulator share the same
+colour cues.
 
 Every calculator also renders the shared `CalculatorExplainer` before its
 technical figure. It exposes the practical question, a concise purpose, an “In

@@ -2,7 +2,7 @@
   display: grid;
   margin: 0 0 var(--space-5);
   padding: var(--space-3) var(--space-4);
-  grid-template-columns: minmax(13rem, 0.42fr) minmax(20rem, 1fr);
+  grid-template-columns: minmax(13rem, 0.42fr) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-4);
   border: 1px solid var(--color-border-subtle);
@@ -15,30 +15,70 @@
   line-height: 1.45;
 }
 .figure figcaption h2 {
-  margin: 0.2rem 0 0.35rem;
+  margin: 0 0 0.35rem;
   font-family: var(--font-heading);
   font-size: 1.45rem;
   font-weight: 400;
 }
-.figure svg {
+.viewport {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+.viewport:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+.viewport svg {
   display: block;
   width: 100%;
-  min-width: 0;
-  max-height: 10rem;
+  min-width: 27rem;
+  max-width: 46rem;
+  margin-inline: auto;
 }
-.figure svg :is(path, circle, rect, line, ellipse) {
+.viewport :is(circle, rect, ellipse) {
+  fill: var(--diagram-structure-fill);
+  stroke: var(--diagram-structure);
+}
+.viewport line,
+.viewport .guide {
   fill: none;
-  stroke: var(--color-signal);
-  stroke-width: 1.6;
+  stroke: var(--diagram-structure);
+  stroke-dasharray: 5 4;
+}
+.viewport path {
+  fill: none;
+  stroke: var(--diagram-trace);
+}
+.viewport :is(path, circle, rect, line, ellipse) {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.figure svg path {
-  stroke: var(--color-accent);
+.viewport .structure {
+  fill: var(--diagram-structure-fill);
+  stroke: var(--diagram-structure);
 }
-.figure svg text {
-  fill: var(--color-text-muted);
+.viewport .optic {
+  fill: var(--diagram-optic-fill);
+  stroke: var(--diagram-optic);
+  stroke-width: 2;
+}
+.viewport .footprint {
+  fill: color-mix(in srgb, var(--diagram-optic-fill) 30%, transparent);
+  stroke: var(--diagram-optic);
+}
+.viewport .emphasis {
+  fill: var(--diagram-trace-fill);
+  stroke: var(--diagram-trace);
+}
+.viewport text {
+  fill: var(--color-text-soft);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 16px;
 }
 :global(html[data-view-mode="academic"]) .figure {
   margin-bottom: var(--space-2);
@@ -48,11 +88,21 @@
 :global(html[data-view-mode="academic"]) .figure figcaption h2 {
   font-size: 1.15rem;
 }
-@media (max-width: 760px) {
+@media (max-width: 940px) {
   .figure {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .figure svg {
-    overflow: visible;
+}
+@media (forced-colors: active) {
+  .viewport {
+    --diagram-structure: CanvasText;
+    --diagram-structure-fill: Canvas;
+    --diagram-optic: CanvasText;
+    --diagram-optic-fill: Canvas;
+    --diagram-trace: LinkText;
+    --diagram-trace-fill: transparent;
+  }
+  .viewport text {
+    fill: CanvasText;
   }
 }
