@@ -1,0 +1,28 @@
+name: Diagram-only Linux build
+on:
+  push:
+    branches: [agent/diagram-build-10443f8]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: tar -C .next -czf astrotools-standalone-10443f8.tar.gz standalone
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: astrotools-standalone-10443f8
+          path: astrotools-standalone-10443f8.tar.gz
+          retention-days: 1
