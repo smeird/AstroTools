@@ -21,8 +21,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/e2e/calculator-diagrams.spec.ts tests/e2e/calculator-consistency.spec.ts --project=chromium --project=mobile-chrome
-      - run: tar -C .next -czf astrotools-standalone-calculator-diagrams.tar.gz standalone
+      - run:
+          npx playwright test tests/e2e/calculator-diagrams.spec.ts
+          tests/e2e/calculator-consistency.spec.ts --project=chromium
+          --project=mobile-chrome
+      - run:
+          tar -C .next -czf astrotools-standalone-calculator-diagrams.tar.gz
+          standalone
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: astrotools-standalone-calculator-diagrams
