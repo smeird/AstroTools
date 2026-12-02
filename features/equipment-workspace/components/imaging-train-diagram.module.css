@@ -34,17 +34,17 @@
   font-size: 13px;
 }
 .tube {
-  stroke: #8aa5ae;
-  fill: #203741;
+  stroke: var(--diagram-structure);
+  fill: var(--diagram-structure-fill);
 }
 .optic {
-  stroke: #8ddfd6;
-  fill: #2d595b;
+  stroke: var(--diagram-optic);
+  fill: var(--diagram-optic-fill);
   stroke-width: 2.5;
 }
 .ray {
   fill: none;
-  stroke: #ffd177;
+  stroke: var(--diagram-trace);
   stroke-width: 2;
 }
 .accessory,
@@ -54,9 +54,6 @@
 }
 .link {
   stroke-dasharray: 5 4;
-}
-:global(html[data-view-mode="academic"]) .ray {
-  stroke: #875306;
 }
 .facts {
   display: grid;

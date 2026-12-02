@@ -2,6 +2,12 @@
   --color-text: #f2f5f1;
   --color-text-soft: #c2ccca;
   --color-text-muted: #9daaa8;
+  --diagram-structure: #8aa5ae;
+  --diagram-structure-fill: #203741;
+  --diagram-optic: #8ddfd6;
+  --diagram-optic-fill: #2d595b;
+  --diagram-trace: #ffd177;
+  --diagram-trace-fill: rgba(255, 209, 119, 0.08);
   --color-surface: #081019;
   --color-surface-input: #0b1721;
   --color-surface-raised: #101c25;
@@ -464,11 +470,7 @@ main {
   padding: var(--space-5);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-panel);
-  background:
-    linear-gradient(rgba(114, 229, 210, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(114, 229, 210, 0.04) 1px, transparent 1px),
-    rgba(4, 11, 18, 0.72);
-  background-size: 2rem 2rem;
+  background: var(--color-surface);
 }
 
 .rig-flow-heading,
@@ -497,7 +499,7 @@ main {
 }
 
 .rig-flow-train > i {
-  color: var(--color-signal);
+  color: var(--diagram-trace);
   font-family: var(--font-mono);
   font-style: normal;
   text-align: center;
@@ -507,8 +509,8 @@ main {
   min-height: 7rem;
   padding: var(--space-3);
   place-content: center;
-  border: 1px solid var(--color-border-control);
-  background: var(--color-surface-input);
+  border: 1px solid var(--diagram-structure);
+  background: var(--diagram-structure-fill);
   text-align: center;
 }
 .rig-part span {
@@ -525,7 +527,8 @@ main {
 }
 .rig-modifier {
   min-height: 5.25rem;
-  border-color: var(--color-accent);
+  border-color: var(--diagram-optic);
+  background: var(--diagram-optic-fill);
 }
 .rig-camera {
   border-radius: 0.4rem;
@@ -534,8 +537,8 @@ main {
 .rig-flow-result {
   padding: var(--space-4);
   align-items: baseline;
-  border: 1px solid var(--color-accent);
-  background: var(--color-accent-soft);
+  border: 1px solid var(--diagram-trace);
+  background: var(--diagram-trace-fill);
 }
 .rig-flow-result strong {
   font-family: var(--font-mono);
@@ -806,6 +809,12 @@ html[data-view-mode="academic"] {
   --color-text: #182124;
   --color-text-soft: #39474a;
   --color-text-muted: #637174;
+  --diagram-structure: #536e78;
+  --diagram-structure-fill: #e8eff2;
+  --diagram-optic: #006d65;
+  --diagram-optic-fill: #d7efeb;
+  --diagram-trace: #875306;
+  --diagram-trace-fill: rgba(135, 83, 6, 0.07);
   --color-surface: #ffffff;
   --color-surface-input: #ffffff;
   --color-surface-raised: #f4f6f4;
