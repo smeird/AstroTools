@@ -151,30 +151,65 @@ function Diagram({ kind }: { kind: CalculatorDiagramKind }) {
     case "field-of-view":
       return (
         <>
-          <circle cx="72" cy="75" r="32" />
-          <path d="M104 55 L440 26 M104 95 L440 124 M104 55 L440 124 M104 95 L440 26" />
-          <rect x="440" y="26" width="112" height="98" />
-          <line x1="72" y1="75" x2="552" y2="75" />
-          <text x="48" y="125">
-            optic
+          <path
+            className={styles.structure}
+            d="M132 55 H346 L376 67 H430 V73 H374 L345 62 H132 Z M132 111 H346 L376 99 H430 V93 H374 L345 104 H132 Z"
+          />
+          <path
+            className={styles.optic}
+            d="M155 55 Q138 83 155 111 Q172 83 155 55 Z"
+          />
+          <path className={styles.guide} d="M52 83 H469" />
+          <path d="M52 63 L155 83 L454 100 M52 103 L155 83 L454 66 M81 70 L87 75 L79 76" />
+          <path className={styles.optic} d="M454 60 V106" />
+          <rect
+            x="518"
+            y="56"
+            width="76"
+            height="54"
+            rx="3"
+            className={styles.optic}
+          />
+          <path className={styles.guide} d="M486 83 H509" />
+          <text x="64" y="45">
+            Sky angle
           </text>
-          <text x="464" y="145">
-            sensor / field
+          <text x="155" y="137" textAnchor="middle">
+            Objective
+          </text>
+          <text x="454" y="137" textAnchor="middle">
+            Sensor plane
+          </text>
+          <text x="556" y="45" textAnchor="middle">
+            Sensor face
           </text>
         </>
       );
     case "modifier-effects":
       return (
         <>
-          <path d="M30 35 L248 62 M30 115 L248 88 M300 67 L560 46 M300 83 L560 104" />
-          <circle cx="274" cy="75" r="28" />
-          <line x1="274" y1="35" x2="274" y2="115" />
-          <rect x="560" y="40" width="18" height="70" />
-          <text x="218" y="135">
-            multiplier m
+          <path
+            className={styles.guide}
+            d="M60 79 H585 M300 55 L540 79 M300 103 L540 79"
+          />
+          <path
+            className={styles.structure}
+            d="M266 44 H334 V49 H266 Z M266 109 H334 V114 H266 Z"
+          />
+          <path
+            className={styles.optic}
+            d="M300 48 Q282 79 300 110 Q318 79 300 48 Z M465 58 V100"
+          />
+          <path d="M60 31 L300 55 L465 79 M60 127 L300 103 L465 79 M100 32 L105 36 L99 39" />
+          <circle cx="540" cy="79" r="3" />
+          <text x="300" y="137" textAnchor="middle">
+            Example reducer
           </text>
-          <text x="522" y="128">
-            sensor
+          <text x="454" y="45" textAnchor="end">
+            Shifted focus
+          </text>
+          <text x="540" y="128" textAnchor="middle">
+            Native focus
           </text>
         </>
       );
@@ -204,7 +239,7 @@ function Diagram({ kind }: { kind: CalculatorDiagramKind }) {
               />
             ))}
           </g>
-          <circle cx="424" cy="75" r="28" />
+          <circle className={styles.emphasis} cx="424" cy="75" r="28" />
           <text x="62" y="130">
             seeing / Airy spot
           </text>
@@ -224,7 +259,7 @@ function Diagram({ kind }: { kind: CalculatorDiagramKind }) {
             ideal plane
           </text>
           <text x="476" y="140">
-            measured plane
+            tilted plane
           </text>
         </>
       );
@@ -312,23 +347,29 @@ function Diagram({ kind }: { kind: CalculatorDiagramKind }) {
     case "mosaic-planning":
       return (
         <>
-          <ellipse cx="315" cy="75" rx="245" ry="58" />
-          <g>
-            {[0, 1, 2].flatMap((row) =>
-              [0, 1, 2, 3].map((col) => (
-                <rect
-                  key={`${row}-${col}`}
-                  x={120 + col * 98}
-                  y={26 + row * 36}
-                  width="112"
-                  height="52"
-                />
-              )),
-            )}
-          </g>
-          <path d="M218 18 V132 M316 18 V132 M414 18 V132" />
-          <text x="250" y="146">
-            controlled overlap
+          <ellipse className={styles.guide} cx="320" cy="73" rx="242" ry="47" />
+          {[0, 1, 2].flatMap((row) =>
+            [0, 1, 2, 3].map((column) => (
+              <rect
+                key={`${row}-${column}`}
+                className={styles.footprint}
+                x={121 + column * 95}
+                y={25 + row * 32}
+                width="112"
+                height="45"
+              />
+            )),
+          )}
+          <rect
+            className={styles.emphasis}
+            x="311"
+            y="25"
+            width="17"
+            height="109"
+          />
+          <path d="M319.5 134 V140" />
+          <text x="319.5" y="157" textAnchor="middle">
+            Shared coverage
           </text>
         </>
       );
@@ -615,18 +656,24 @@ export function CalculatorLineDiagram({
   return (
     <figure className={styles.figure} data-calculator-diagram={kind}>
       <figcaption>
-        <p className="eyebrow">Working geometry</p>
         <h2 id={titleId}>{content.title}</h2>
         <p id={descriptionId}>{content.description}</p>
       </figcaption>
-      <svg
-        role="img"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        viewBox="0 0 640 150"
+      <div
+        className={styles.viewport}
+        tabIndex={0}
+        role="group"
+        aria-label={`${content.title} diagram viewport`}
       >
-        <Diagram kind={kind} />
-      </svg>
+        <svg
+          role="img"
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
+          viewBox="0 0 640 166"
+        >
+          <Diagram kind={kind} />
+        </svg>
+      </div>
     </figure>
   );
 }

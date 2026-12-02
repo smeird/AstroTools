@@ -49,6 +49,21 @@ test("a technical figure does not widen a narrow calculator page", async ({
   await expect(
     page.locator('[data-calculator-diagram="mosaic-planning"]'),
   ).toBeVisible();
+  const figure = page.locator('[data-calculator-diagram="mosaic-planning"]');
+  const viewport = figure.getByRole("group", {
+    name: "Mosaic overlap grid diagram viewport",
+  });
+  await viewport.focus();
+  await expect(viewport).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => viewport.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      viewport.evaluate((element) => element.scrollWidth - element.clientWidth),
+    )
+    .toBeGreaterThan(0);
   const hasHorizontalOverflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth >
