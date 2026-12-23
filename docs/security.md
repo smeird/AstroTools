@@ -83,8 +83,8 @@ analytics or non-essential tracking is authorised.
 the deployed dependency tree. `npm run audit:all` remains intentionally visible
 for the complete development-tool tree.
 
-Both audits reported zero findings on 1 December 2026. The lint-tool
-brace-expansion exception has been retired after updating the lockfile.
+Both audits reported zero findings on 23 December 2026. The lockfile resolves
+patched versions of parse5 and semver within their declared ranges.
 
 ## Scoped dependency overrides
 
@@ -92,6 +92,8 @@ brace-expansion exception has been retired after updating the lockfile.
   for the fix to `GHSA-r28c-9q8g-f849`. The framework now accepts patched Sharp
   versions directly. The integration suite exercises the image optimizer using
   the lockfile resolution.
+- Prisma 7.10.1 pins mysql2 3.24.4. Use 3.25.0 under this CLI version for
+  `GHSA-f763-mv98-7rv9`. The runtime continues to use the MariaDB adapter.
 - Prisma config 7.10.1 pins Effect 3.20.0. Use 3.22.5 beneath that config
   version for the fix to `GHSA-7589-6fvf-x4pw`. Client generation, migration
   deployment and catalogue seeding exercise the updated configuration stack.
