@@ -8,8 +8,12 @@ import { GET as modifiersGet } from "@/app/api/v1/optical-modifiers/route";
 import { GET as telescopeDetailGet } from "@/app/api/v1/telescopes/[slug]/route";
 import { GET as telescopesGet } from "@/app/api/v1/telescopes/route";
 import { GET as targetsGet } from "@/app/api/v1/targets/route";
+import { MAX_CATALOGUE_PAGE_SIZE } from "@/features/field-of-view/schemas/catalogue-query";
 import { loadFieldOfViewCatalogue } from "@/features/field-of-view/services/calculator-catalogue";
-import type { CameraDto } from "@/features/field-of-view/services/catalogue-types";
+import type {
+  CameraDto,
+  OpticalModifierDto,
+} from "@/features/field-of-view/services/catalogue-types";
 import {
   createPrismaClient,
   disconnectPrismaClient,
@@ -226,6 +230,8 @@ describe("MySQL catalogue integration", () => {
     } as const;
     const telescopeIdsBefore = await prisma.telescope.findMany(identifiers);
     const cameraIdsBefore = await prisma.camera.findMany(identifiers);
+    const modifierIdsBefore =
+      await prisma.opticalModifier.findMany(identifiers);
     const rosette = await prisma.astronomicalTarget.findUniqueOrThrow({
       where: { slug: "ngc-2237-rosette-nebula" },
       select: { id: true, framingNote: true },
@@ -286,6 +292,9 @@ describe("MySQL catalogue integration", () => {
     );
     await expect(prisma.camera.findMany(identifiers)).resolves.toEqual(
       cameraIdsBefore,
+    );
+    await expect(prisma.opticalModifier.findMany(identifiers)).resolves.toEqual(
+      modifierIdsBefore,
     );
 
     const select = { slug: true, sourceUrl: true, verifiedAt: true } as const;
@@ -348,6 +357,45 @@ describe("MySQL catalogue integration", () => {
         verifiedAt: new Date(camera.verifiedAt).toISOString(),
       });
     }
+  });
+
+  it("loads every active optical modifier across pages with its factor, compatibility and provenance", async () => {
+    const { opticalModifiers } = await loadFieldOfViewCatalogue();
+    const active = catalogueSeed.opticalModifiers.filter(
+      ({ active }) => active,
+    );
+    const bySlug = new Map(opticalModifiers.map((item) => [item.slug, item]));
+
+    expect(active.length).toBeGreaterThan(MAX_CATALOGUE_PAGE_SIZE);
+    expect(opticalModifiers).toHaveLength(active.length);
+    for (const { manufacturerSlug, ...modifier } of active) {
+      expect(bySlug.get(modifier.slug), modifier.slug).toMatchObject({
+        ...modifier,
+        manufacturer: { slug: manufacturerSlug },
+        multiplier: String(modifier.multiplier),
+        verifiedAt: new Date(modifier.verifiedAt).toISOString(),
+      });
+    }
+  });
+
+  it("filters optical modifiers by manufacturer and model together", async () => {
+    const response = await modifiersGet(
+      new Request(
+        "http://127.0.0.1:3100/api/v1/optical-modifiers?manufacturer=tele-vue&q=Barlow",
+      ),
+    );
+    const body = (await response.json()) as ApiListEnvelope<OpticalModifierDto>;
+    const matches = catalogueSeed.opticalModifiers.filter(
+      ({ active, manufacturerSlug, model }) =>
+        active && manufacturerSlug === "tele-vue" && model.includes("Barlow"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(body.meta.total).toBe(matches.length);
+    expect(body.data.map(({ slug }) => slug).sort()).toEqual(
+      matches.map(({ slug }) => slug).sort(),
+    );
   });
 
   it("filters camera models by manufacturer even when other brands match", async () => {
@@ -430,22 +478,30 @@ describe("MySQL catalogue integration", () => {
       ),
       targetsGet(new Request("http://127.0.0.1:3100/api/v1/targets?q=Moon")),
     ]);
-    const modifierBody = (await modifierResponse.json()) as ApiListEnvelope<{
-      multiplier: string;
-    }>;
+    const modifierBody =
+      (await modifierResponse.json()) as ApiListEnvelope<OpticalModifierDto>;
     const targetBody = (await targetResponse.json()) as ApiListEnvelope<{
       slug: string;
       angularWidthDeg: string;
     }>;
 
-    expect(modifierBody.meta.total).toBe(catalogueSeed.opticalModifiers.length);
-    expect(
-      modifierBody.data.map(({ multiplier }) => multiplier).sort(),
-    ).toEqual(
-      catalogueSeed.opticalModifiers
-        .map(({ multiplier }) => String(multiplier))
-        .sort(),
+    const activeModifiers = catalogueSeed.opticalModifiers.filter(
+      ({ active }) => active,
     );
+    expect(modifierResponse.status).toBe(200);
+    expect(modifierBody.meta).toEqual({
+      page: 1,
+      pageSize: 20,
+      total: activeModifiers.length,
+      totalPages: Math.ceil(activeModifiers.length / 20),
+    });
+    expect(modifierBody.data).toHaveLength(modifierBody.meta.pageSize);
+    const factorsBySlug = new Map(
+      activeModifiers.map(({ slug, multiplier }) => [slug, String(multiplier)]),
+    );
+    for (const { slug, multiplier } of modifierBody.data) {
+      expect(multiplier, slug).toBe(factorsBySlug.get(slug));
+    }
     expect(targetBody.data).toEqual([
       expect.objectContaining({ slug: "moon", angularWidthDeg: "0.5" }),
     ]);

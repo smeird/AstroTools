@@ -1,0 +1,156 @@
+[
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-binoviewer-barlow-1-6x",
+    "model": "1.6x Binoviewer Barlow Nosepiece",
+    "modifierType": "barlow",
+    "multiplier": 1.6,
+    "compatibleNotes": "Supplied with the William Optics 1.25-inch binoviewer for visual use.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/binoviewer-complete-package",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-binoviewer-barlow-2x",
+    "model": "2x Binoviewer Barlow Nosepiece",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "Optional 1.25-inch nosepiece for visual use with a binoviewer.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/1-25-2x-barlow-nosepiece-for-binoviewers",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-dr-flat-master",
+    "model": "Dr. Flat Master 0.8x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "For 12- to 16-inch William Optics and GSO Ritchey-Chrétien telescopes. Use 86.15 mm back focus with the M48 camera connection.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/dr-flat-master",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-61a",
+    "model": "FLAT 61A 1x Field Flattener",
+    "modifierType": "field-flattener",
+    "multiplier": 1,
+    "compatibleNotes": "For ZenithStar 61 and GuideStar 61. On the ZenithStar 61, use 67.7 mm back focus and a 12.9 mm adjustment.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/flat61a",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-61r",
+    "model": "FLAT 61R 0.8x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "For ZenithStar 61 II. Use 56 mm back focus and a 1 mm adjustment.",
+    "active": true,
+    "sourceUrl": "https://support.williamoptics.com/products/zenithstar-61-ii",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-68iii",
+    "model": "FLAT 68III 1x Field Flattener",
+    "modifierType": "field-flattener",
+    "multiplier": 1,
+    "compatibleNotes": "For GT 81 WIFD, GT 102, GT 153, ZenithStar 126 and FLT 91, 120, 132 or 156. Check the model-specific adapters and spacing. FLT 132 uses 62.7 mm back focus.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/flat68iii",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-6aiii",
+    "model": "FLAT 6AIII 0.8x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "Back focus is 64.1 mm for GT 71, 62.1 mm for GT 81, 60.2 mm for ZenithStar 81, 57.5 mm for ZenithStar 103 and 60.4 mm for FLT 91 with the front adapter.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/flat6aiii",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-73a",
+    "model": "FLAT 73A 1x Field Flattener",
+    "modifierType": "field-flattener",
+    "multiplier": 1,
+    "compatibleNotes": "For ZenithStar 73. Use 66.2 mm back focus and an 11.4 mm adjustment.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/flat73a",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-73r",
+    "model": "FLAT 73R 0.8x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "For ZenithStar 73. Use 56.8 mm back focus and a 1.8 mm adjustment.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/flat73r",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-7a",
+    "model": "FLAT 7A 0.8x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "For GT 102, GT 153, ZenithStar 126 and FLT 120, 132 or 156. Back focus varies by model. FLT 120 needs the rear adapter and 56.41 mm back focus.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/flat7a",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-8",
+    "model": "FLAT 8 0.72x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.72,
+    "compatibleNotes": "Back focus is 67.1 mm for GT 102, 60.4 mm for GT 153, 63.4 mm for FLT 132 and 60.8 mm for FLT 156.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/flat8",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-flat-gt",
+    "model": "FLAT GT 1x Field Flattener",
+    "modifierType": "field-flattener",
+    "multiplier": 1,
+    "compatibleNotes": "GT 71 needs 56.6 mm back focus with the 1.6 mm spacer. GT 81 IV and GT 81 WIFD need 55 mm with model-specific extenders.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/flat-gt",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-ultra-flat-132",
+    "model": "Ultra Flat 132 0.79x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.79,
+    "compatibleNotes": "For Fluorostar 132. Use 55 mm back focus with the M54 camera connection.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/ultra-flat-132",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "william-optics",
+    "slug": "william-optics-ultra-flat-156",
+    "model": "Ultra Flat 156 0.79x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.79,
+    "compatibleNotes": "For Fluorostar 156. Use 55 mm back focus with the M54 camera connection.",
+    "active": true,
+    "sourceUrl": "https://williamoptics.com/products/ultra-flat-156",
+    "verifiedAt": "2026-12-23"
+  }
+]

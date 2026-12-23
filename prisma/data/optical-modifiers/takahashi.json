@@ -1,0 +1,156 @@
+[
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-e130d-extender",
+    "model": "1.5x ε-Extender E-130D",
+    "modifierType": "focal-extender",
+    "multiplier": 1.5,
+    "compatibleNotes": "For the Epsilon 130D with a 44 mm image circle. Metal back distance is 56.2 mm.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/extenders/extender-15x-for-takahashi-epsilon-130d",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-e180ed-extender",
+    "model": "1.5x ε-Extender E-180ED",
+    "modifierType": "focal-extender",
+    "multiplier": 1.5,
+    "compatibleNotes": "Dedicated to the Epsilon 180ED. Metal back distance is 56.2 mm.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/extenders/extender-15x-for-takahashi-epsilon-180ed",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-35fl",
+    "model": "35FL Field Flattener",
+    "modifierType": "field-flattener",
+    "multiplier": 1,
+    "compatibleNotes": "For the TSA-120 and TOA-130NS at native focal length. Uses a 2-inch barrel with 117.5 mm metal back distance.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/field-correctors/35fl-flattener-tsa-toa",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-645rd-qe",
+    "model": "645RD QE0.72x for FSQ-106EDX4",
+    "modifierType": "reducer",
+    "multiplier": 0.72,
+    "compatibleNotes": "For the FSQ-106EDX4. Mounts inside the tube at the rear of the G4 lens. Metal back distance is 56.2 mm.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/focal-reducers/645rd-qe072x-reducer-fsq-106edx4",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-cca-250-cr-extender",
+    "model": "Extender-CR 1.5x for CCA-250 (TKA82595)",
+    "modifierType": "focal-extender",
+    "multiplier": 1.5,
+    "compatibleNotes": "For the CCA-250 astrograph. Changes the focal ratio from f/5 to f/7.5.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/assets/uploads/INSTRUCTION-MANUALS/CCA-250_instruction_manual_EN.pdf#page=7",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fsq-106-extender-q",
+    "model": "Extender-Q 1.6x for FSQ-106ED",
+    "modifierType": "focal-extender",
+    "multiplier": 1.6,
+    "compatibleNotes": "The 2-inch Extender-Q configuration for the FSQ-106ED refractor.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/assets/uploads/INSTRUCTION-MANUALS/FSQ-106ED_instruction_manual_EN.pdf#page=4",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fc-fs-mfl",
+    "model": "FC/FS Multi-Flattener 1.04x",
+    "modifierType": "field-flattener",
+    "multiplier": 1.04,
+    "compatibleNotes": "For supported FC and FS refractors with the dedicated CA adapter for each telescope. Excludes SKY-90 and FOA-60.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/field-correctors/fc-fs-mfl-104x-flattener",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-foa-60-fl",
+    "model": "FOA-60 FL 0.93x Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.93,
+    "compatibleNotes": "For the FOA-60 without its extender. Provides a 44 mm corrected field with a 2-inch barrel.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/field-correctors/fl-093x-flattener-foa-60",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fsq-85-fl",
+    "model": "FSQ-85EDX FL 1.01x Flattener",
+    "modifierType": "field-flattener",
+    "multiplier": 1.01,
+    "compatibleNotes": "For the FSQ-85EDX. Slightly extends the focal length. Metal back distance is 56.2 mm.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/field-correctors/fl-101x-flattener-fsq-85ed",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-ortho-barlow",
+    "model": "Ortho 2x Barlow",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "Accepts 1.25-inch eyepieces and M42×0.75 cameras. Magnification depends on camera spacing. The manufacturer illustrates a 2.15× camera setup.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/extenders/ortho-2x-barlow-lens",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-qb",
+    "model": "QB0.73x for FSQ-85EDX",
+    "modifierType": "reducer",
+    "multiplier": 0.73,
+    "compatibleNotes": "For the FSQ-85EDX. Threads onto the camera angle adjuster. Metal back distance is 72.2 mm.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/focal-reducers/qb073x-focal-reducer-fsq-85edx",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-rd-c",
+    "model": "RD C0.72x for FS-60",
+    "modifierType": "reducer",
+    "multiplier": 0.72,
+    "compatibleNotes": "For FS-60 refractors including the FS-60CB. Metal back distance is 56.2 mm. The reducer has an M52×0.75 male output.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/accessories/optical-accessories/focal-reducers/focal-reducer-c-fs-60cb",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-cca-250-cr-reducer",
+    "model": "Reducer-CR 0.73x for CCA-250 (TKA82580)",
+    "modifierType": "reducer",
+    "multiplier": 0.73,
+    "compatibleNotes": "For the CCA-250 astrograph. The dedicated reducer takes the native f/5 system to about f/3.6.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/assets/uploads/INSTRUCTION-MANUALS/CCA-250_instruction_manual_EN.pdf#page=7",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fsq-106-qe",
+    "model": "Reducer-QE 0.73x for FSQ-106ED",
+    "modifierType": "reducer",
+    "multiplier": 0.73,
+    "compatibleNotes": "For the FSQ-106ED. Use the configuration for Reducer-QE in the FSQ-106ED manual.",
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/assets/uploads/INSTRUCTION-MANUALS/FSQ-106ED_instruction_manual_EN.pdf#page=4",
+    "verifiedAt": "2026-12-23"
+  }
+]

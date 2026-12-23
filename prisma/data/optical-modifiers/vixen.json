@@ -1,0 +1,123 @@
+[
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-barlow-t",
+    "model": "2x Barlow T 31.7 mm",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "For 31.7 mm eyepieces. The nominal factor applies without a prism diagonal.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/3907_00.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-corrector-ph",
+    "model": "Corrector PH for R200SS",
+    "modifierType": "coma-corrector",
+    "multiplier": 0.95,
+    "compatibleNotes": "For the R200SS Newtonian. Coma correction also shortens the native 800 mm focal length to 760 mm.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37237_9.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-extender-ph",
+    "model": "Extender PH for R200SS",
+    "modifierType": "focal-extender",
+    "multiplier": 1.4,
+    "compatibleNotes": "For the R200SS Newtonian. Corrects coma while extending the native 800 mm focal length to 1120 mm.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37238_6.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-fl55ss-hd-flattener",
+    "model": "FL55SS Flattener HD Kit",
+    "modifierType": "field-flattener",
+    "multiplier": 1.04,
+    "compatibleNotes": "For the FL55SS with the flattener alone. Native 300 mm becomes 312 mm.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37252_2.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-fl55ss-hd-reducer",
+    "model": "FL55SS Reducer HD Kit",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.79,
+    "compatibleNotes": "FL55SS with both the HD flattener and reducer fitted. This is the total factor for the kit, giving 237 mm.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37253_9.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-v071",
+    "model": "Focal Reducer V0.71x",
+    "modifierType": "reducer",
+    "multiplier": 0.71,
+    "compatibleNotes": "For the VSD90SS and VSD70SS astrographs, taking the focal ratio from f/5.5 to approximately f/3.9.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/26638_8.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-vc200l-reducer-2",
+    "model": "Reducer 2 for VC200L",
+    "modifierType": "reducer",
+    "multiplier": 0.71,
+    "compatibleNotes": "Dedicated to the VC200L. Shortens the native 1800 mm focal length to 1278 mm at f/6.4. The Reducer HD is a separate accessory.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37229_4.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-reducer-hd-ax-vc",
+    "model": "Reducer HD for AX103S / VC200L",
+    "modifierType": "reducer",
+    "multiplier": 0.77,
+    "compatibleNotes": "Use the reducer alone on the AX103S or VC200L. The quoted focal lengths are 635 mm and 1386 mm respectively.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37247_8.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-sd-flattener-hd-103-115",
+    "model": "SD Flattener HD for SD103S / SD115S",
+    "modifierType": "field-flattener",
+    "multiplier": 1.02,
+    "compatibleNotes": "Flattener alone on the SD103S or SD115S. The SD81S uses a different factor.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37246_1.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-sd-flattener-hd-81",
+    "model": "SD Flattener HD for SD81S",
+    "modifierType": "field-flattener",
+    "multiplier": 1.03,
+    "compatibleNotes": "For the SD81S with the flattener alone and SD81 spacer. Native 625 mm becomes 644 mm.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37246_1.html",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-sd-reducer-hd",
+    "model": "SD Reducer HD Kit for SD81S / SD103S / SD115S",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.79,
+    "compatibleNotes": "The combined factor includes the SD Flattener HD and Reducer HD. Apply once to the native focal length of the SD81S, SD103S or SD115S.",
+    "active": true,
+    "sourceUrl": "https://www.vixen-m.co.jp/item/37245_4.html",
+    "verifiedAt": "2026-12-23"
+  }
+]

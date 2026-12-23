@@ -1,0 +1,134 @@
+[
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-110ff",
+    "model": "110FF 1.10x Field Flattener",
+    "modifierType": "field-flattener",
+    "multiplier": 1.1,
+    "compatibleNotes": "For the 110 mm f/6 StarFire GTX. This flattener increases focal length and illuminates a 60 mm circle.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/110ff",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-110tcc",
+    "model": "110TCC 0.83x Telecompressor Corrector",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.83,
+    "compatibleNotes": "For the 110 mm f/6 StarFire GTX. Allow 95.5 mm from the rear flange or 80.8 mm with extension EXT327-14.7.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/110tcc",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-27tvph",
+    "model": "27TVPH 0.75x Photo-Visual Telecompressor",
+    "modifierType": "reducer",
+    "multiplier": 0.75,
+    "compatibleNotes": "For the 2.7-inch system. Reduction is approximate and depends on the adapters and sensor position. Check the configuration diagram.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/27tvph",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-92tcc",
+    "model": "92TCC 0.8x Telecompressor Corrector",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "For the 92 mm Stowaway and 105 mm Traveler with 2.5-inch DoveLoc. Stowaway spacing is 64.1 mm.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/92tcc",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-baradv-134",
+    "model": "BARADV 2-inch Barlow at 134 mm",
+    "modifierType": "barlow",
+    "multiplier": 2.5,
+    "compatibleNotes": "Set 134 mm between the rear flange of the Barlow optical section and the focal plane. Alternative spacing for the same BARADV lens.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/baradv",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-baradv-70",
+    "model": "BARADV 2-inch Barlow at 70 mm",
+    "modifierType": "barlow",
+    "multiplier": 1.8,
+    "compatibleNotes": "Set 70 mm between the rear flange of the Barlow optical section and the focal plane. Alternative spacing for the same BARADV lens.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/baradv",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-baradv-90",
+    "model": "BARADV 2-inch Barlow at 90 mm",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "Set 90 mm between the rear flange of the Barlow optical section and the focal plane. This is the nominal 2× position.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/baradv",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-ccdt67-50",
+    "model": "CCDT67 Telecompressor at 50 mm",
+    "modifierType": "reducer",
+    "multiplier": 0.75,
+    "compatibleNotes": "For f/9–f/18 systems. Set 50 mm from the rear flange to the sensor for a 34 mm illuminated circle. Choose one CCDT67 spacing.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/ccdt67",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-ccdt67-85",
+    "model": "CCDT67 Telecompressor at 85 mm",
+    "modifierType": "reducer",
+    "multiplier": 0.67,
+    "compatibleNotes": "For f/9–f/18 systems. Set 85 mm from the rear flange to the sensor for a 29 mm illuminated circle. Choose one CCDT67 spacing.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/ccdt67",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-quadtcc-ap130",
+    "model": "Quad TCC 0.72x for 130GTX",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.72,
+    "compatibleNotes": "For the 130GTX or an earlier 130EDFGT upgraded to the 3.5-inch rotating focuser.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/quadtcc-ap130",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-13035tcc-2",
+    "model": "Tri-TCC 0.79x for 130GTX (13035TCC-2)",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.79,
+    "compatibleNotes": "For 130GTX serials 600–885, 889 and 890. Allow 102.9 mm from the rear flange to the sensor.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/13035tcc-2",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "astro-physics",
+    "slug": "astro-physics-13035tcc-3",
+    "model": "Tri-TCC 0.79x for 130GTX (13035TCC-3)",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.79,
+    "compatibleNotes": "For 130GTX serials 886–888 or 900 onward, and 130EDFGT with the 3.5-inch focuser upgrade. Allow 102.9 mm from the rear flange to the sensor.",
+    "active": true,
+    "sourceUrl": "https://www.astro-physics.com/13035tcc-3",
+    "verifiedAt": "2026-12-23"
+  }
+]
