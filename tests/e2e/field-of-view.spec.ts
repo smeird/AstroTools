@@ -893,10 +893,14 @@ test("manual edits are preserved and reset to the latest selected presets", asyn
   );
   const sensorWidth = page.getByRole("spinbutton", { name: "Sensor width" });
   await sensorWidth.fill("12");
-  await page
+  const manualCamera = page
     .getByRole("group", { name: "Camera source" })
-    .getByRole("radio", { name: "Manual" })
-    .click();
+    .getByRole("radio", { name: "Manual" });
+  const target = await manualCamera.boundingBox();
+  expect(target?.width).toBeGreaterThanOrEqual(44);
+  expect(target?.height).toBeGreaterThanOrEqual(44);
+  await manualCamera.click();
+  await expect(manualCamera).toBeChecked();
   await expect(sensorWidth).toHaveValue("12");
   await page
     .getByRole("button", { name: "Restore ZWO ASI533MC Pro preset" })
