@@ -260,7 +260,8 @@
 .filters select {
   flex: 1 1 55%;
   min-width: 0;
-  min-height: var(--control-min-size);
+  /* iOS WebKit ignores min-height on native selects. */
+  height: var(--control-min-size);
   padding-inline: 0.45rem;
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-control);

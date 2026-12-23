@@ -1156,12 +1156,15 @@ test("searching and filtering cameras offline only changes the setup on selectio
   await expect(width).toHaveValue("22");
   await input.click();
   await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(208);
-  await page
-    .getByRole("combobox", { name: "Camera manufacturer" })
-    .selectOption("QHYCCD");
-  await page
-    .getByRole("combobox", { name: "Sensor mode" })
-    .selectOption("Monochrome");
+  const brand = page.getByRole("combobox", { name: "Camera manufacturer" });
+  const mode = page.getByRole("combobox", { name: "Sensor mode" });
+  for (const filter of [brand, mode]) {
+    const bounds = await filter.boundingBox();
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+  }
+  await brand.selectOption("QHYCCD");
+  await mode.selectOption("Monochrome");
   await input.fill("3.76 imx-571");
   const option = page.getByRole("listbox").getByRole("option");
   await expect(option).toHaveCount(1);
