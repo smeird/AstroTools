@@ -1,3 +1,4 @@
+import { handleHorizontalScroll } from "@/components/design-system/handle-horizontal-scroll";
 import {
   FieldOfView,
   ModifierEffects,
@@ -191,6 +192,7 @@ export function CalculatorLineDiagram({
       </label>
       <div
         className={styles.viewport}
+        onKeyDown={handleHorizontalScroll}
         tabIndex={0}
         role="group"
         aria-label={`${title} diagram viewport`}
