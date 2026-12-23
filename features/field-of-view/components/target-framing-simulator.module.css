@@ -88,12 +88,7 @@
   overflow: hidden;
   border: 1px solid var(--color-border-control);
   border-radius: calc(var(--radius-panel) - 2px);
-  background:
-    radial-gradient(circle at 19% 22%, #fff 0 1px, transparent 1.6px),
-    radial-gradient(circle at 76% 17%, #72e5d2 0 1px, transparent 1.7px),
-    radial-gradient(circle at 61% 69%, #fff 0 1px, transparent 1.7px),
-    radial-gradient(circle at 25% 76%, #ffd177 0 1px, transparent 1.8px),
-    #050b12;
+  background: var(--color-surface);
 }
 
 .diagram {
@@ -103,23 +98,26 @@
 }
 
 .sky {
-  fill: rgba(5, 11, 18, 0.72);
+  fill: var(--color-surface-visual);
 }
 
 .grid line {
-  stroke: rgba(114, 229, 210, 0.17);
+  stroke: var(--diagram-structure);
+  stroke-opacity: 0.22;
   stroke-width: 1;
 }
 
 .grid .axis {
-  stroke: rgba(114, 229, 210, 0.42);
+  stroke-opacity: 0.6;
+  stroke-dasharray: 8 4 2 4;
 }
 
 .targetFootprint {
-  fill: rgba(114, 229, 210, 0.04);
-  stroke: rgba(141, 223, 214, 0.85);
-  stroke-dasharray: 5 4;
-  stroke-width: 1.5;
+  fill: var(--diagram-optic-fill);
+  fill-opacity: 0.22;
+  stroke: var(--diagram-optic);
+  stroke-dasharray: 6 4;
+  stroke-width: 1.75;
 }
 
 .targetImage {
@@ -127,35 +125,44 @@
 }
 
 .targetFallback {
-  fill: rgba(114, 229, 210, 0.25);
-  stroke: var(--color-signal);
+  fill: var(--diagram-optic-fill);
+  stroke: var(--diagram-optic);
   stroke-width: 1;
 }
 
+.sensorFrame {
+  fill: none;
+  stroke: var(--diagram-trace);
+}
+
 .sensorFrame polygon {
-  fill: rgba(255, 209, 119, 0.06);
-  stroke: #ffd177;
-  stroke-width: 2;
+  fill: var(--diagram-trace-fill);
+  stroke-width: 1.75;
+}
+
+.sensorFrame path {
+  stroke-width: 3.5;
+  stroke-linecap: square;
 }
 
 .sensorFrame line {
-  stroke: rgba(255, 209, 119, 0.55);
+  stroke-dasharray: 5 5;
+  stroke-opacity: 0.45;
   stroke-width: 1;
 }
 
 .scaleBar line {
   stroke: var(--color-text);
-  stroke-linecap: square;
-  stroke-width: 4;
+  stroke-width: 2;
 }
 
 .scaleBar text {
-  fill: #ffd177;
+  fill: var(--color-text);
   font-family: var(--font-mono);
   font-weight: 700;
   letter-spacing: 0.04em;
   paint-order: stroke;
-  stroke: rgba(8, 16, 25, 0.94);
+  stroke: var(--color-surface);
   stroke-linejoin: round;
   stroke-width: 0.12em;
 }
@@ -163,36 +170,51 @@
 .orientationMark,
 .gridLabel {
   position: absolute;
-  z-index: 2;
-  padding: 0.35rem 0.45rem;
+  top: var(--space-3);
   background: var(--color-surface-visual);
   color: var(--color-text-soft);
+  border-radius: var(--radius-control);
   font-family: var(--font-mono);
+}
+
+.orientationMark {
+  left: var(--space-3);
+  width: 3.25rem;
+}
+
+.orientationMark path {
+  fill: none;
+  stroke: var(--diagram-optic);
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+.orientationMark text {
+  fill: currentColor;
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.gridLabel {
+  right: var(--space-3);
+  padding: 0.35rem 0.45rem;
   font-size: var(--font-size-meta);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-:global(html[data-view-mode="academic"]) .viewport {
-  background: var(--color-surface-visual);
+.targetKey::before,
+.sensorKey::before {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  border-top: 2px dashed var(--diagram-optic);
 }
 
-:global(html[data-view-mode="academic"]) .sky {
-  fill: var(--color-surface-visual);
-}
-
-:global(html[data-view-mode="academic"]) .scaleBar text {
-  stroke: var(--color-surface-visual);
-}
-
-.orientationMark {
-  top: var(--space-3);
-  left: var(--space-3);
-}
-
-.gridLabel {
-  top: var(--space-3);
-  right: var(--space-3);
+.sensorKey::before {
+  border-top: 2px solid var(--diagram-trace);
 }
 
 .caption strong {
@@ -321,9 +343,15 @@
     border-color: CanvasText;
   }
 
-  .targetFootprint,
-  .sensorFrame polygon {
-    stroke: CanvasText;
+  .stage {
+    --diagram-structure: CanvasText;
+    --diagram-optic: CanvasText;
+    --diagram-optic-fill: Canvas;
+    --diagram-trace: LinkText;
+    --diagram-trace-fill: transparent;
+    --color-surface: Canvas;
+    --color-surface-visual: Canvas;
+    --color-text: CanvasText;
   }
 
   .targetImage {

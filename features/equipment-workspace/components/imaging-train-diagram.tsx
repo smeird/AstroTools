@@ -1,3 +1,4 @@
+import { handleHorizontalScroll } from "@/components/design-system/handle-horizontal-scroll";
 import {
   resolveCameraSensor,
   resolveModifierMultipliers,
@@ -47,6 +48,21 @@ function TelescopeOptics({
       return (
         <g data-light-path="refractor">
           <path
+            className={styles.beam}
+            d={`M148 76 H253 L${sensorX} 100 L253 124 H148 Z`}
+          />
+          <path
+            className={styles.tube}
+            d="M308 64v-6h14v6 M308 136v7h14v-7 M436 64v-6h14v6 M436 136v7h14v-7 M305 143h148l4 5H301Z"
+          />
+          <path
+            className={styles.detail}
+            d="M310 70v7 M310 130v-7 M370 70v11 M370 130v-11 M440 70v15 M440 130v-15 M253 138v11"
+          />
+          <path className={styles.tube} d="M517 77v-6h10v6 M517 123v6h10v-6" />
+          <circle className={styles.tube} cx="513" cy="134" r="10" />
+          <circle className={styles.detail} cx="513" cy="134" r="4" />
+          <path
             className={styles.tube}
             d="M210 58 H263 L278 64 H481 L510 78 H575 V83 H507 L478 70 H274 L260 65 H210 Z M210 142 H263 L278 136 H481 L510 122 H575 V117 H507 L478 130 H274 L260 135 H210 Z"
           />
@@ -66,7 +82,7 @@ function TelescopeOptics({
             transform="translate(196 124)"
             d="M-5 -3 L0 0 L-5 3"
           />
-          <text x="222" y="163">
+          <text x="253" y="166" textAnchor="middle">
             objective lens
           </text>
         </g>
@@ -74,6 +90,20 @@ function TelescopeOptics({
     case "reflector":
       return (
         <g data-light-path="reflector">
+          <path
+            className={styles.beam}
+            d={`M148 76 H524 L526 124 H148 Z M524 76 L328 94 L334 ${sensorY} L340 106 L526 124 Z`}
+          />
+          <path
+            className={styles.tube}
+            d="M532 64h14l8 11v54l-8 11h-14v-7h9l6-7V78l-6-7h-9Z M311 61v-6h-4v-5h10v11Z M351 61v-11h10v5h-4v6Z"
+          />
+          <path
+            className={styles.detail}
+            d="M220 62v6 M220 136v6 M480 62v6 M480 136v6 M334 115v34 M523 132v17"
+          />
+          <circle className={styles.tube} cx="373" cy="53" r="8" />
+          <circle className={styles.detail} cx="373" cy="53" r="3" />
           <path
             className={styles.tube}
             d="M210 62 H317 V68 H210 Z M350 62 H532 V68 H350 Z M210 136 H532 V142 H210 Z"
@@ -106,10 +136,10 @@ function TelescopeOptics({
             transform="translate(425 85) rotate(180)"
             d="M-5 -3 L0 0 L-5 3"
           />
-          <text x="290" y="163">
+          <text x="334" y="166" textAnchor="middle">
             diagonal mirror
           </text>
-          <text x="522" y="163" textAnchor="middle">
+          <text x="522" y="166" textAnchor="middle">
             primary mirror
           </text>
         </g>
@@ -117,6 +147,18 @@ function TelescopeOptics({
     case "catadioptric":
       return (
         <g data-light-path="catadioptric">
+          <path
+            className={styles.beam}
+            d={`M148 76H523L249 91H148Z M148 124H524L249 109H148Z M249 91 L${sensorX} 100 L249 109Z`}
+          />
+          <path
+            className={styles.tube}
+            d="M529 58h9l12 16v14h25v5h-32V76l-9-12h-5Z M529 142h9l12-16v-14h25v-5h-32v17l-9 12h-5Z M528 90H405v3h124Z M528 110H405v-3h124Z"
+          />
+          <path
+            className={styles.detail}
+            d="M240 86h-17v28h17 M245 116v33 M515 140v9 M213 58v6 M213 136v6 M293 58v6 M293 136v6 M486 58v6 M486 136v6"
+          />
           <path
             className={styles.tube}
             d="M210 58 H529 V64 H210 Z M210 136 H529 V142 H210 Z"
@@ -156,10 +198,10 @@ function TelescopeOptics({
             transform="translate(418 82) rotate(180)"
             d="M-5 -3 L0 0 L-5 3"
           />
-          <text x="188" y="164">
+          <text x="245" y="166" textAnchor="middle">
             corrector + secondary
           </text>
-          <text x="515" y="164" textAnchor="middle">
+          <text x="515" y="166" textAnchor="middle">
             primary mirror
           </text>
         </g>
@@ -167,6 +209,10 @@ function TelescopeOptics({
     case "generic":
       return (
         <g data-light-path="generic">
+          <path
+            className={styles.tube}
+            d="M512 76h27l18 10h21v28h-21l-18 10h-27Z"
+          />
           <rect
             x="207"
             y="62"
@@ -175,10 +221,14 @@ function TelescopeOptics({
             rx="8"
             className={styles.tube}
           />
+          <path
+            className={styles.detail}
+            d="M217 63v74 M226 63v74 M282 63v74 M297 63v74 M432 63v74 M447 63v74 M499 63v74 M533 78v44 M563 86v28"
+          />
           <text x="361" y="105" textAnchor="middle">
             Telescope
           </text>
-          <path className={styles.link} d={`M515 100 H${sensorX}`} />
+          <path className={styles.link} d={`M578 100 H${sensorX}`} />
         </g>
       );
   }
@@ -305,6 +355,7 @@ export function ImagingTrainDiagram({
       </figcaption>
       <div
         className={styles.viewport}
+        onKeyDown={handleHorizontalScroll}
         data-optical-family={family}
         role="img"
         aria-label={description}
@@ -313,8 +364,11 @@ export function ImagingTrainDiagram({
         <svg
           viewBox={`112 ${top} ${width} ${188 - top}`}
           aria-hidden="true"
-          style={{ minWidth: sideFocus ? undefined : extension * 0.8 + 264 }}
+          style={{ minWidth: width * 0.9 }}
         >
+          {family !== "generic" && (
+            <path className={styles.link} d="M151 100H525" />
+          )}
           <g
             transform={`translate(${sensorX} ${sensorY}) rotate(${sideFocus ? -90 : 0})`}
           >
@@ -322,8 +376,18 @@ export function ImagingTrainDiagram({
               className={styles.tube}
               d="M-17 -12 H-6 V-23 H29 L35 -17 V17 L29 23 H-6 V12 H-17 Z"
             />
-            <path className={styles.optic} d="M0 -12 V12" />
+            <path
+              className={styles.detail}
+              d="M10 -22v44 M16 -13h11 M16 -7h11 M16 -1h11 M16 5h11 M16 11h11"
+            />
+            <path className={styles.optic} d="M0 -13h4v26H0Z" />
           </g>
+          {!sideFocus && (
+            <path
+              className={styles.detail}
+              d={`M575 90 H${sensorX - 17} M575 110 H${sensorX - 17} M${sensorX} 126 V150`}
+            />
+          )}
           {state.modifiers.map((modifier, i) => {
             const x = sideFocus ? 334 : 596 + i * 52;
             const y = sideFocus ? 44 - i * 52 : 100;
@@ -340,7 +404,13 @@ export function ImagingTrainDiagram({
                   />
                   <path
                     className={styles.optic}
-                    d="M0 -13 Q-5 0 0 13 Q5 0 0 -13Z"
+                    d={
+                      Number(modifier.multiplier) > 1
+                        ? "M-5 -13Q0 0 -5 13H5Q0 0 5 -13Z"
+                        : Number(modifier.multiplier) < 1
+                          ? "M0 -13 Q-6 0 0 13 Q6 0 0 -13Z"
+                          : "M-2 -13h4v26h-4Z"
+                    }
                   />
                 </g>
                 <text
@@ -359,8 +429,9 @@ export function ImagingTrainDiagram({
             sensorY={sensorY}
           />
           <text
+            className={styles.focusLabel}
             x={sideFocus ? sensorX + 38 : sensorX}
-            y={sideFocus ? sensorY - 8 : 158}
+            y={sideFocus ? sensorY - 8 : 166}
             textAnchor={sideFocus ? "start" : "middle"}
           >
             Sensor
