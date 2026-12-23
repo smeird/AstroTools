@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   apertureLabel,
   TelescopeCutaway,
@@ -110,11 +111,13 @@ function SensorField({ field }: Pick<SelectedOptics, "field">) {
 export function SelectedOpticsDrawing({
   optics,
   detail,
+  chart,
   titleId,
   descriptionId,
 }: {
   optics: SelectedOptics;
   detail: Detail | null;
+  chart: ReactNode;
   titleId: string;
   descriptionId: string;
 }) {
@@ -146,7 +149,7 @@ export function SelectedOpticsDrawing({
           compact
         />
       </div>
-      {detail && (
+      {detail ? (
         <svg
           aria-hidden="true"
           className={styles.inset}
@@ -158,6 +161,14 @@ export function SelectedOpticsDrawing({
           ) : (
             <OpticalDetail kind={detail} front={front} />
           )}
+        </svg>
+      ) : (
+        <svg
+          aria-hidden="true"
+          className={styles.example}
+          viewBox="0 0 640 200"
+        >
+          {chart}
         </svg>
       )}
     </div>

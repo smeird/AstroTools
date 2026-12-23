@@ -95,7 +95,9 @@ focal length. The star pattern illustrates a fixed set of angular offsets.
 
 Modifier Effects, Resolution and Sampling, Sensor Tilt, Backfocus Spacing,
 Guiding Ratio and Dew Heater pair the selected optical path with a close-up. The
-remaining charts offer **Show telescope light path** and a return button. Static
+other 16 calculators automatically display the telescope beside the full chart,
+stacking the telescope above the chart on narrow screens. The original title,
+chart description and equipment description are available together. Static
 calculators use the versioned Field of View settings that My Equipment also
 saves. They look up the preset in the small list of models and designs supplied
 by the calculator layout. A missing, manual or unknown preset leaves the

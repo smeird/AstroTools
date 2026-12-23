@@ -1,30 +1,39 @@
 import { expect, type Page, test } from "@playwright/test";
 
-const calculators = [
-  ["field-of-view", "Field geometry"],
+const opticsCalculators = [
   ["modifier-effects", "Focal transformation"],
   ["resolution-and-sampling", "Diffraction and sampling"],
   ["sensor-tilt", "Sensor plane tilt"],
   ["backfocus-spacing", "Mechanical back-focus stack"],
   ["guiding-ratio", "Imaging and guiding scales"],
-  ["polar-alignment-drift", "Polar drift geometry"],
-  ["exposure-snr", "Signal and noise accumulation"],
-  ["mosaic-planning", "Mosaic overlap grid"],
   ["dew-heater", "Dew-control geometry"],
-  ["storage-volume", "Capture data flow"],
-  ["optimal-sub-exposure", "Exposure envelope"],
-  ["integration-planner", "Integration accumulation"],
-  ["filter-exposure-planner", "Channel time allocation"],
-  ["star-saturation", "Pixel-well filling"],
-  ["guiding-exposure", "Guide cadence envelope"],
-  ["plate-solving-scale", "Solver search geometry"],
-  ["imaging-window", "Altitude and darkness window"],
-  ["atmospheric-extinction", "Atmospheric light path"],
-  ["calibration-frames", "Master-frame combination"],
-  ["drizzle-planner", "Dithered sampling grid"],
-  ["field-rotation", "Rotating field edge"],
-  ["autofocus-planning", "Focus-curve sampling"],
+  ["field-of-view", "Field geometry"],
 ] as const;
+
+const charts = {
+  sky: [
+    ["polar-alignment-drift", "Polar drift geometry"],
+    ["mosaic-planning", "Mosaic overlap grid"],
+    ["plate-solving-scale", "Solver search geometry"],
+    ["imaging-window", "Altitude and darkness window"],
+    ["atmospheric-extinction", "Atmospheric light path"],
+    ["drizzle-planner", "Dithered sampling grid"],
+    ["field-rotation", "Rotating field edge"],
+  ],
+  capture: [
+    ["exposure-snr", "Signal and noise accumulation"],
+    ["storage-volume", "Capture data flow"],
+    ["optimal-sub-exposure", "Exposure envelope"],
+    ["integration-planner", "Integration accumulation"],
+    ["filter-exposure-planner", "Channel time allocation"],
+    ["star-saturation", "Pixel-well filling"],
+    ["guiding-exposure", "Guide cadence envelope"],
+    ["calibration-frames", "Master-frame combination"],
+    ["autofocus-planning", "Focus-curve sampling"],
+  ],
+} as const;
+
+const calculators = [...opticsCalculators, ...charts.sky, ...charts.capture];
 
 test("every calculator has one relevant technical figure", async ({ page }) => {
   for (const [slug, title] of calculators) {
@@ -206,10 +215,9 @@ async function expectCalculatorOptics(
   const drawing = page.locator("[data-calculator-diagram] svg");
   const camera = path === "catadioptric" ? "rear" : "front";
   await expect(drawing.locator(`[data-light-path="${path}"]`)).toBeVisible();
-  await expect(drawing.locator("[data-camera-position]")).toHaveAttribute(
-    "data-camera-position",
-    camera,
-  );
+  const sensor = drawing.locator("[data-camera-position]");
+  await expect(sensor).toHaveAttribute("data-camera-position", camera);
+  await expect(sensor).toBeVisible();
 }
 
 test("Field of View updates the optical path as the telescope and HyperStar change", async ({
@@ -236,9 +244,7 @@ test("Field of View updates the optical path as the telescope and HyperStar chan
   await expectCalculatorOptics(page, "rasa");
 });
 
-test("optics calculators inherit the equipment diagram and respect a different shared field setup", async ({
-  page,
-}) => {
+async function saveHyperStarRig(page: Page) {
   await page.goto("/equipment");
   await expect(page).toHaveURL(/[?&]v=1&/);
   await selectEdgeHD(page);
@@ -247,35 +253,50 @@ test("optics calculators inherit the equipment diagram and respect a different s
   rearFocusLink.pathname = "/calculators/field-of-view";
   await addHyperStar(page);
   await expect(page).toHaveURL(/fastar-hyperstar-f-2-edgehd-1100/);
+  return rearFocusLink.href;
+}
 
-  for (const slug of [
-    "modifier-effects",
-    "resolution-and-sampling",
-    "sensor-tilt",
-    "backfocus-spacing",
-    "guiding-ratio",
-    "dew-heater",
-    "field-of-view",
-  ]) {
+test("optics calculators inherit the equipment diagram and respect a different shared field setup", async ({
+  page,
+}) => {
+  const rearFocusLink = await saveHyperStarRig(page);
+
+  for (const [slug] of opticsCalculators) {
     await page.goto(`/calculators/${slug}`);
     await expectCalculatorOptics(page, "hyperstar");
   }
 
-  await page.goto("/calculators/mosaic-planning");
-  const figure = page.locator("[data-calculator-diagram]");
-  await figure
-    .getByRole("button", { name: "Show telescope light path" })
-    .click();
-  await expectCalculatorOptics(page, "hyperstar");
-  await figure
-    .getByRole("button", { name: /Show mosaic overlap grid/i })
-    .click();
-  await expect(
-    figure.getByRole("img", { name: "Mosaic overlap grid" }),
-  ).toBeVisible();
-
-  await page.goto(rearFocusLink.href, { waitUntil: "networkidle" });
+  await page.goto(rearFocusLink, { waitUntil: "networkidle" });
   await expectCalculatorOptics(page, "catadioptric");
   await page.goto("/calculators/resolution-and-sampling");
   await expectCalculatorOptics(page, "catadioptric");
+  await page.goto("/calculators/mosaic-planning");
+  await expectCalculatorOptics(page, "catadioptric");
+  await expect(
+    page.locator("[data-calculator-diagram] figcaption"),
+  ).not.toContainText(/HyperStar/i);
 });
+
+for (const [category, pages] of Object.entries(charts)) {
+  test(`${category} charts automatically show the saved telescope alongside the original chart`, async ({
+    page,
+  }) => {
+    await saveHyperStarRig(page);
+    const figure = page.locator("[data-calculator-diagram]");
+    for (const [slug, title] of pages) {
+      await test.step(slug, async () => {
+        await page.goto(`/calculators/${slug}`);
+        await expectCalculatorOptics(page, "hyperstar");
+        await expect(figure.getByText(/EdgeHD 11/i)).toBeVisible();
+        await expect(
+          figure.getByRole("heading", { name: title }),
+        ).toBeVisible();
+        await expect(figure.getByRole("img")).toHaveAccessibleName(title);
+        await expect(
+          figure.locator('svg[viewBox="0 0 640 200"]'),
+        ).toBeVisible();
+        await expect(figure.getByRole("button")).toHaveCount(0);
+      });
+    }
+  });
+}

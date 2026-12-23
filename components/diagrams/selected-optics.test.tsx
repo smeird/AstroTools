@@ -9,6 +9,31 @@ const hyper = edge + "&m=preset:fastar-hyperstar-f-2-edgehd-1100:reducer:0.2";
 const read = (raw: string) => savedOptics(raw, catalogueSeed.telescopes);
 
 describe("calculator telescope selection", () => {
+  it("keeps the chart visible when the selected telescope changes or clears", () => {
+    const { rerender } = render(
+      <CalculatorLineDiagram kind="mosaic-planning" current={read(hyper)!} />,
+    );
+    const image = () =>
+      screen.getByRole("img", { name: "Mosaic overlap grid" });
+    expect(image()).toHaveAccessibleDescription(/HyperStar/);
+    expect(image()).toHaveAccessibleDescription(/Neighbouring panels/);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    const chart = screen.getByText("Total coverage");
+    expect(chart).toBeVisible();
+    expect(screen.getByText("Front camera")).toBeVisible();
+
+    rerender(
+      <CalculatorLineDiagram kind="mosaic-planning" current={read(edge)!} />,
+    );
+    expect(screen.getByText("Total coverage")).toBeVisible();
+    expect(image()).toHaveAccessibleDescription(/rear sensor/);
+    expect(screen.queryByText("Front camera")).not.toBeInTheDocument();
+
+    rerender(<CalculatorLineDiagram kind="mosaic-planning" />);
+    expect(screen.getByText("Total coverage")).toBeVisible();
+    expect(image()).not.toHaveAccessibleDescription(/EdgeHD/);
+    expect(image().querySelector("[data-camera-position]")).toBeNull();
+  });
   it.each([
     [hyper, "hyperstar", "front"],
     [edge, "catadioptric", "rear"],
