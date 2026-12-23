@@ -120,3 +120,68 @@ test("the example train and framing tools use labelled diagrams", async ({
     /rotate\(35\)/,
   );
 });
+
+test("an EdgeHD switches between rear and front focus and shares the HyperStar setup", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/equipment");
+  const ready = { name: /View all calculations/ };
+  await expect(page.getByRole("link", ready)).toBeVisible();
+  const telescope = page.getByRole("combobox", { name: "Telescope preset" });
+  await telescope.fill("EdgeHD 11");
+  await page.getByRole("option", { name: /Celestron EdgeHD 11-inch/i }).click();
+  const drawing = page.locator("[data-optical-family] svg");
+  const frontCamera = '[data-camera-position="front"]';
+  await expect(
+    drawing.locator('[data-light-path="catadioptric"]'),
+  ).toBeVisible();
+  await expect(drawing.locator(frontCamera)).toHaveCount(0);
+
+  await page
+    .getByRole("combobox", { name: "Modifier preset" })
+    .fill("HyperStar");
+  await page.getByRole("option", { name: /HyperStar.*EdgeHD 1100/i }).click();
+  await page.getByRole("button", { name: "Add selected modifier" }).click();
+  await expect(drawing.locator('[data-light-path="hyperstar"]')).toBeVisible();
+  await expect(drawing.locator(frontCamera)).toHaveCount(1);
+  await expect(drawing).not.toContainText(/secondary/i);
+  await expect(page).toHaveURL(/fastar-hyperstar-f-2-edgehd-1100/);
+  expect(
+    await drawing.evaluate(
+      (svg) =>
+        svg.getBoundingClientRect().width <= svg.parentElement!.clientWidth + 1,
+    ),
+  ).toBe(true);
+  const bookmark = page.url();
+
+  await page.getByRole("button", { name: /Remove .*HyperStar/i }).click();
+  await expect(
+    drawing.locator('[data-light-path="catadioptric"]'),
+  ).toBeVisible();
+  await expect(drawing.locator(frontCamera)).toHaveCount(0);
+
+  await telescope.fill("RASA 11");
+  await page
+    .getByRole("option", { name: /Rowe-Ackermann Schmidt Astrograph 11/i })
+    .click();
+  await expect(drawing.locator('[data-light-path="rasa"]')).toBeVisible();
+  await expect(drawing.locator(frontCamera)).toHaveCount(1);
+  await expect(drawing).not.toContainText(/secondary/i);
+
+  const fresh = await browser.newContext({ viewport: page.viewportSize() });
+  try {
+    const restored = await fresh.newPage();
+    await restored.goto(bookmark);
+    await expect(restored.getByRole("link", ready)).toBeVisible();
+    await expect(
+      restored.locator('[data-light-path="hyperstar"]'),
+    ).toBeVisible();
+    await expect(restored.locator(frontCamera)).toHaveCount(1);
+    await restored.goto(new URL("/", bookmark).href);
+    await expect(restored.locator(frontCamera)).toHaveCount(1);
+    await expect(restored.locator(frontCamera)).toBeVisible();
+  } finally {
+    await fresh.close();
+  }
+});
