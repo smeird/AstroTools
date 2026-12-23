@@ -79,6 +79,11 @@ test("academic view removes presentation-only dark surfaces", async ({
   expect(darkDiagramAncestors).toEqual([]);
 
   await page.goto("/calculators/field-of-view");
+  // The new document restores the saved mode after hydration, just as Equipment does.
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-view-mode",
+    "academic",
+  );
   const darkControlAncestors = await page
     .getByRole("slider", { name: "Display zoom" })
     .evaluate((element) => {
