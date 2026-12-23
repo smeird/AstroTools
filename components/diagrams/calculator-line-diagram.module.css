@@ -44,7 +44,7 @@
   stroke-linejoin: round;
   stroke-width: 1.5;
 }
-.example,
+.viewport > .example,
 .composition {
   min-width: 36rem;
 }
@@ -60,20 +60,48 @@
   margin-top: 0.4rem;
   font-size: var(--font-size-small);
 }
-.toggle {
-  background: transparent;
-  color: var(--diagram-optic);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-control);
-  font: inherit;
-  font-size: var(--font-size-small);
-  min-height: 44px;
-  padding: 0.4rem 0.7rem;
-  margin-top: 0.7rem;
-  cursor: pointer;
+.figure[data-paired] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
 }
-.toggle:hover {
-  background: var(--color-surface-input);
+.figure[data-paired] figcaption {
+  display: grid;
+  grid-template-columns: 42fr 58fr;
+  align-items: center;
+}
+.figure[data-paired] figcaption h2 {
+  grid-area: 1 / 2;
+  align-self: end;
+  padding-inline-start: var(--space-4);
+}
+.figure[data-paired] figcaption p {
+  display: contents;
+}
+.figure[data-paired] .model {
+  grid-area: 1 / 1;
+  align-self: end;
+  font-weight: 600;
+}
+.figure[data-paired] .pathInfo {
+  grid-area: 2 / 1;
+  align-self: start;
+  margin: 0;
+  padding-inline-end: var(--space-4);
+}
+.figure[data-paired] .caption {
+  grid-area: 2 / 2;
+  align-self: start;
+  padding-inline-start: var(--space-4);
+}
+.figure[data-paired] .composition {
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  max-width: none;
+}
+.figure[data-paired] [data-optical-family] {
+  display: grid;
+  align-self: stretch;
+  align-items: center;
+  border-inline-end: 1px solid var(--color-border-subtle);
 }
 .composition {
   display: grid;
@@ -93,7 +121,33 @@
 .inset[data-optical-detail="field-of-view"] text {
   font-size: 17px;
 }
-@container (max-width:36.125rem) {
+@container (max-width: 58rem) {
+  .figure[data-paired] figcaption {
+    display: block;
+  }
+  .figure[data-paired] figcaption h2,
+  .figure[data-paired] .caption {
+    padding: 0;
+  }
+  .figure[data-paired] .pathInfo {
+    display: block;
+    margin-top: 0.4rem;
+    padding: 0;
+  }
+  .figure[data-paired] .composition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .figure[data-paired] [data-optical-family] {
+    border-inline-end: 0;
+    width: 100%;
+    max-width: 36rem;
+    margin: auto;
+  }
+  .figure[data-paired] .example {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+}
+@container (max-width: 36.125rem) {
   .fit:has(input:checked) + .viewport .composition {
     grid-template-columns: minmax(0, 1fr);
   }
