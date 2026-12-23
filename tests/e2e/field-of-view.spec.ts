@@ -42,6 +42,11 @@ async function chooseComboboxOption(
 async function openCalculator(page: Page, url = "/calculators/field-of-view") {
   await page.goto(url);
   await page.waitForLoadState("networkidle");
+  // Wait for client controls to mount before making the calculator go offline.
+  await expect(page.locator(".view-mode-toggle")).toHaveAttribute(
+    "data-loaded",
+    "true",
+  );
 }
 
 test("the configured calculator has no serious or critical accessibility findings", async ({
