@@ -8,6 +8,7 @@ import { GET as modifiersGet } from "@/app/api/v1/optical-modifiers/route";
 import { GET as telescopeDetailGet } from "@/app/api/v1/telescopes/[slug]/route";
 import { GET as telescopesGet } from "@/app/api/v1/telescopes/route";
 import { GET as targetsGet } from "@/app/api/v1/targets/route";
+import { loadFieldOfViewCatalogue } from "@/features/field-of-view/services/calculator-catalogue";
 import {
   createPrismaClient,
   disconnectPrismaClient,
@@ -303,6 +304,25 @@ describe("MySQL catalogue integration", () => {
     }
   });
 
+  it("loads every active telescope across catalogue pages without losing precision", async () => {
+    const { telescopes } = await loadFieldOfViewCatalogue();
+    const active = catalogueSeed.telescopes.filter((scope) => scope.active);
+    const bySlug = new Map(telescopes.map((scope) => [scope.slug, scope]));
+
+    expect(telescopes).toHaveLength(active.length);
+    for (const scope of active) {
+      expect(bySlug.get(scope.slug)).toMatchObject({
+        manufacturer: { slug: scope.manufacturerSlug },
+        model: scope.model,
+        opticalDesign: scope.opticalDesign,
+        apertureMm: String(scope.apertureMm),
+        nativeFocalLengthMm: String(scope.nativeFocalLengthMm),
+        sourceUrl: scope.sourceUrl,
+        verifiedAt: new Date(scope.verifiedAt).toISOString(),
+      });
+    }
+  });
+
   it("serves bounded, cached and serializable catalogue lists", async () => {
     const telescopeResponse = await telescopesGet(
       new Request(
@@ -323,7 +343,7 @@ describe("MySQL catalogue integration", () => {
     );
     expect(telescopeBody).toMatchObject({
       apiVersion: "v1",
-      meta: { page: 1, pageSize: 1, total: 3, totalPages: 3 },
+      meta: { page: 1, pageSize: 1, total: 12, totalPages: 12 },
       data: [
         {
           slug: "cat-51-wifd",
@@ -333,9 +353,7 @@ describe("MySQL catalogue integration", () => {
         },
       ],
     });
-    expect(telescopeBody.data[0]!.verifiedAt).toMatch(
-      /^2026-07-30T00:00:00\.000Z$/,
-    );
+    expect(telescopeBody.data[0]!.verifiedAt).toBe("2026-12-23T00:00:00.000Z");
 
     const cameraResponse = await camerasGet(
       new Request(
@@ -456,8 +474,11 @@ describe("MySQL catalogue integration", () => {
       const listBody = (await listResponse.json()) as ApiListEnvelope<{
         slug: string;
       }>;
-      expect(listBody.data).toEqual([]);
-      expect(listBody.meta.total).toBe(0);
+      // The active MiniCat also contains the search phrase "Cat 51 WIFD".
+      expect(listBody.data.map(({ slug }) => slug)).toEqual([
+        "minicat-51-wifd",
+      ]);
+      expect(listBody.meta.total).toBe(1);
 
       const detailResponse = await telescopeDetailGet(
         new Request(`http://127.0.0.1:3100/api/v1/telescopes/${slug}`),

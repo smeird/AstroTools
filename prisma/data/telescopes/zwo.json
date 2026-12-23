@@ -1,0 +1,35 @@
+[
+  {
+    "manufacturerSlug": "zwo",
+    "slug": "zwo-ff131-apo",
+    "model": "FF131 APO",
+    "opticalDesign": "Air-spaced ED quadruplet flat-field apochromatic refractor",
+    "apertureMm": 131,
+    "nativeFocalLengthMm": 983,
+    "active": true,
+    "sourceUrl": "https://us.zwoastro.com/products/ff131-apo-astronomical-telescope",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "zwo",
+    "slug": "zwo-ff70-apo",
+    "model": "FF70 APO",
+    "opticalDesign": "Air-spaced ED quadruplet flat-field apochromatic refractor",
+    "apertureMm": 70,
+    "nativeFocalLengthMm": 490,
+    "active": true,
+    "sourceUrl": "https://us.zwoastro.com/products/ff70-apo-flat-field-apochromatic-refractor",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "zwo",
+    "slug": "zwo-ff90-apo",
+    "model": "FF90 APO",
+    "opticalDesign": "Air-spaced ED quadruplet flat-field apochromatic refractor",
+    "apertureMm": 90,
+    "nativeFocalLengthMm": 609,
+    "active": true,
+    "sourceUrl": "https://us.zwoastro.com/products/ff90-apo-flat-field-apochromatic-refractor",
+    "verifiedAt": "2026-12-23"
+  }
+]

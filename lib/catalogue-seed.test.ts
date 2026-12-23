@@ -29,29 +29,31 @@ describe("catalogue seed data", () => {
     );
   });
 
-  it("contains the reviewed Work Package 28 catalogue", () => {
-    expect(catalogueSeed.manufacturers).toHaveLength(5);
-    expect(catalogueSeed.telescopes).toHaveLength(50);
+  it("contains the reviewed equipment and target catalogue", () => {
+    expect(catalogueSeed.manufacturers).toHaveLength(10);
+    expect(catalogueSeed.telescopes).toHaveLength(211);
     expect(catalogueSeed.cameras).toHaveLength(3);
     expect(catalogueSeed.opticalModifiers).toHaveLength(10);
     expect(catalogueSeed.astronomicalTargets).toHaveLength(6);
   });
 
   it("covers multiple telescope vendors and explicit optical families", () => {
-    expect(
-      new Set(
-        catalogueSeed.telescopes.map(
-          ({ manufacturerSlug }) => manufacturerSlug,
-        ),
-      ),
-    ).toEqual(
-      new Set([
-        "william-optics",
-        "celestron",
-        "sky-watcher",
-        "planewave-instruments",
-      ]),
-    );
+    const counts: Record<string, number> = {};
+    for (const { manufacturerSlug } of catalogueSeed.telescopes) {
+      counts[manufacturerSlug] = (counts[manufacturerSlug] ?? 0) + 1;
+    }
+    expect(counts).toEqual({
+      askar: 28,
+      celestron: 35,
+      "explore-scientific": 15,
+      "planewave-instruments": 8,
+      "sky-watcher": 37,
+      takahashi: 18,
+      "tele-vue": 5,
+      vixen: 15,
+      "william-optics": 47,
+      zwo: 3,
+    });
 
     const designs = catalogueSeed.telescopes.map(({ opticalDesign }) =>
       opticalDesign.toLowerCase(),
@@ -65,9 +67,75 @@ describe("catalogue seed data", () => {
       true,
     );
 
-    for (const telescope of catalogueSeed.telescopes) {
-      expect(telescope.opticalDesign.trim()).not.toBe("");
-      expect(new URL(telescope.sourceUrl).hostname).not.toBe("example.com");
+    expect(
+      catalogueSeed.telescopes
+        .filter(({ active }) => !active)
+        .map(({ slug }) => slug),
+    ).toEqual(["esprit-150ed"]);
+  });
+
+  it("links each telescope to a model specification from its manufacturer", () => {
+    const domains = new Map(
+      catalogueSeed.manufacturers.map(({ slug, websiteUrl }) => [
+        slug,
+        new URL(websiteUrl).hostname.replace(/^www\./, ""),
+      ]),
+    );
+    // PlaneWave now publishes its CDK specifications on Observable Space.
+    domains.set("planewave-instruments", "store.observable.space");
+    for (const {
+      slug,
+      manufacturerSlug,
+      sourceUrl,
+    } of catalogueSeed.telescopes) {
+      const source = new URL(sourceUrl);
+      const domain = domains.get(manufacturerSlug);
+      expect(
+        source.hostname === domain || source.hostname.endsWith(`.${domain}`),
+        slug,
+      ).toBe(true);
+      expect(source.pathname, slug).not.toMatch(
+        /^\/(?:collections(?:\/.*)?)?$/,
+      );
+    }
+  });
+
+  it.each([
+    ["flt-120", 120, 780],
+    ["flt-132", 132, 910],
+    ["quattro-150p", 150, 600],
+    ["quattro-200p", 205, 800],
+    ["skymax-127", 127, 1540],
+    ["edgehd-9-25", 234.95, 2350],
+    ["cdk17", 432, 2939],
+    ["cdk20", 508, 3951],
+    ["cdk20-f-6-8", 508, 3454],
+    ["cdk24", 610, 3974],
+    ["askar-103apo", 103, 700.4],
+    ["takahashi-fsq-106edx4", 106, 530],
+    ["zwo-ff90-apo", 90, 609],
+  ] as const)(
+    "preserves manufacturer aperture and native focal length for %s",
+    (slug, apertureMm, nativeFocalLengthMm) => {
+      expect(
+        catalogueSeed.telescopes.find((scope) => scope.slug === slug),
+      ).toMatchObject({
+        apertureMm,
+        nativeFocalLengthMm,
+        active: true,
+      });
+    },
+  );
+
+  it("rejects missing optical design and non-positive native measurements", () => {
+    for (const invalid of [
+      { opticalDesign: " " },
+      { apertureMm: 0 },
+      { nativeFocalLengthMm: -1 },
+    ]) {
+      const input = mutableCatalogue();
+      Object.assign(input.telescopes[0]!, invalid);
+      expect(() => validateCatalogueSeed(input)).toThrow();
     }
   });
 
@@ -123,6 +191,7 @@ describe("catalogue seed data", () => {
         CATALOGUE_VERIFICATION_DATE,
         "2026-08-01",
         "2026-08-02",
+        "2026-12-23",
       ]).toContain(record.verifiedAt);
     }
   });

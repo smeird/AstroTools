@@ -1,0 +1,167 @@
+[
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-10-inch-dobsonian",
+    "model": "10-inch Dobsonian",
+    "opticalDesign": "Newtonian reflector",
+    "apertureMm": 254,
+    "nativeFocalLengthMm": 1200,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/10-inch-dobsonian-reflector-telescope",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-10-inch-hybrid-dobsonian",
+    "model": "10-inch Hybrid Truss Tube Dobsonian",
+    "opticalDesign": "Newtonian reflector",
+    "apertureMm": 254,
+    "nativeFocalLengthMm": 1270,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/explore-scientific-10-inch-hybrid-truss-tube-dobsonian-telescope-dob1045c",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-6-inch-tabletop-dobsonian",
+    "model": "6-inch Tabletop Dobsonian",
+    "opticalDesign": "Newtonian reflector",
+    "apertureMm": 152,
+    "nativeFocalLengthMm": 760,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/6-inch-tabletop-dobsonian-reflector-telescope",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-8-inch-dobsonian",
+    "model": "8-inch Dobsonian",
+    "opticalDesign": "Newtonian reflector",
+    "apertureMm": 208,
+    "nativeFocalLengthMm": 1219,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/8-inch-dobsonian-reflector-telescope",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-ar102",
+    "model": "AR102",
+    "opticalDesign": "Air-spaced crown-and-flint doublet refractor",
+    "apertureMm": 102,
+    "nativeFocalLengthMm": 663,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/ar102-air-spaced-doublet-refractor-telescope",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-ar127",
+    "model": "AR127",
+    "opticalDesign": "Air-spaced crown-and-flint doublet refractor",
+    "apertureMm": 127,
+    "nativeFocalLengthMm": 826,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/ar127-air-spaced-doublet-refractor-telescope",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-ar152",
+    "model": "AR152",
+    "opticalDesign": "Air-spaced crown-and-flint doublet refractor",
+    "apertureMm": 152,
+    "nativeFocalLengthMm": 988,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/ar152mm-air-spaced-doublet-refractor",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-comet-hunter-152",
+    "model": "David H. Levy Comet Hunter 152mm",
+    "opticalDesign": "Maksutov-Newtonian",
+    "apertureMm": 152,
+    "nativeFocalLengthMm": 731,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/152mm-david-h-levy-comet-hunter-maksutov-newtonian",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-ed102-fcd100",
+    "model": "ED102-FCD100",
+    "opticalDesign": "Air-spaced FCD100 ED triplet refractor",
+    "apertureMm": 102,
+    "nativeFocalLengthMm": 714,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/ed102-fcd-100",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-ed127-essential",
+    "model": "ED127 Essential Series",
+    "opticalDesign": "Air-spaced FCD1 ED triplet apochromatic refractor",
+    "apertureMm": 127,
+    "nativeFocalLengthMm": 952,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/ed127-essential-series-air-spaced-triplet-refractor",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-ed152-carbon-fiber",
+    "model": "ED152 Carbon Fiber",
+    "opticalDesign": "Air-spaced FCD1 ED triplet apochromatic refractor",
+    "apertureMm": 152,
+    "nativeFocalLengthMm": 1216,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/explore-scientific-ed152-air-spaced-triplet-telescope-in-carbon-fiber-ted15208cf-hex33",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-ed80-essential",
+    "model": "ED80 Essential Series",
+    "opticalDesign": "Air-spaced FCD1 ED triplet apochromatic refractor",
+    "apertureMm": 80,
+    "nativeFocalLengthMm": 480,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/ed80-essential-series-air-spaced-triplet-refractor",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-es-80900eq",
+    "model": "80/900 Refractor (ES-80900EQ)",
+    "opticalDesign": "Doublet refractor",
+    "apertureMm": 80,
+    "nativeFocalLengthMm": 900,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/explore-scientific-80mm-refractor-telescope-equatorial-mount",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-es-on11444eq3",
+    "model": "114mm Newtonian (ES-ON11444EQ3)",
+    "opticalDesign": "Newtonian reflector",
+    "apertureMm": 114,
+    "nativeFocalLengthMm": 500,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/114mm-newtonian-reflector-telescope-with-equatorial-mount",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-firstlight-mc127",
+    "model": "FirstLight 127mm Mak-Cassegrain",
+    "opticalDesign": "Maksutov-Cassegrain",
+    "apertureMm": 127,
+    "nativeFocalLengthMm": 1900,
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/explore-firstlight-127mm-mak-cassegrain-fl-mc1271900",
+    "verifiedAt": "2026-12-23"
+  }
+]

@@ -183,6 +183,28 @@ test("the complete configuration reading order is reachable by keyboard", async 
   await expect(primaryResult).toHaveText(opticalResult ?? "");
 });
 
+test("a telescope on the last catalogue page supplies its optics and source offline", async ({
+  page,
+  context,
+}) => {
+  await openCalculator(page);
+  await context.setOffline(true);
+  await chooseComboboxOption(page, "Telescope preset", "FF90", "ZWO FF90 APO");
+  await expect(page.locator("#focal-length")).toHaveValue("609");
+  await expect(page.locator("#aperture")).toHaveValue("90");
+  await expect(
+    page.getByText(/ED quadruplet flat-field apochromatic refractor/),
+  ).toContainText("2026-12-23");
+  await expect(
+    page
+      .getByRole("link", { name: "Source specification" })
+      .and(page.locator('a[href*="us.zwoastro.com"]')),
+  ).toHaveAttribute(
+    "href",
+    "https://us.zwoastro.com/products/ff90-apo-flat-field-apochromatic-refractor",
+  );
+});
+
 test("catalogue presets and an optical reducer update the imaging result locally", async ({
   page,
 }) => {
