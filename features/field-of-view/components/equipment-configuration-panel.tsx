@@ -9,6 +9,11 @@ import {
   SegmentedControl,
   type ComboboxOption,
 } from "@/components/design-system";
+import { calculateEffectiveFocalRatio } from "@/lib/calculations";
+import {
+  formatDecimal,
+  formatDegrees,
+} from "../model/calculation-presentation";
 import type {
   BinningValue,
   EquipmentConfigurationAction,
@@ -31,6 +36,11 @@ import {
   telescopeIsCustomised,
 } from "../model/equipment-configuration";
 import type { FieldOfViewCatalogue } from "../services/calculator-catalogue";
+import type {
+  CameraDto,
+  OpticalModifierDto,
+  TelescopeDto,
+} from "../services/catalogue-types";
 
 import styles from "./equipment-configuration-panel.module.css";
 
@@ -70,35 +80,18 @@ interface EquipmentConfigurationPanelProps {
   scope?: "complete" | "equipment";
 }
 
-function telescopeLabel(
-  preset: FieldOfViewCatalogue["telescopes"][number],
-): string {
-  return (
-    preset.manufacturer.name +
-    " " +
-    preset.model +
-    (preset.active ? "" : " (inactive catalogue record)")
-  );
-}
-
-function cameraLabel(preset: FieldOfViewCatalogue["cameras"][number]): string {
-  return (
-    preset.manufacturer.name +
-    " " +
-    preset.model +
-    (preset.active ? "" : " (inactive catalogue record)")
-  );
-}
-
-function modifierLabel(
-  preset: FieldOfViewCatalogue["opticalModifiers"][number],
-): string {
-  return (
-    preset.manufacturer.name +
-    " " +
-    preset.model +
-    (preset.active ? "" : " (inactive catalogue record)")
-  );
+function equipmentOption(
+  preset: TelescopeDto | CameraDto | OpticalModifierDto,
+  extraSearchText = "",
+) {
+  const manufacturer = preset.manufacturer.name;
+  const suffix = preset.active ? "" : " (inactive catalogue record)";
+  return {
+    value: preset.slug,
+    label: `${manufacturer} ${preset.model}${suffix}`,
+    manufacturer,
+    searchText: `${preset.slug} ${extraSearchText}`.trim(),
+  };
 }
 
 function targetLabel(target: FieldOfViewCatalogue["targets"][number]): string {
@@ -183,42 +176,42 @@ export function EquipmentConfigurationPanel({
   const cameraPreset = catalogue.cameras.find(
     ({ slug }) => slug === state.camera.lastPreset?.slug,
   );
-  const selectedTarget = catalogue.targets.find(
-    ({ slug }) => slug === state.targetSlug,
-  );
   const telescopeOptions = useMemo<readonly ComboboxOption[]>(
     () =>
-      catalogue.telescopes.map((preset) => ({
-        value: preset.slug,
-        label: telescopeLabel(preset),
-        searchText:
-          preset.slug.replaceAll("-", " ") +
-          " " +
-          preset.opticalDesign +
-          " " +
-          preset.nativeFocalLengthMm +
-          " mm " +
-          preset.apertureMm +
-          " mm",
-      })),
+      catalogue.telescopes.map((preset) => {
+        const ratio = calculateEffectiveFocalRatio({
+          apertureMm: Number(preset.apertureMm),
+          effectiveFocalLengthMm: Number(preset.nativeFocalLengthMm),
+        });
+        return {
+          ...equipmentOption(preset),
+          detail: [
+            `${preset.apertureMm} mm aperture`,
+            `${preset.nativeFocalLengthMm} mm focal length`,
+            `f/${formatDecimal(ratio, { maximumFractionDigits: 2 })}`,
+            preset.opticalDesign,
+          ].join(" · "),
+        };
+      }),
     [catalogue.telescopes],
   );
   const cameraOptions = useMemo<readonly ComboboxOption[]>(
     () =>
       catalogue.cameras.map((preset) => ({
-        value: preset.slug,
-        label: cameraLabel(preset),
-        searchText:
-          preset.sensorName + " " + preset.sensorType + " " + preset.colourMode,
+        ...equipmentOption(
+          preset,
+          `${preset.pixelSizeUm} um ${preset.sensorWidthMm} × ${preset.sensorHeightMm} mm`,
+        ),
+        mode: preset.colourMode === "monochrome" ? "Monochrome" : "Colour",
+        detail: `${preset.sensorName} ${preset.sensorType}\n${preset.pixelSizeUm} µm · ${preset.resolutionWidthPx} × ${preset.resolutionHeightPx} px`,
       })),
     [catalogue.cameras],
   );
   const modifierOptions = useMemo<readonly ComboboxOption[]>(
     () =>
       catalogue.opticalModifiers.map((preset) => ({
-        value: preset.slug,
-        label: modifierLabel(preset),
-        searchText: preset.modifierType + " " + preset.multiplier + "x",
+        ...equipmentOption(preset),
+        detail: `${readableModifierType(preset.modifierType)} · ${preset.multiplier}×`,
         disabled: state.modifiers.some(
           ({ presetSlug }) => presetSlug === preset.slug,
         ),
@@ -230,31 +223,17 @@ export function EquipmentConfigurationPanel({
       catalogue.targets.map((target) => ({
         value: target.slug,
         label: targetLabel(target),
-        searchText: target.category,
+        detail: [
+          target.category.replaceAll("-", " "),
+          target.framingNote
+            ? "Approximate footprint"
+            : `${formatDegrees(Number(target.angularWidthDeg))} × ${formatDegrees(Number(target.angularHeightDeg))}`,
+        ].join(" · "),
       })),
     [catalogue.targets],
   );
-  const [telescopeQuery, setTelescopeQuery] = useState(
-    telescopePreset ? telescopeLabel(telescopePreset) : "",
-  );
-  const [telescopeSelection, setTelescopeSelection] = useState<string | null>(
-    telescopePreset?.slug ?? null,
-  );
-  const [cameraQuery, setCameraQuery] = useState(
-    cameraPreset ? cameraLabel(cameraPreset) : "",
-  );
-  const [cameraSelection, setCameraSelection] = useState<string | null>(
-    cameraPreset?.slug ?? null,
-  );
-  const [modifierQuery, setModifierQuery] = useState("");
   const [modifierSelection, setModifierSelection] = useState<string | null>(
     null,
-  );
-  const [targetQuery, setTargetQuery] = useState(
-    selectedTarget ? targetLabel(selectedTarget) : "",
-  );
-  const [targetSelection, setTargetSelection] = useState<string | null>(
-    selectedTarget?.slug ?? null,
   );
   const nextModifierId = useRef(1);
   const addManualModifierRef = useRef<HTMLButtonElement>(null);
@@ -293,7 +272,6 @@ export function EquipmentConfigurationPanel({
   }
 
   function selectTelescope(value: string | null) {
-    setTelescopeSelection(value);
     if (!value || value === state.telescope.lastPreset?.slug) {
       return;
     }
@@ -305,7 +283,6 @@ export function EquipmentConfigurationPanel({
   }
 
   function selectCamera(value: string | null) {
-    setCameraSelection(value);
     if (!value || value === state.camera.lastPreset?.slug) {
       return;
     }
@@ -329,7 +306,6 @@ export function EquipmentConfigurationPanel({
       modifier: modifierFromPreset(preset, createModifierId()),
     });
     setModifierSelection(null);
-    setModifierQuery("");
   }
 
   function removeModifier(instanceId: string, index: number) {
@@ -395,23 +371,18 @@ export function EquipmentConfigurationPanel({
           />
 
           <Combobox
-            description="Search by manufacturer or model; choosing a result populates every known telescope value."
+            description="Search by manufacturer or model. Choosing a telescope sets the aperture and native focal length."
             disabled={state.telescope.mode === "manual" || catalogueUnavailable}
-            error={
-              state.telescope.mode === "preset" && !telescopeSelection
-                ? "Choose a telescope preset or switch to Manual. Current values are unchanged."
-                : undefined
-            }
             id="telescope-preset"
             label="Telescope preset"
+            manufacturerLabel="Telescope manufacturer"
             name="telescope-preset"
             noResultsText="No matching telescope presets"
-            onQueryChange={setTelescopeQuery}
             onSelectionChange={selectTelescope}
             options={telescopeOptions}
-            query={telescopeQuery}
+            placeholder="Search by model, design or focal length"
             required={state.telescope.mode === "preset"}
-            selectedValue={telescopeSelection}
+            selectedValue={telescopePreset?.slug ?? null}
           />
 
           <p className={styles.status} data-testid="telescope-status">
@@ -562,13 +533,7 @@ export function EquipmentConfigurationPanel({
           <button
             className={styles.secondaryButton}
             disabled={!state.telescope.lastPreset}
-            onClick={() => {
-              dispatch({ type: "telescope-reset" });
-              if (telescopePreset) {
-                setTelescopeSelection(telescopePreset.slug);
-                setTelescopeQuery(telescopeLabel(telescopePreset));
-              }
-            }}
+            onClick={() => dispatch({ type: "telescope-reset" })}
             type="button"
           >
             {state.telescope.lastPreset
@@ -596,16 +561,16 @@ export function EquipmentConfigurationPanel({
           </div>
 
           <Combobox
-            description="Search verified modifiers. A used preset is disabled to prevent accidental duplicates."
+            description="Modifiers already in the optical path are disabled."
             disabled={catalogueUnavailable || modifierLimitReached}
             id="modifier-preset"
             label="Modifier preset"
+            manufacturerLabel="Modifier manufacturer"
             name="modifier-preset"
             noResultsText="No matching modifier presets"
-            onQueryChange={setModifierQuery}
             onSelectionChange={setModifierSelection}
             options={modifierOptions}
-            query={modifierQuery}
+            placeholder="Search by type, model or multiplier"
             selectedValue={modifierSelection}
           />
 
@@ -791,23 +756,19 @@ export function EquipmentConfigurationPanel({
           />
 
           <Combobox
-            description="Search by manufacturer or model; choosing a result populates all known sensor values."
+            description="Search by manufacturer or model. Choosing a camera sets the sensor size, resolution and pixel pitch."
             disabled={state.camera.mode === "manual" || catalogueUnavailable}
-            error={
-              state.camera.mode === "preset" && !cameraSelection
-                ? "Choose a camera preset or switch to Manual. Current values are unchanged."
-                : undefined
-            }
             id="camera-preset"
             label="Camera preset"
+            manufacturerLabel="Camera manufacturer"
+            modeLabel="Sensor mode"
             name="camera-preset"
             noResultsText="No matching camera presets"
-            onQueryChange={setCameraQuery}
             onSelectionChange={selectCamera}
             options={cameraOptions}
-            query={cameraQuery}
+            placeholder="Search by model, sensor or pixel pitch"
             required={state.camera.mode === "preset"}
-            selectedValue={cameraSelection}
+            selectedValue={cameraPreset?.slug ?? null}
           />
 
           <p className={styles.status} data-testid="camera-status">
@@ -987,13 +948,7 @@ export function EquipmentConfigurationPanel({
           <button
             className={styles.secondaryButton}
             disabled={!state.camera.lastPreset}
-            onClick={() => {
-              dispatch({ type: "camera-reset" });
-              if (cameraPreset) {
-                setCameraSelection(cameraPreset.slug);
-                setCameraQuery(cameraLabel(cameraPreset));
-              }
-            }}
+            onClick={() => dispatch({ type: "camera-reset" })}
             type="button"
           >
             {state.camera.lastPreset
@@ -1051,27 +1006,20 @@ export function EquipmentConfigurationPanel({
               </div>
             </div>
             <Combobox
-              description="The selected target is drawn from its catalogue angular dimensions in the framing workspace."
+              description="The simulator uses the target’s catalogue angular dimensions."
               disabled={catalogueUnavailable}
-              error={
-                state.targetSlug && !targetSelection
-                  ? "Choose a target preset. The previous target remains active until then."
-                  : undefined
-              }
               id="target-preset"
               label="Astronomical target"
               name="target-preset"
               noResultsText="No matching target presets"
-              onQueryChange={setTargetQuery}
               onSelectionChange={(value) => {
-                setTargetSelection(value);
                 if (value) {
                   dispatch({ type: "target", slug: value });
                 }
               }}
               options={targetOptions}
-              query={targetQuery}
-              selectedValue={targetSelection}
+              placeholder="Search by name, catalogue ID or category"
+              selectedValue={state.targetSlug}
             />
           </section>
         ) : null}

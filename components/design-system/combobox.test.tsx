@@ -1,6 +1,6 @@
 import { useState } from "react";
 import userEvent from "@testing-library/user-event";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Combobox } from "./combobox";
@@ -33,19 +33,16 @@ const OPTIONS: readonly ComboboxOption[] = [
 ];
 
 interface HarnessProps {
-  initialQuery?: string;
   initialSelectedValue?: string | null;
   onSelectionChange: (value: string | null) => void;
   options?: readonly ComboboxOption[];
 }
 
 function Harness({
-  initialQuery = "",
   initialSelectedValue = null,
   onSelectionChange,
   options = OPTIONS,
 }: HarnessProps) {
-  const [query, setQuery] = useState(initialQuery);
   const [selectedValue, setSelectedValue] = useState<string | null>(
     initialSelectedValue,
   );
@@ -57,13 +54,13 @@ function Harness({
       id="equipment"
       label="Equipment"
       name="equipment"
-      onQueryChange={setQuery}
+      manufacturerLabel="Camera manufacturer"
+      modeLabel="Sensor mode"
       onSelectionChange={(nextValue) => {
         onSelectionChange(nextValue);
         setSelectedValue(nextValue);
       }}
       options={options}
-      query={query}
       required
       selectedValue={selectedValue}
     />
@@ -137,7 +134,6 @@ describe("Combobox", () => {
     const onSelectionChange = vi.fn();
     render(
       <Harness
-        initialQuery="Sky-Watcher EVOSTAR 80EDX"
         initialSelectedValue="evostar"
         onSelectionChange={onSelectionChange}
       />,
@@ -149,13 +145,97 @@ describe("Combobox", () => {
 
     await user.clear(input);
     await user.type(input, "ZWO");
-    expect(onSelectionChange).toHaveBeenLastCalledWith(null);
+    expect(onSelectionChange).not.toHaveBeenCalled();
 
     await user.keyboard("{Escape}");
 
     expect(input).toHaveAttribute("aria-expanded", "false");
     expect(input).toHaveValue("Sky-Watcher EVOSTAR 80EDX");
-    expect(onSelectionChange).toHaveBeenLastCalledWith("evostar");
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the current preset on blur and supports reopening and clearing a search", async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+    render(
+      <Harness
+        initialSelectedValue="evostar"
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Equipment" });
+    await user.type(input, "unknown");
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("No matching options")).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "Clear search and filters" }),
+    );
+    expect(input).toHaveFocus();
+    expect(screen.getAllByRole("option")).toHaveLength(OPTIONS.length);
+    await user.type(input, "ZWO");
+    await user.click(document.body);
+    expect(input).toHaveValue("Sky-Watcher EVOSTAR 80EDX");
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    await user.click(input);
+    await user.keyboard("{End}{Enter}");
+    expect(input).toHaveValue("Celestron EdgeHD 8");
+    await user.click(input);
+    await user.keyboard("{Home}{Enter}");
+    expect(input).toHaveValue("Sky-Watcher EVOSTAR 80EDX");
+  });
+
+  it("combines manufacturer, mode and normalised sensor terms without committing a partial search", async () => {
+    const user = userEvent.setup();
+    const onSelectionChange = vi.fn();
+    const detail = "Sony IMX571 · 3.76 µm";
+    render(
+      <Harness
+        onSelectionChange={onSelectionChange}
+        options={[
+          {
+            value: "zwo",
+            label: "ZWO ASI2600MC Pro",
+            manufacturer: "ZWO",
+            mode: "Colour",
+            detail,
+          },
+          {
+            value: "mono",
+            label: "ZWO ASI2600MM Pro",
+            manufacturer: "ZWO",
+            mode: "Monochrome",
+            detail,
+          },
+          {
+            value: "qhy",
+            label: "QHYCCD QHY268M",
+            manufacturer: "QHYCCD",
+            mode: "Monochrome",
+            detail,
+          },
+        ]}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Equipment" });
+    await user.type(input, "3.76 imx-571");
+    await user.selectOptions(
+      screen.getByLabelText("Camera manufacturer"),
+      "ZWO",
+    );
+    await user.selectOptions(
+      screen.getByLabelText("Sensor mode"),
+      "Monochrome",
+    );
+    expect(
+      within(screen.getByRole("listbox")).getByRole("option"),
+    ).toHaveAccessibleDescription("Monochrome · Sony IMX571 · 3.76 µm");
+    expect(screen.getByRole("status")).toHaveTextContent("1 result");
+    await user.keyboard("{Escape}");
+    expect(input).toHaveFocus();
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    await user.type(input, "color asi 2600");
+    await user.keyboard("{Enter}");
+    expect(onSelectionChange).toHaveBeenCalledExactlyOnceWith("zwo");
   });
 
   it("supports pointer selection but does not select a disabled option", async () => {
