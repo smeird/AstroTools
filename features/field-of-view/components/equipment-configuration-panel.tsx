@@ -192,6 +192,8 @@ export function EquipmentConfigurationPanel({
         value: preset.slug,
         label: telescopeLabel(preset),
         searchText:
+          preset.slug.replaceAll("-", " ") +
+          " " +
           preset.opticalDesign +
           " " +
           preset.nativeFocalLengthMm +
@@ -583,7 +585,13 @@ export function EquipmentConfigurationPanel({
             <span className={styles.step}>02</span>
             <div>
               <h3 id="modifiers-title">Optical modifiers</h3>
-              <p>Build the ordered reducer, flattener, or Barlow chain.</p>
+              <p>
+                {state.telescope.mode === "preset" &&
+                state.telescope.lastPreset?.slug ===
+                  "edgehd-11-optical-tube-assembly"
+                  ? "For a front-mounted camera, select Fastar/HyperStar and add it in place of the rear reducer."
+                  : "Build the ordered reducer, flattener, or Barlow chain."}
+              </p>
             </div>
           </div>
 
