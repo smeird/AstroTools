@@ -10,21 +10,38 @@ export interface ComboboxOption {
   value: string;
   label: string;
   searchText?: string;
+  detail?: string;
+  manufacturer?: string;
+  mode?: string;
   disabled?: boolean;
 }
 
 export interface ComboboxProps extends FieldProps {
   name: string;
-  query: string;
+  placeholder?: string;
+  manufacturerLabel?: string;
+  modeLabel?: string;
   selectedValue: string | null;
   options: readonly ComboboxOption[];
   noResultsText?: string;
-  onQueryChange(query: string): void;
   onSelectionChange(value: string | null): void;
 }
 
+function choices(
+  options: readonly ComboboxOption[],
+  key: "manufacturer" | "mode",
+) {
+  return [...new Set(options.flatMap((option) => option[key] ?? []))].sort();
+}
+
 function normalise(value: string): string {
-  return value.trim().toLocaleLowerCase("en-GB");
+  return value
+    .trim()
+    .toLowerCase()
+    .replaceAll("×", "x")
+    .replaceAll("μ", "µ")
+    .replace(/\bcolor\b/g, "colour")
+    .replace(/[-‐‑–\s]+/g, " ");
 }
 
 export function Combobox({
@@ -35,11 +52,12 @@ export function Combobox({
   disabled,
   required,
   name,
-  query,
+  placeholder = "Search options",
+  manufacturerLabel,
+  modeLabel,
   selectedValue,
   options,
   noResultsText = "No matching options",
-  onQueryChange,
   onSelectionChange,
 }: ComboboxProps) {
   const generatedId = useId();
@@ -49,26 +67,60 @@ export function Combobox({
   const errorId = `${inputId}-error`;
   const [open, setOpen] = useState(false);
   const [activeValue, setActiveValue] = useState<string | null>(null);
-  const [selectionAtOpen, setSelectionAtOpen] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [manufacturer, setManufacturer] = useState("");
+  const [mode, setMode] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef(new Map<string, HTMLLIElement>());
+  const selected = options.find((option) => option.value === selectedValue);
+  const index = useMemo(
+    () =>
+      options.map((option) => {
+        const label = normalise(option.label);
+        const text = normalise(
+          [
+            label,
+            option.detail,
+            option.searchText,
+            option.mode,
+            option.mode === "Colour" ? "osc" : "",
+          ].join(" "),
+        );
+        return { option, label, text, compact: text.replaceAll(" ", "") };
+      }),
+    [options],
+  );
+  const manufacturers = useMemo(
+    () => choices(options, "manufacturer"),
+    [options],
+  );
+  const modes = useMemo(() => choices(options, "mode"), [options]);
   const filteredOptions = useMemo(() => {
     const needle = normalise(query);
-    const selectedLabel = options.find(
-      (option) => option.value === selectedValue,
-    )?.label;
-
-    if (!needle || normalise(selectedLabel ?? "") === needle) {
-      return options;
-    }
-
-    return options.filter((option) =>
-      normalise(`${option.label} ${option.searchText ?? ""}`).includes(needle),
+    const terms = needle.split(" ");
+    const matches = index.filter(
+      ({ option, text, compact }) =>
+        (!manufacturer || option.manufacturer === manufacturer) &&
+        (!mode || option.mode === mode) &&
+        terms.every((term) =>
+          /^\d$/.test(term)
+            ? text.split(/\D+/).includes(term)
+            : text.includes(term) || compact.includes(term),
+        ),
     );
-  }, [options, query, selectedValue]);
+    // Keep catalogue order for equally good matches, with model names first.
+    if (needle)
+      matches.sort(
+        (a, b) =>
+          Number(b.label.includes(needle)) - Number(a.label.includes(needle)),
+      );
+    return matches.map(({ option }) => option);
+  }, [index, manufacturer, mode, query]);
   const enabledOptions = filteredOptions.filter((option) => !option.disabled);
-  const activeOption = enabledOptions.find(
-    (option) => option.value === activeValue,
-  );
+  const activeOption =
+    enabledOptions.find((option) => option.value === activeValue) ??
+    enabledOptions[0];
   const activeOptionId = activeOption
     ? `${inputId}-option-${activeOption.value}`
     : undefined;
@@ -80,52 +132,51 @@ export function Combobox({
   );
 
   useEffect(() => {
-    if (!open || !activeValue) {
-      return;
-    }
+    if (open) popupRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [open]);
 
-    const activeElement = optionRefs.current.get(activeValue);
-    if (typeof activeElement?.scrollIntoView === "function") {
-      activeElement.scrollIntoView({ block: "nearest" });
-    }
-  }, [activeValue, open]);
+  const activeKey = activeOption?.value;
+  useEffect(() => {
+    if (open && activeKey)
+      optionRefs.current.get(activeKey)?.scrollIntoView?.({ block: "nearest" });
+  }, [open, activeKey, query, manufacturer, mode]);
 
-  function openWithValue(value: string | null) {
-    setOpen(true);
-    setActiveValue(
-      enabledOptions.some((option) => option.value === value)
-        ? value
-        : (enabledOptions[0]?.value ?? null),
-    );
+  function beginSearch() {
+    if (!open) {
+      setActiveValue(selectedValue);
+      setOpen(true);
+    }
+  }
+
+  function resetSearch() {
+    setQuery("");
+    setManufacturer("");
+    setMode("");
+    setActiveValue(selectedValue);
+  }
+
+  function close() {
+    resetSearch();
+    setOpen(false);
   }
 
   function moveActive(direction: 1 | -1) {
-    if (enabledOptions.length === 0) {
-      setActiveValue(null);
+    if (!open) {
+      beginSearch();
       return;
     }
-
-    const currentIndex = enabledOptions.findIndex(
-      (option) => option.value === activeValue,
-    );
-    const startIndex =
-      currentIndex < 0 ? (direction === 1 ? -1 : 0) : currentIndex;
-    const nextIndex =
-      (startIndex + direction + enabledOptions.length) % enabledOptions.length;
-
-    setActiveValue(enabledOptions[nextIndex]?.value ?? null);
+    if (!activeOption) return;
+    const index = enabledOptions.indexOf(activeOption);
+    const next =
+      (index + direction + enabledOptions.length) % enabledOptions.length;
+    setActiveValue(enabledOptions[next]?.value ?? null);
   }
 
   function selectOption(option: ComboboxOption) {
-    if (option.disabled) {
-      return;
-    }
-
+    if (option.disabled) return;
     onSelectionChange(option.value);
-    onQueryChange(option.label);
-    setSelectionAtOpen(option.value);
-    setActiveValue(option.value);
-    setOpen(false);
+    inputRef.current?.focus({ preventScroll: true });
+    close();
   }
 
   return (
@@ -133,11 +184,27 @@ export function Combobox({
       <label className={styles.label} htmlFor={inputId}>
         {label}
       </label>
-      <div className={styles.combobox}>
+      <div
+        className={styles.combobox}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) close();
+        }}
+        onKeyDown={(event) => {
+          if (
+            open &&
+            event.key === "Escape" &&
+            !event.nativeEvent.isComposing
+          ) {
+            event.preventDefault();
+            inputRef.current?.focus({ preventScroll: true });
+            close();
+          }
+        }}
+      >
         <input
           aria-activedescendant={open ? activeOptionId : undefined}
           aria-autocomplete="list"
-          aria-controls={listboxId}
+          aria-controls={open ? listboxId : undefined}
           aria-describedby={describedBy}
           aria-expanded={open}
           aria-invalid={Boolean(error)}
@@ -147,94 +214,121 @@ export function Combobox({
           disabled={disabled}
           id={inputId}
           name={name}
-          onBlur={() => setOpen(false)}
+          ref={inputRef}
+          placeholder={placeholder}
+          spellCheck={false}
+          onFocus={beginSearch}
+          onClick={beginSearch}
           onChange={(event) => {
-            const nextQuery = event.currentTarget.value;
-            const needle = normalise(nextQuery);
-            const nextEnabled = options.filter(
-              (option) =>
-                !option.disabled &&
-                normalise(
-                  `${option.label} ${option.searchText ?? ""}`,
-                ).includes(needle),
-            );
-
-            onQueryChange(nextQuery);
-            onSelectionChange(null);
+            setQuery(event.currentTarget.value);
+            setActiveValue(null);
             setOpen(true);
-            setActiveValue(nextEnabled[0]?.value ?? null);
-          }}
-          onFocus={() => {
-            setSelectionAtOpen(selectedValue);
-            openWithValue(selectedValue);
           }}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (
+              !open &&
+              event.key.length === 1 &&
+              !event.metaKey &&
+              !event.ctrlKey
+            ) {
+              // A keyboard user can begin a new search immediately after Enter or Escape.
+              event.currentTarget.select();
+            }
             switch (event.key) {
               case "ArrowDown":
-                event.preventDefault();
-                if (!open) {
-                  openWithValue(selectedValue);
-                } else {
-                  moveActive(1);
-                }
-                break;
               case "ArrowUp":
                 event.preventDefault();
-                if (!open) {
-                  openWithValue(selectedValue);
-                } else {
-                  moveActive(-1);
+                moveActive(event.key === "ArrowDown" ? 1 : -1);
+                break;
+              case "Home":
+              case "End":
+                if (open && !query) {
+                  event.preventDefault();
+                  setActiveValue(
+                    enabledOptions.at(event.key === "Home" ? 0 : -1)?.value ??
+                      null,
+                  );
                 }
                 break;
-              case "Enter": {
-                if (!open) {
-                  break;
-                }
-
+              case "Enter":
                 event.preventDefault();
-                const option = enabledOptions.find(
-                  (candidate) => candidate.value === activeValue,
-                );
-                if (option) {
-                  selectOption(option);
-                }
+                if (!open) beginSearch();
+                else if (activeOption) selectOption(activeOption);
                 break;
-              }
-              case "Escape": {
-                if (!open) {
-                  break;
-                }
-
-                event.preventDefault();
-                const selectedOption = options.find(
-                  (option) => option.value === selectionAtOpen,
-                );
-                if (selectedValue !== selectionAtOpen) {
-                  onSelectionChange(selectionAtOpen);
-                }
-                onQueryChange(selectedOption?.label ?? "");
-                setActiveValue(selectionAtOpen);
-                setOpen(false);
-                break;
-              }
             }
           }}
           role="combobox"
           type="text"
-          value={query}
+          value={open ? query : (selected?.label ?? "")}
         />
         <span aria-hidden="true" className={styles.comboboxChevron}>
           {open ? "↑" : "↓"}
         </span>
         {open ? (
-          <ul
-            className={styles.listbox}
-            id={listboxId}
-            role="listbox"
-            tabIndex={-1}
-          >
-            {filteredOptions.length > 0 ? (
-              filteredOptions.map((option) => {
+          <div className={styles.popup} ref={popupRef}>
+            {((manufacturerLabel && manufacturers.length > 1) ||
+              (modeLabel && modes.length > 1)) && (
+              <div className={styles.filters}>
+                {manufacturerLabel && manufacturers.length > 1 && (
+                  <select
+                    aria-label={manufacturerLabel}
+                    value={manufacturer}
+                    onChange={(event) => {
+                      setManufacturer(event.currentTarget.value);
+                      setActiveValue(null);
+                    }}
+                  >
+                    <option value="">All brands</option>
+                    {manufacturers.map((brand) => (
+                      <option key={brand}>{brand}</option>
+                    ))}
+                  </select>
+                )}
+                {modeLabel && modes.length > 1 && (
+                  <select
+                    aria-label={modeLabel}
+                    value={mode}
+                    onChange={(event) => {
+                      setMode(event.currentTarget.value);
+                      setActiveValue(null);
+                    }}
+                  >
+                    <option value="">All modes</option>
+                    {modes.map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
+            <div className={styles.searchSummary}>
+              <span role="status">
+                {filteredOptions.length === 0
+                  ? noResultsText
+                  : `${filteredOptions.length} ${filteredOptions.length === 1 ? "result" : "results"}`}
+              </span>
+              {(query || manufacturer || mode) && (
+                <button
+                  type="button"
+                  aria-label="Clear search and filters"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    resetSearch();
+                    inputRef.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <ul
+              className={styles.listbox}
+              id={listboxId}
+              role="listbox"
+              tabIndex={-1}
+            >
+              {filteredOptions.map((option) => {
                 const active = option.value === activeOption?.value;
                 const selected = option.value === selectedValue;
                 const classNames = [
@@ -247,6 +341,12 @@ export function Combobox({
 
                 return (
                   <li
+                    aria-label={option.label}
+                    aria-describedby={
+                      option.detail || option.mode
+                        ? `${inputId}-spec-${option.value}`
+                        : undefined
+                    }
                     aria-disabled={option.disabled || undefined}
                     aria-selected={selected}
                     className={classNames}
@@ -266,7 +366,23 @@ export function Combobox({
                     <span aria-hidden="true" className={styles.optionMarker}>
                       {active ? "›" : ""}
                     </span>
-                    <span>{option.label}</span>
+                    <span className={styles.optionBody}>
+                      <span>{option.label}</span>
+                      {(option.detail || option.mode) && (
+                        <span
+                          className={styles.optionDetail}
+                          id={`${inputId}-spec-${option.value}`}
+                        >
+                          {option.mode && (
+                            <>
+                              <strong>{option.mode}</strong>
+                              {" · "}
+                            </>
+                          )}
+                          {option.detail}
+                        </span>
+                      )}
+                    </span>
                     {selected ? (
                       <span
                         aria-hidden="true"
@@ -277,11 +393,9 @@ export function Combobox({
                     ) : null}
                   </li>
                 );
-              })
-            ) : (
-              <li className={styles.empty}>{noResultsText}</li>
-            )}
-          </ul>
+              })}
+            </ul>
+          </div>
         ) : null}
       </div>
       {description ? (

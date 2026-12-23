@@ -1139,3 +1139,41 @@ test("reduced-motion preference suppresses non-essential motion", async ({
   expect(durations.animation).toBeLessThanOrEqual(0.001);
   expect(durations.transition).toBeLessThanOrEqual(0.001);
 });
+
+test("searching and filtering cameras offline only changes the setup on selection", async ({
+  page,
+  context,
+}) => {
+  await openCalculator(page);
+  await context.setOffline(true);
+  const input = page.getByRole("combobox", { name: "Camera preset" });
+  const width = page.locator("#sensor-width");
+  await width.fill("22");
+  await input.fill("zzzz");
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(0);
+  await input.press("Escape");
+  await expect(input).toHaveValue("ZWO ASI2600MC Pro");
+  await expect(width).toHaveValue("22");
+  await input.click();
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(208);
+  await page
+    .getByRole("combobox", { name: "Camera manufacturer" })
+    .selectOption("QHYCCD");
+  await page
+    .getByRole("combobox", { name: "Sensor mode" })
+    .selectOption("Monochrome");
+  await input.fill("3.76 imx-571");
+  const option = page.getByRole("listbox").getByRole("option");
+  await expect(option).toHaveCount(1);
+  await expect(option).toContainText("QHY268M-PH");
+  await expect(option).toContainText("6252 × 4176");
+  await expect(width).toHaveValue("22");
+  await input.press("Enter");
+  await expect(input).toHaveValue("QHYCCD QHY268M-PH");
+  await expect(width).toHaveValue("23.5075");
+  await expect(
+    page.locator(
+      'a[href="https://www.qhyccd.com/astronomical-camera-qhy268/"]',
+    ),
+  ).toBeVisible();
+});

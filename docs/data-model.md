@@ -122,6 +122,55 @@ reviewed rows in place and records the source and snapshots in
 migration is required. Existing shared calculator URLs retain their saved
 numeric values. Select the preset again to use its current specifications.
 
+## Camera catalogue
+
+The 23 December 2026 review covers 208 selectable imaging and guide cameras,
+including 107 colour and 101 monochrome presets. The three original ZWO slugs
+retain their measurements. Older models remain useful to their owners.
+
+| Manufacturer and example source                                                                                  | Presets | Stated sizes | Calculated sizes |
+| ---------------------------------------------------------------------------------------------------------------- | ------: | -----------: | ---------------: |
+| [Atik](https://www.atik-cameras.com/wp-content/uploads/2017/02/Atik-Specifications-Tables-Feb-17.pdf)            |      28 |            0 |               28 |
+| [Player One Astronomy](https://player-one-astronomy.com/product/artemis-m-pro-imx492-usb3-0-mono-cooled-camera/) |      35 |           35 |                0 |
+| [QHYCCD](https://www.qhyccd.com/astronomical-camera-qhy268/)                                                     |      39 |           19 |               20 |
+| [SVBONY](https://www.svbony.com/products/sv305m-pro-monochrome-camera)                                           |      15 |           12 |                3 |
+| [ToupTek Astro](https://www.touptekastro.com/products/g3m178c)                                                   |      30 |           17 |               13 |
+| [ZWO](https://www.zwoastro.com/guides-and-manuals/)                                                              |      61 |           55 |                6 |
+
+Each [camera source file](../prisma/data/cameras/) records manufacturer evidence
+and the verification date per model. Enter both sensor dimensions in millimetres
+when the maker gives a compatible width and height. Omit both when only a
+diagonal, a nominal format or conflicting dimensions are available. The seed
+then calculates each side as pixels × pixel pitch in µm / 1000 and rounds once
+to four decimal places for storage. The same 0.1 mm consistency check applies to
+both paths. A row with only one dimension fails validation.
+
+- Use the effective imaging region where documented. The QHY268 and QHY600
+  presets exclude overscan. Dual-sensor cameras use the primary imaging chip.
+- Keep resolution and pitch paired for one readout mode. The ASI294MM and
+  QHY294M Pro presets use the standard 11.7 MP mode. The Artemis-M Pro uses 8288
+  × 5648 at 2.315 µm. For another mode, edit the resolution and pitch together
+  and select the option to derive sensor size from pixels.
+- The Atik table lists mono and one-shot colour availability separately. Its
+  combined sensor family names are preserved where the table groups variants.
+  The SV305M Pro uses the full 1944 × 1096 array. The high-speed video mode
+  crops this region.
+
+On top of the previous telescope catalogue, a seed adds five manufacturers and
+205 cameras, updates the three ZWO verification records in place and preserves
+existing IDs. A second run writes no changes. No schema migration is needed.
+
+### Finding a preset
+
+In Field of View and Equipment, type a model or combine terms in any order, for
+example `mono IMX 571`, `3.76 ZWO` or `Skywatcher refractor`. Filter by brand
+and, for cameras, colour or monochrome. Each match shows its key specifications.
+The search is local to the browser after the page loads.
+
+Use the arrow keys and Enter to select a match. Home and End jump to the ends of
+an untyped list. Clear resets the search and filters. Escape or leaving the
+selector discards the search and preserves the current preset and manual edits.
+
 ## Database identities
 
 The long-running service uses a non-root runtime identity with only the access

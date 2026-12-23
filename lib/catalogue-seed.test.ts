@@ -30,11 +30,80 @@ describe("catalogue seed data", () => {
   });
 
   it("contains the reviewed equipment and target catalogue", () => {
-    expect(catalogueSeed.manufacturers).toHaveLength(10);
     expect(catalogueSeed.telescopes).toHaveLength(211);
-    expect(catalogueSeed.cameras).toHaveLength(3);
     expect(catalogueSeed.opticalModifiers).toHaveLength(10);
     expect(catalogueSeed.astronomicalTargets).toHaveLength(6);
+  });
+
+  it("offers active camera presets across the reviewed manufacturers", () => {
+    const active = catalogueSeed.cameras.filter((camera) => camera.active);
+    expect(active).toHaveLength(208);
+    expect(
+      new Set(active.map(({ manufacturerSlug }) => manufacturerSlug)),
+    ).toEqual(
+      new Set(["atik", "player-one", "qhyccd", "svbony", "touptek", "zwo"]),
+    );
+    expect(new Set(active.map(({ colourMode }) => colourMode))).toEqual(
+      new Set(["colour", "monochrome"]),
+    );
+    expect(new Set(active.map(({ sensorType }) => sensorType))).toEqual(
+      new Set(["CCD", "CMOS"]),
+    );
+  });
+
+  it.each([
+    {
+      slug: "asi2600mc-pro",
+      sensorName: "Sony IMX571",
+      sensorWidthMm: 23.5,
+      sensorHeightMm: 15.7,
+      pixelSizeUm: 3.76,
+      resolutionWidthPx: 6248,
+      resolutionHeightPx: 4176,
+      colourMode: "colour",
+    },
+    {
+      slug: "asi533mc-pro",
+      sensorName: "Sony IMX533",
+      sensorWidthMm: 11.31,
+      sensorHeightMm: 11.31,
+      pixelSizeUm: 3.76,
+      resolutionWidthPx: 3008,
+      resolutionHeightPx: 3008,
+      colourMode: "colour",
+    },
+    {
+      slug: "asi1600mm-pro",
+      sensorName: "Panasonic MN34230ALJ",
+      sensorWidthMm: 17.6,
+      sensorHeightMm: 13.3,
+      pixelSizeUm: 3.8,
+      resolutionWidthPx: 4656,
+      resolutionHeightPx: 3520,
+      colourMode: "monochrome",
+    },
+  ])(
+    "preserves the original ZWO preset for shared links to $slug",
+    (preset) => {
+      expect(
+        catalogueSeed.cameras.find(({ slug }) => slug === preset.slug),
+      ).toMatchObject({ ...preset, manufacturerSlug: "zwo", active: true });
+    },
+  );
+
+  it("uses the QHY268 effective image area without optical black or overscan pixels", () => {
+    for (const slug of ["qhy268m-ph", "qhy268c-ph"]) {
+      expect(
+        catalogueSeed.cameras.find((camera) => camera.slug === slug),
+      ).toMatchObject({
+        sensorName: "Sony IMX571",
+        resolutionWidthPx: 6252,
+        resolutionHeightPx: 4176,
+        pixelSizeUm: 3.76,
+        sensorWidthMm: 23.5075,
+        sensorHeightMm: 15.7018,
+      });
+    }
   });
 
   it("covers multiple telescope vendors and explicit optical families", () => {
@@ -74,7 +143,7 @@ describe("catalogue seed data", () => {
     ).toEqual(["esprit-150ed"]);
   });
 
-  it("links each telescope to a model specification from its manufacturer", () => {
+  it("links each telescope and camera to specifications from its manufacturer", () => {
     const domains = new Map(
       catalogueSeed.manufacturers.map(({ slug, websiteUrl }) => [
         slug,
@@ -83,11 +152,10 @@ describe("catalogue seed data", () => {
     );
     // PlaneWave now publishes its CDK specifications on Observable Space.
     domains.set("planewave-instruments", "store.observable.space");
-    for (const {
-      slug,
-      manufacturerSlug,
-      sourceUrl,
-    } of catalogueSeed.telescopes) {
+    for (const { slug, manufacturerSlug, sourceUrl } of [
+      ...catalogueSeed.telescopes,
+      ...catalogueSeed.cameras,
+    ]) {
       const source = new URL(sourceUrl);
       const domain = domains.get(manufacturerSlug);
       expect(
@@ -149,17 +217,6 @@ describe("catalogue seed data", () => {
       nativeFocalLengthMm: 2800,
       sourceUrl:
         "https://www.celestron.com/products/edgehd-11-optical-tube-assembly-cge-dovetail",
-    });
-    expect(
-      catalogueSeed.cameras.find(({ slug }) => slug === "asi1600mm-pro"),
-    ).toMatchObject({
-      sensorName: "Panasonic MN34230ALJ",
-      sensorWidthMm: 17.6,
-      sensorHeightMm: 13.3,
-      pixelSizeUm: 3.8,
-      resolutionWidthPx: 4656,
-      resolutionHeightPx: 3520,
-      colourMode: "monochrome",
     });
     expect(
       catalogueSeed.opticalModifiers.find(
@@ -233,18 +290,18 @@ describe("catalogue seed data", () => {
     ).toBe(true);
   });
 
-  it("keeps every equipment manufacturer reference resolvable", () => {
+  it("keeps the manufacturer list in sync with equipment references", () => {
     const manufacturerSlugs = new Set(
       catalogueSeed.manufacturers.map(({ slug }) => slug),
     );
-
-    for (const record of [
+    const equipment = [
       ...catalogueSeed.telescopes,
       ...catalogueSeed.cameras,
       ...catalogueSeed.opticalModifiers,
-    ]) {
-      expect(manufacturerSlugs.has(record.manufacturerSlug)).toBe(true);
-    }
+    ];
+    expect(manufacturerSlugs).toEqual(
+      new Set(equipment.map(({ manufacturerSlug }) => manufacturerSlug)),
+    );
   });
 
   it("keeps catalogued camera dimensions within the derived tolerance", () => {
@@ -325,7 +382,7 @@ describe("catalogue seed data", () => {
 
   it("rejects camera dimension discrepancies over 0.1 mm", () => {
     const input = mutableCatalogue();
-    input.cameras[0]!.sensorWidthMm = 24;
+    input.cameras[0]!.sensorWidthMm += 1;
 
     expect(() => validateCatalogueSeed(input)).toThrow(
       /pixel-derived width by more than 0.1 mm/,
