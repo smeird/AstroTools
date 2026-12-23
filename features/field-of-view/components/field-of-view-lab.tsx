@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { currentOptics } from "@/components/diagrams/selected-optics";
 import { ResultCard, ResultGrid } from "@/components/design-system";
 import { calculateImagingSystem } from "@/lib/calculations";
 import type { ImagingSystemResult } from "@/lib/calculations";
@@ -450,6 +451,7 @@ export function FieldOfViewLab({
 
   return (
     <FieldOfViewShell
+      optics={currentOptics(state, result)}
       controls={controls}
       equations={equations}
       notice={shareNotice}

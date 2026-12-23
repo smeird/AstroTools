@@ -22,13 +22,15 @@
   border-radius: var(--radius-control);
   background: var(--color-surface);
 }
-.viewport svg {
+.cutaway {
   display: block;
   width: 100%;
   max-width: 54rem;
   margin-inline: auto;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
-.viewport text {
+.cutaway text {
   fill: var(--color-text-soft);
   font-family: var(--font-body);
   font-size: 14px;
@@ -38,22 +40,18 @@
   outline: 2px solid var(--color-signal);
   outline-offset: 2px;
 }
-.viewport .focusLabel {
+.cutaway .focusLabel {
   fill: var(--diagram-trace);
   font-weight: 600;
-}
-.viewport svg {
-  stroke-linejoin: round;
-  stroke-linecap: round;
 }
 .frontFocus {
   container-type: inline-size;
 }
 @container (max-width: 34rem) {
-  .frontFocus .fineLabels {
+  .fineLabels {
     display: none;
   }
-  .frontFocus text {
+  .frontFocus .cutaway text {
     font-size: 22px;
   }
 }
@@ -135,7 +133,7 @@
     --color-text-soft: CanvasText;
     --color-text-muted: CanvasText;
   }
-  .viewport svg {
+  .cutaway {
     forced-color-adjust: none;
   }
 }

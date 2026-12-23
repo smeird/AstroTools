@@ -33,16 +33,75 @@
   outline: 2px solid var(--color-signal);
   outline-offset: 2px;
 }
-.viewport svg {
+.example,
+.inset {
   display: block;
   width: 100%;
-  min-width: 36rem;
   max-width: 48rem;
   margin-inline: auto;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.5;
+}
+.example,
+.composition {
+  min-width: 36rem;
+}
+.model {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--diagram-optic);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+.pathInfo {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: var(--font-size-small);
+}
+.toggle {
+  background: transparent;
+  color: var(--diagram-optic);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: var(--font-size-small);
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  margin-top: 0.7rem;
+  cursor: pointer;
+}
+.toggle:hover {
+  background: var(--color-surface-input);
+}
+.composition {
+  display: grid;
+  align-items: center;
+  max-width: 68rem;
+  margin-inline: auto;
+}
+.composition:has(.inset) {
+  grid-template-columns: minmax(0, 64fr) minmax(0, 30fr);
+}
+.telescope {
+  container-type: inline-size;
+}
+.inset {
+  border-left: 1px solid var(--color-border-subtle);
+}
+.inset[data-optical-detail="field-of-view"] text {
+  font-size: 17px;
+}
+@container (max-width:36.125rem) {
+  .fit:has(input:checked) + .viewport .composition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fit:has(input:checked) + .viewport .inset {
+    border-left: 0;
+    border-top: 1px solid var(--color-border-subtle);
+    max-width: 16rem;
+  }
 }
 .structure,
 .line,
@@ -92,14 +151,14 @@
 .star {
   fill: var(--color-text);
 }
-.viewport text {
+:is(.example, .inset) text {
   fill: var(--color-text-soft);
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
-.viewport text:not([text-anchor]) {
+:is(.example, .inset) text:not([text-anchor]) {
   text-anchor: middle;
 }
 .viewport .accent {
@@ -140,7 +199,7 @@
     margin: 0;
     accent-color: var(--diagram-optic);
   }
-  .fit:has(input:checked) + .viewport svg {
+  .fit:has(input:checked) + .viewport > * {
     min-width: 0;
   }
 }
@@ -159,6 +218,7 @@
     --diagram-optic: LinkText;
     --diagram-optic-fill: Canvas;
     --diagram-trace: CanvasText;
+    --diagram-trace-fill: transparent;
   }
   .viewport svg {
     forced-color-adjust: none;
