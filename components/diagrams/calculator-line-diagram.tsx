@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import { opticalDescriptions } from "@/features/equipment-workspace/components/imaging-train-diagram";
 import { useSelectedOptics, type SelectedOptics } from "./selected-optics";
 import { SelectedOpticsDrawing } from "./selected-optics-drawing";
@@ -201,21 +200,24 @@ export function CalculatorLineDiagram({
   current?: SelectedOptics;
 }) {
   const { Drawing, title, description } = diagrams[kind];
-  const optics = useSelectedOptics(current);
-  const [showTelescope, setShowTelescope] = useState(false);
+  const selected = useSelectedOptics(current);
   const detail = opticalDetail(kind);
-  const selected = optics && (detail || showTelescope) ? optics : null;
+  const paired = selected && !detail;
   const titleId = `${kind}-diagram-title`;
   const descriptionId = `${kind}-diagram-description`;
   const caption =
     kind === "field-of-view" && selected
       ? "The sensor captures a wider patch of sky at a shorter effective focal length."
       : description;
-  const diagramTitle = !detail && selected ? "Telescope light path" : title;
+
   return (
-    <figure className={styles.figure} data-calculator-diagram={kind}>
+    <figure
+      className={styles.figure}
+      data-calculator-diagram={kind}
+      data-paired={paired || undefined}
+    >
       <figcaption>
-        <h2 id={titleId}>{diagramTitle}</h2>
+        <h2 id={titleId}>{title}</h2>
         <p id={descriptionId}>
           {selected && (
             <strong className={styles.model}>
@@ -223,25 +225,14 @@ export function CalculatorLineDiagram({
               {selected.family === "hyperstar" ? " · HyperStar" : ""}
             </strong>
           )}
-          {selected && !detail ? opticalDescriptions[selected.family] : caption}
-          {selected && detail && (
+          <span className={styles.caption}>{caption}</span>
+          {selected && (
             <span className={styles.pathInfo}>
               {" "}
               {opticalDescriptions[selected.family]}
             </span>
           )}
         </p>
-        {optics && !detail && (
-          <button
-            type="button"
-            className={styles.toggle}
-            onClick={() => setShowTelescope((v) => !v)}
-          >
-            {showTelescope
-              ? `Show ${title.toLowerCase()}`
-              : "Show telescope light path"}
-          </button>
-        )}
       </figcaption>
       <label className={styles.fit}>
         <input
@@ -256,12 +247,13 @@ export function CalculatorLineDiagram({
         onKeyDown={handleHorizontalScroll}
         tabIndex={0}
         role="group"
-        aria-label={`${diagramTitle} diagram viewport`}
+        aria-label={`${title} diagram viewport`}
       >
         {selected ? (
           <SelectedOpticsDrawing
             optics={selected}
             detail={detail}
+            chart={detail ? null : <Drawing />}
             titleId={titleId}
             descriptionId={descriptionId}
           />
