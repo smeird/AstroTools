@@ -2,6 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  FrontFocusDiagram,
+  frontFocusDescription,
+  frontFocusDesign,
+  type FrontFocusDesign,
+} from "@/features/equipment-workspace/components/front-focus-diagram";
 import { AstroIcon } from "@/components/design-system/astro-icon";
 import { calculatorBySlug } from "@/lib/calculator-registry";
 import styles from "./home-instrument-panel.module.css";
@@ -16,6 +22,7 @@ type RigSummary = {
   telescope: string;
   camera: string;
   modifierFactor: number | null;
+  frontFocus: FrontFocusDesign | null;
   focal: string;
   aperture: string;
   pixelScale: string;
@@ -33,8 +40,8 @@ function readRig(): RigSummary | null {
   const p = new URLSearchParams(stored);
   const focal = Number(p.get("f"));
   const pixel = Number(p.get("px"));
-  const multipliers = p
-    .getAll("m")
+  const modifiers = p.getAll("m");
+  const multipliers = modifiers
     .map((item) => Number(item.split(":").at(-1)))
     .filter(Number.isFinite);
   const modifierFactor = multipliers.reduce((total, value) => total * value, 1);
@@ -48,6 +55,13 @@ function readRig(): RigSummary | null {
     name: p.get("n") || "Saved imaging rig",
     telescope: humanise(p.get("t"), "Manual telescope"),
     camera: humanise(p.get("c"), "Manual camera"),
+    frontFocus: frontFocusDesign(
+      p.get("tm") === "preset" ? p.get("t") : null,
+      modifiers.map((item) => {
+        const [source, slug] = item.split(":");
+        return source === "preset" ? (slug ?? null) : null;
+      }),
+    ),
     modifierFactor: multipliers.length ? modifierFactor : null,
     focal: focal
       ? `${effective.toLocaleString("en-GB", { maximumFractionDigits: 1 })} mm`
@@ -63,6 +77,16 @@ function readRig(): RigSummary | null {
 }
 
 function RigDiagram({ rig }: { rig: RigSummary | null }) {
+  if (rig?.frontFocus) {
+    return (
+      <figure className={styles.rigDiagram}>
+        <FrontFocusDiagram
+          design={rig.frontFocus}
+          description={frontFocusDescription[rig.frontFocus]}
+        />
+      </figure>
+    );
+  }
   // The cutaway illustrates the combined effect, not the dimensions of a rig.
   const factor = rig ? rig.modifierFactor : 0.8;
   const modifier = factor === null ? "Focuser" : "Optical modifiers";

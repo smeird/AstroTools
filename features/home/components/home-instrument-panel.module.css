@@ -75,6 +75,9 @@
   font-family: var(--font-mono);
   text-align: center;
 }
+.rig {
+  min-width: 0;
+}
 .rigDiagram {
   max-width: 46rem;
   margin: 1rem auto;
@@ -183,7 +186,7 @@
 @media (max-width: 800px) {
   .heading,
   .console {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .rig dl {
     grid-template-columns: 1fr 1fr;
