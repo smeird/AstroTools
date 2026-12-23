@@ -1,4 +1,5 @@
 .figure {
+  container-type: inline-size;
   display: grid;
   margin: 0 0 var(--space-5);
   padding: var(--space-3) var(--space-4);
@@ -26,6 +27,7 @@
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-control);
   background: var(--color-surface);
+  scrollbar-color: var(--diagram-structure) var(--color-surface);
 }
 .viewport:focus-visible {
   outline: 2px solid var(--color-signal);
@@ -34,51 +36,81 @@
 .viewport svg {
   display: block;
   width: 100%;
-  min-width: 27rem;
-  max-width: 46rem;
+  min-width: 36rem;
+  max-width: 48rem;
   margin-inline: auto;
-}
-.viewport :is(circle, rect, ellipse) {
-  fill: var(--diagram-structure-fill);
-  stroke: var(--diagram-structure);
-}
-.viewport line,
-.viewport .guide {
   fill: none;
-  stroke: var(--diagram-structure);
-  stroke-dasharray: 5 4;
-}
-.viewport path {
-  fill: none;
-  stroke: var(--diagram-trace);
-}
-.viewport :is(path, circle, rect, line, ellipse) {
-  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5;
 }
-.viewport .structure {
-  fill: var(--diagram-structure-fill);
+.structure,
+.line,
+.thin,
+.paper,
+.guide {
   stroke: var(--diagram-structure);
 }
-.viewport .optic {
+.structure {
+  fill: var(--diagram-structure-fill);
+}
+.paper {
+  fill: var(--color-surface);
+}
+.thin {
+  stroke-width: 1;
+  stroke-opacity: 0.62;
+}
+.guide {
+  stroke-width: 1.2;
+  stroke-dasharray: 5 5;
+}
+.optic,
+.glass,
+.teal {
+  stroke: var(--diagram-optic);
+}
+.optic {
   fill: var(--diagram-optic-fill);
-  stroke: var(--diagram-optic);
-  stroke-width: 2;
+  stroke-width: 1.8;
 }
-.viewport .footprint {
-  fill: color-mix(in srgb, var(--diagram-optic-fill) 30%, transparent);
-  stroke: var(--diagram-optic);
+.glass {
+  fill: color-mix(in srgb, var(--diagram-optic) 12%, transparent);
 }
-.viewport .emphasis {
-  fill: var(--diagram-trace-fill);
+.trace,
+.emphasis {
   stroke: var(--diagram-trace);
+  stroke-width: 1.8;
+}
+.emphasis,
+.beam {
+  fill: color-mix(in srgb, var(--diagram-trace) 14%, transparent);
+}
+.dot {
+  fill: var(--diagram-trace);
+}
+.star {
+  fill: var(--color-text);
 }
 .viewport text {
   fill: var(--color-text-soft);
-  font-family: var(--font-mono);
-  font-size: 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.viewport text:not([text-anchor]) {
+  text-anchor: middle;
+}
+.viewport .accent {
+  fill: var(--diagram-trace);
+  font-weight: 600;
+}
+.viewport .label {
+  fill: var(--color-text);
+}
+.viewport .small {
+  font: 12px var(--font-mono);
 }
 :global(html[data-view-mode="academic"]) .figure {
   margin-bottom: var(--space-2);
@@ -88,6 +120,30 @@
 :global(html[data-view-mode="academic"]) .figure figcaption h2 {
   font-size: 1.15rem;
 }
+.fit {
+  display: none;
+}
+@container (max-width: 36.125rem) {
+  .fit {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-block: calc(-0.5 * var(--space-3));
+    color: var(--color-text-soft);
+    cursor: pointer;
+    font-size: var(--font-size-small);
+  }
+  .fit input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--diagram-optic);
+  }
+  .fit:has(input:checked) + .viewport svg {
+    min-width: 0;
+  }
+}
 @media (max-width: 940px) {
   .figure {
     grid-template-columns: minmax(0, 1fr);
@@ -95,14 +151,16 @@
 }
 @media (forced-colors: active) {
   .viewport {
+    --color-surface: Canvas;
+    --color-text: CanvasText;
+    --color-text-soft: CanvasText;
     --diagram-structure: CanvasText;
     --diagram-structure-fill: Canvas;
-    --diagram-optic: CanvasText;
+    --diagram-optic: LinkText;
     --diagram-optic-fill: Canvas;
-    --diagram-trace: LinkText;
-    --diagram-trace-fill: transparent;
+    --diagram-trace: CanvasText;
   }
-  .viewport text {
-    fill: CanvasText;
+  .viewport svg {
+    forced-color-adjust: none;
   }
 }

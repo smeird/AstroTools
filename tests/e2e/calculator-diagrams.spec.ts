@@ -37,6 +37,23 @@ test("every calculator has one relevant technical figure", async ({ page }) => {
       `${slug} accessible image`,
     ).toHaveAccessibleName(title);
     await expect(figures.getByRole("heading", { name: title })).toBeVisible();
+    const image = figures.getByRole("img");
+    await expect(image).toHaveAccessibleDescription(/.+/);
+    const clipped = await image.evaluate((svg) => {
+      const imageBox = svg.getBoundingClientRect();
+      return Array.from(svg.querySelectorAll("text"))
+        .filter((label) => {
+          const box = label.getBoundingClientRect();
+          return (
+            box.left < imageBox.left ||
+            box.right > imageBox.right ||
+            box.top < imageBox.top ||
+            box.bottom > imageBox.bottom
+          );
+        })
+        .map((label) => label.textContent);
+    });
+    expect(clipped, `${slug} labels outside the drawing`).toEqual([]);
   }
 });
 
@@ -64,10 +81,42 @@ test("a technical figure does not widen a narrow calculator page", async ({
       viewport.evaluate((element) => element.scrollWidth - element.clientWidth),
     )
     .toBeGreaterThan(0);
+  const fit = figure.getByRole("checkbox", { name: "Fit diagram to screen" });
+  await fit.check();
+  await expect
+    .poll(() =>
+      viewport.evaluate((element) => element.scrollWidth - element.clientWidth),
+    )
+    .toBe(0);
+  await fit.uncheck();
+  await expect
+    .poll(() =>
+      viewport.evaluate((element) => element.scrollWidth - element.clientWidth),
+    )
+    .toBeGreaterThan(0);
   const hasHorizontalOverflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth >
       document.documentElement.clientWidth,
   );
   expect(hasHorizontalOverflow).toBe(false);
+});
+
+test("the example train and framing tools use labelled diagrams", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const example = page.getByRole("img", { name: "Imaging train diagram" });
+  await expect(example).toBeVisible();
+  await expect(example.locator("desc")).toContainText("Example refractor");
+  await page.goto("/calculators/field-of-view");
+  await expect(page.getByTestId("framing-orientation-mark")).toBeVisible();
+  const frame = page.getByTestId("sensor-frame");
+  await expect(frame).toBeVisible();
+  await expect(frame.locator("..").locator("path")).toHaveCount(4);
+  await page.getByRole("slider", { name: "Frame rotation" }).fill("35");
+  await expect(frame.locator("..").locator("path").first()).toHaveAttribute(
+    "transform",
+    /rotate\(35\)/,
+  );
 });

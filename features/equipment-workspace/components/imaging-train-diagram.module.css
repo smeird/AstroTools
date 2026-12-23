@@ -30,12 +30,34 @@
 }
 .viewport text {
   fill: var(--color-text-soft);
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+}
+.viewport:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+.viewport .focusLabel {
+  fill: var(--diagram-trace);
+  font-weight: 600;
+}
+.viewport svg {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.detail {
+  fill: none;
+  stroke: var(--diagram-structure);
+  stroke-width: 1.2;
+}
+.beam {
+  fill: var(--diagram-trace-fill);
 }
 .tube {
   stroke: var(--diagram-structure);
   fill: var(--diagram-structure-fill);
+  stroke-width: 1.4;
 }
 .optic {
   stroke: var(--diagram-optic);
@@ -88,5 +110,21 @@
 @media (max-width: 700px) {
   .facts {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  .viewport {
+    --diagram-structure: CanvasText;
+    --diagram-structure-fill: Canvas;
+    --diagram-optic: LinkText;
+    --diagram-optic-fill: Canvas;
+    --diagram-trace: CanvasText;
+    --diagram-trace-fill: transparent;
+    --color-text-soft: CanvasText;
+    --color-text-muted: CanvasText;
+  }
+  .viewport svg {
+    forced-color-adjust: none;
   }
 }

@@ -37,6 +37,10 @@ describe("calculator line diagrams", () => {
     expect(
       container.querySelector(`[data-calculator-diagram="${kind}"]`),
     ).toBeInTheDocument();
-    expect(screen.getByRole("img")).toHaveAccessibleName(/.+/);
+    const image = screen.getByRole("img");
+    expect(image).toHaveAccessibleName(/.+/);
+    expect(image).toHaveAccessibleDescription(/.+/);
+    expect(image.querySelectorAll("text").length).toBeGreaterThanOrEqual(2);
+    expect(image.querySelector("path")).toBeInTheDocument();
   });
 });

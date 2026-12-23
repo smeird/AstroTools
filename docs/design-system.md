@@ -86,20 +86,23 @@ calibrated sky survey.
 
 ## Calculator technical figures
 
-Every calculator starts with one compact explanatory figure from
-`components/diagrams`. The explanatory figures share the imaging-train palette.
-Blue-grey outlines and fills define structure, teal marks optical parts, and
-gold highlights light paths and relationships. Dashed lines mark reference
-geometry. Labels and shape distinguish the elements in either view mode.
+Each calculator pairs a plain-language caption with one labelled illustration.
+`components/diagrams/calculator-line-diagram.tsx` maps the 23 kinds to drawings
+in `optics.tsx`, `sky.tsx` and `capture.tsx`. These are illustrative examples.
+The equipment diagram follows the selected optical design and accessories. The
+framing simulator draws the sensor corners, target and angular scale using the
+calculated geometry. Its compass indicates north and east.
 
-Each figure is a semantic `figure` with a visible heading and plain-language
-caption. Its SVG is exposed as an image with the same calculator-specific title
-and description, rather than as a collection of unnamed drawing primitives. The
-shared component keeps this contract consistent across all calculator routes.
-Academic view uses a paper surface with darker diagram inks. Narrow layouts
-place the caption above a keyboard-scrollable drawing, keeping labels legible
-within the viewport. The homepage rig and framing simulator share the same
-colour cues.
+The diagrams use blue-grey outlines for hardware, teal for optical components
+and gold for rays or the main relationship. Dashed lines indicate references.
+The shapes, labels and caption carry the meaning in both presentation and
+academic views. Calculator figures use a 640 × 200 viewBox and expose their
+title and caption as the accessible image name and description.
+
+Narrow screens place the caption above a keyboard-scrollable drawing. The “Fit
+diagram to screen” checkbox scales the entire drawing to its container. Clearing
+it restores full-size labels. This display preference has no effect on
+calculations, saved equipment or shareable links.
 
 Every calculator also renders the shared `CalculatorExplainer` before its
 technical figure. It exposes the practical question, a concise purpose, an “In
