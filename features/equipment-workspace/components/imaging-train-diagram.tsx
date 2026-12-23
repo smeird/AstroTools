@@ -13,6 +13,7 @@ import { calculateImagingSystem } from "@/lib/calculations";
 
 import {
   FrontFocusDiagram,
+  FrontFocusCutaway,
   frontFocusDescription,
   frontFocusDesign,
   type FrontFocusDesign,
@@ -241,6 +242,139 @@ function TelescopeOptics({
   }
 }
 
+export const opticalDescriptions = {
+  ...frontFocusDescription,
+  refractor: "The objective lens brings incoming light to rear focus.",
+  reflector:
+    "The primary reflects light to the diagonal mirror, which directs it to the side-mounted sensor.",
+  catadioptric:
+    "Light crosses the corrector and reflects from the primary to the secondary, then passes through the primary opening to the rear sensor.",
+  generic:
+    "The diagram shows the equipment order. An optical cutaway is unavailable for this design.",
+};
+
+export function configurationFamily(
+  state: EquipmentConfigurationState,
+): OpticalDesignFamily {
+  const preset =
+    state.telescope.mode === "preset" ? state.telescope.lastPreset : null;
+  return (
+    frontFocusDesign(
+      preset?.slug ?? null,
+      state.modifiers.map((m) => (m.source === "preset" ? m.presetSlug : null)),
+    ) ?? classifyOpticalDesign(preset?.opticalDesign)
+  );
+}
+
+export function apertureLabel(diameter: number | null) {
+  return diameter === null ? "Aperture ?" : `Ø ${format(diameter, 1)} mm`;
+}
+
+export function TelescopeCutaway({
+  family,
+  multipliers,
+  aperture,
+  compact = false,
+}: {
+  family: OpticalDesignFamily;
+  multipliers: readonly string[];
+  aperture: string;
+  compact?: boolean;
+}) {
+  if (family === "hyperstar" || family === "rasa")
+    return <FrontFocusCutaway design={family} aperture={aperture} />;
+  const sideFocus = family === "reflector";
+  const extension = multipliers.length * 52;
+  const sensorX = sideFocus ? 334 : 617 + extension;
+  const sensorY = sideFocus ? 44 - extension : 100;
+  const top = sideFocus ? -extension : 28;
+  const width = sideFocus ? 500 : 574 + extension;
+  return (
+    <svg
+      className={styles.cutaway}
+      viewBox={`112 ${top} ${width} ${188 - top}`}
+      aria-hidden="true"
+      style={compact ? undefined : { minWidth: width * 0.9 }}
+    >
+      {family !== "generic" && (
+        <path className={styles.link} d="M151 100H525" />
+      )}
+      <g
+        data-camera-position={sideFocus ? "side" : "rear"}
+        transform={`translate(${sensorX} ${sensorY}) rotate(${sideFocus ? -90 : 0})`}
+      >
+        <path
+          className={styles.tube}
+          d="M-17 -12 H-6 V-23 H29 L35 -17 V17 L29 23 H-6 V12 H-17 Z"
+        />
+        <path
+          className={styles.detail}
+          d="M10 -22v44 M16 -13h11 M16 -7h11 M16 -1h11 M16 5h11 M16 11h11"
+        />
+        <path className={styles.optic} d="M0 -13h4v26H0Z" />
+      </g>
+      {!sideFocus && (
+        <path
+          className={styles.detail}
+          d={`M575 90 H${sensorX - 17} M575 110 H${sensorX - 17} M${sensorX} 126 V150`}
+        />
+      )}
+      {multipliers.map((multiplier, i) => {
+        const x = sideFocus ? 334 : 596 + i * 52;
+        const y = sideFocus ? 44 - i * 52 : 100;
+        return (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <g transform={sideFocus ? "rotate(-90)" : undefined}>
+              <rect
+                className={styles.accessory}
+                x="-14"
+                y="-17"
+                width="28"
+                height="34"
+                rx="3"
+              />
+              <path
+                className={styles.optic}
+                d={
+                  Number(multiplier) > 1
+                    ? "M-5 -13Q0 0 -5 13H5Q0 0 5 -13Z"
+                    : Number(multiplier) < 1
+                      ? "M0 -13 Q-6 0 0 13 Q6 0 0 -13Z"
+                      : "M-2 -13h4v26h-4Z"
+                }
+              />
+            </g>
+            <text
+              x={sideFocus ? 26 : 0}
+              y={sideFocus ? 5 : 40}
+              textAnchor={sideFocus ? "start" : "middle"}
+            >
+              {multiplier}×
+            </text>
+          </g>
+        );
+      })}
+      <TelescopeOptics family={family} sensorX={sensorX} sensorY={sensorY} />
+      <text
+        className={styles.focusLabel}
+        x={sideFocus ? sensorX + 38 : sensorX}
+        y={sideFocus ? sensorY - 8 : 166}
+        textAnchor={sideFocus ? "start" : "middle"}
+      >
+        Sensor
+      </text>
+      <text
+        x="170"
+        y="108"
+        textAnchor="middle"
+        transform="rotate(-90 170 108) translate(0 -33)"
+      >
+        {aperture}
+      </text>
+    </svg>
+  );
+}
+
 export function ImagingTrainDiagram({
   state,
 }: {
@@ -255,13 +389,8 @@ export function ImagingTrainDiagram({
     state.telescope.mode === "preset"
       ? (state.telescope.lastPreset?.opticalDesign ?? null)
       : null;
-  const family =
-    frontFocusDesign(
-      state.telescope.mode === "preset"
-        ? (state.telescope.lastPreset?.slug ?? null)
-        : null,
-      state.modifiers.map((m) => (m.source === "preset" ? m.presetSlug : null)),
-    ) ?? classifyOpticalDesign(opticalDesign);
+  const family = configurationFamily(state);
+  const aperture = apertureLabel(resolvedTelescope.apertureMm);
   const result =
     resolvedTelescope.nativeFocalLengthMm !== null &&
     resolvedTelescope.apertureMm !== null &&
@@ -285,16 +414,6 @@ export function ImagingTrainDiagram({
     ),
     camera?.label ?? "Incomplete camera",
   ];
-  const paths = {
-    ...frontFocusDescription,
-    refractor: "The objective lens brings incoming light to rear focus.",
-    reflector:
-      "The primary reflects light to the diagonal mirror, which directs it to the side-mounted sensor.",
-    catadioptric:
-      "Light crosses the corrector and reflects from the primary to the secondary, then passes through the primary opening to the rear sensor.",
-    generic:
-      "The diagram shows the equipment order. An optical cutaway is unavailable for this design.",
-  };
   const front = family === "hyperstar" || family === "rasa";
   const note =
     family === "hyperstar" &&
@@ -306,14 +425,8 @@ export function ImagingTrainDiagram({
         ? " The drawing shows the front optics only. Check compatibility before adding other modifiers."
         : "";
   const description = front
-    ? `${parts.join(" · ")} · ${state.binning}× binning. ${paths[family]}${note}`
-    : `${parts.join(" then ")}; ${state.binning}× binning. Two-dimensional ${family} line diagram shows the ${family === "generic" ? "equipment order" : "representative light path"}. ${paths[family]}`;
-  const sideFocus = family === "reflector";
-  const extension = state.modifiers.length * 52;
-  const sensorX = sideFocus ? 334 : 617 + extension;
-  const sensorY = sideFocus ? 44 - extension : 100;
-  const top = sideFocus ? -extension : 28;
-  const width = sideFocus ? 500 : 574 + extension;
+    ? `${parts.join(" · ")} · ${state.binning}× binning. ${opticalDescriptions[family]}${note}`
+    : `${parts.join(" then ")}; ${state.binning}× binning. Two-dimensional ${family} line diagram shows the ${family === "generic" ? "equipment order" : "representative light path"}. ${opticalDescriptions[family]}`;
   const facts = [
     ["Optical design", designLabel],
     resolvedTelescope.apertureMm !== null
@@ -383,11 +496,7 @@ export function ImagingTrainDiagram({
         <FrontFocusDiagram
           design={family}
           description={description}
-          aperture={
-            resolvedTelescope.apertureMm === null
-              ? "Aperture ?"
-              : `Ø ${format(resolvedTelescope.apertureMm, 1)} mm`
-          }
+          aperture={aperture}
         />
       ) : (
         <div
@@ -398,92 +507,11 @@ export function ImagingTrainDiagram({
           aria-label={description}
           tabIndex={0}
         >
-          <svg
-            viewBox={`112 ${top} ${width} ${188 - top}`}
-            aria-hidden="true"
-            style={{ minWidth: width * 0.9 }}
-          >
-            {family !== "generic" && (
-              <path className={styles.link} d="M151 100H525" />
-            )}
-            <g
-              transform={`translate(${sensorX} ${sensorY}) rotate(${sideFocus ? -90 : 0})`}
-            >
-              <path
-                className={styles.tube}
-                d="M-17 -12 H-6 V-23 H29 L35 -17 V17 L29 23 H-6 V12 H-17 Z"
-              />
-              <path
-                className={styles.detail}
-                d="M10 -22v44 M16 -13h11 M16 -7h11 M16 -1h11 M16 5h11 M16 11h11"
-              />
-              <path className={styles.optic} d="M0 -13h4v26H0Z" />
-            </g>
-            {!sideFocus && (
-              <path
-                className={styles.detail}
-                d={`M575 90 H${sensorX - 17} M575 110 H${sensorX - 17} M${sensorX} 126 V150`}
-              />
-            )}
-            {state.modifiers.map((modifier, i) => {
-              const x = sideFocus ? 334 : 596 + i * 52;
-              const y = sideFocus ? 44 - i * 52 : 100;
-              return (
-                <g key={modifier.instanceId} transform={`translate(${x} ${y})`}>
-                  <g transform={sideFocus ? "rotate(-90)" : undefined}>
-                    <rect
-                      className={styles.accessory}
-                      x="-14"
-                      y="-17"
-                      width="28"
-                      height="34"
-                      rx="3"
-                    />
-                    <path
-                      className={styles.optic}
-                      d={
-                        Number(modifier.multiplier) > 1
-                          ? "M-5 -13Q0 0 -5 13H5Q0 0 5 -13Z"
-                          : Number(modifier.multiplier) < 1
-                            ? "M0 -13 Q-6 0 0 13 Q6 0 0 -13Z"
-                            : "M-2 -13h4v26h-4Z"
-                      }
-                    />
-                  </g>
-                  <text
-                    x={sideFocus ? 26 : 0}
-                    y={sideFocus ? 5 : 40}
-                    textAnchor={sideFocus ? "start" : "middle"}
-                  >
-                    {modifier.multiplier}×
-                  </text>
-                </g>
-              );
-            })}
-            <TelescopeOptics
-              family={family}
-              sensorX={sensorX}
-              sensorY={sensorY}
-            />
-            <text
-              className={styles.focusLabel}
-              x={sideFocus ? sensorX + 38 : sensorX}
-              y={sideFocus ? sensorY - 8 : 166}
-              textAnchor={sideFocus ? "start" : "middle"}
-            >
-              Sensor
-            </text>
-            <text
-              x="170"
-              y="108"
-              textAnchor="middle"
-              transform="rotate(-90 170 108) translate(0 -33)"
-            >
-              {resolvedTelescope.apertureMm !== null
-                ? `Ø ${format(resolvedTelescope.apertureMm, 1)} mm`
-                : "Aperture ?"}
-            </text>
-          </svg>
+          <TelescopeCutaway
+            family={family}
+            multipliers={state.modifiers.map((m) => m.multiplier)}
+            aperture={aperture}
+          />
         </div>
       )}
       <dl className={styles.facts}>

@@ -88,7 +88,19 @@ calibrated sky survey.
 
 Each calculator pairs a plain-language caption with one labelled illustration.
 `components/diagrams/calculator-line-diagram.tsx` maps the 23 kinds to drawings
-in `optics.tsx`, `sky.tsx` and `capture.tsx`. These are illustrative examples.
+in `optics.tsx`, `sky.tsx` and `capture.tsx`. Field of View takes the current
+telescope and accessories directly from the controls, including shared links.
+Its sensor inset uses the calculated angles, sensor aspect ratio and effective
+focal length. The star pattern illustrates a fixed set of angular offsets.
+
+Modifier Effects, Resolution and Sampling, Sensor Tilt, Backfocus Spacing,
+Guiding Ratio and Dew Heater pair the selected optical path with a close-up. The
+remaining charts offer **Show telescope light path** and a return button. Static
+calculators use the versioned Field of View settings that My Equipment also
+saves. They look up the preset in the small list of models and designs supplied
+by the calculator layout. A missing, manual or unknown preset leaves the
+instructional example in place. No equipment data is sent to the server.
+
 The equipment diagram follows the selected optical design and accessories. The
 framing simulator draws the sensor corners, target and angular scale using the
 calculated geometry. Its compass indicates north and east.
@@ -106,13 +118,14 @@ and
 The diagrams use blue-grey outlines for hardware, teal for optical components
 and gold for rays or the main relationship. Dashed lines indicate references.
 The shapes, labels and caption carry the meaning in both presentation and
-academic views. Calculator figures use a 640 × 200 viewBox and expose their
-title and caption as the accessible image name and description.
+academic views. Example figures use a 640 × 200 viewBox and expose their title
+and caption as the accessible image name and description.
 
-Narrow screens place the caption above a keyboard-scrollable drawing. The “Fit
-diagram to screen” checkbox scales the entire drawing to its container. Clearing
-it restores full-size labels. This display preference has no effect on
-calculations, saved equipment or shareable links.
+Narrow screens stack the selected telescope and close-up by default. They place
+the caption above a keyboard-scrollable drawing. The “Fit diagram to screen”
+checkbox scales the entire drawing to its container. Clearing it restores
+full-size labels. This display preference has no effect on calculations, saved
+equipment or shareable links.
 
 Every calculator also renders the shared `CalculatorExplainer` before its
 technical figure. It exposes the practical question, a concise purpose, an “In

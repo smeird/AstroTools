@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const calculators = [
   ["field-of-view", "Field geometry"],
@@ -121,6 +121,28 @@ test("the example train and framing tools use labelled diagrams", async ({
   );
 });
 
+async function selectEdgeHD(page: Page) {
+  const telescope = page.getByRole("combobox", { name: "Telescope preset" });
+  await telescope.fill("EdgeHD 11");
+  await page.getByRole("option", { name: /Celestron EdgeHD 11-inch/i }).click();
+}
+
+async function selectRasa(page: Page) {
+  const telescope = page.getByRole("combobox", { name: "Telescope preset" });
+  await telescope.fill("RASA 11");
+  await page
+    .getByRole("option", { name: /Rowe-Ackermann Schmidt Astrograph 11/i })
+    .click();
+}
+
+async function addHyperStar(page: Page) {
+  await page
+    .getByRole("combobox", { name: "Modifier preset" })
+    .fill("HyperStar");
+  await page.getByRole("option", { name: /HyperStar.*EdgeHD 1100/i }).click();
+  await page.getByRole("button", { name: "Add selected modifier" }).click();
+}
+
 test("an EdgeHD switches between rear and front focus and shares the HyperStar setup", async ({
   page,
   browser,
@@ -128,9 +150,7 @@ test("an EdgeHD switches between rear and front focus and shares the HyperStar s
   await page.goto("/equipment");
   const ready = { name: /View all calculations/ };
   await expect(page.getByRole("link", ready)).toBeVisible();
-  const telescope = page.getByRole("combobox", { name: "Telescope preset" });
-  await telescope.fill("EdgeHD 11");
-  await page.getByRole("option", { name: /Celestron EdgeHD 11-inch/i }).click();
+  await selectEdgeHD(page);
   const drawing = page.locator("[data-optical-family] svg");
   const frontCamera = '[data-camera-position="front"]';
   await expect(
@@ -138,11 +158,7 @@ test("an EdgeHD switches between rear and front focus and shares the HyperStar s
   ).toBeVisible();
   await expect(drawing.locator(frontCamera)).toHaveCount(0);
 
-  await page
-    .getByRole("combobox", { name: "Modifier preset" })
-    .fill("HyperStar");
-  await page.getByRole("option", { name: /HyperStar.*EdgeHD 1100/i }).click();
-  await page.getByRole("button", { name: "Add selected modifier" }).click();
+  await addHyperStar(page);
   await expect(drawing.locator('[data-light-path="hyperstar"]')).toBeVisible();
   await expect(drawing.locator(frontCamera)).toHaveCount(1);
   await expect(drawing).not.toContainText(/secondary/i);
@@ -161,10 +177,7 @@ test("an EdgeHD switches between rear and front focus and shares the HyperStar s
   ).toBeVisible();
   await expect(drawing.locator(frontCamera)).toHaveCount(0);
 
-  await telescope.fill("RASA 11");
-  await page
-    .getByRole("option", { name: /Rowe-Ackermann Schmidt Astrograph 11/i })
-    .click();
+  await selectRasa(page);
   await expect(drawing.locator('[data-light-path="rasa"]')).toBeVisible();
   await expect(drawing.locator(frontCamera)).toHaveCount(1);
   await expect(drawing).not.toContainText(/secondary/i);
@@ -184,4 +197,85 @@ test("an EdgeHD switches between rear and front focus and shares the HyperStar s
   } finally {
     await fresh.close();
   }
+});
+
+async function expectCalculatorOptics(
+  page: Page,
+  path: "catadioptric" | "hyperstar" | "rasa",
+) {
+  const drawing = page.locator("[data-calculator-diagram] svg");
+  const camera = path === "catadioptric" ? "rear" : "front";
+  await expect(drawing.locator(`[data-light-path="${path}"]`)).toBeVisible();
+  await expect(drawing.locator("[data-camera-position]")).toHaveAttribute(
+    "data-camera-position",
+    camera,
+  );
+}
+
+test("Field of View updates the optical path as the telescope and HyperStar change", async ({
+  page,
+}) => {
+  await page.goto("/calculators/field-of-view", { waitUntil: "networkidle" });
+  await selectEdgeHD(page);
+  await expectCalculatorOptics(page, "catadioptric");
+  const sensor = page.locator('[data-optical-detail="field-of-view"]');
+  await expect(sensor).toContainText("2,800 mm focal length");
+  await addHyperStar(page);
+  await expectCalculatorOptics(page, "hyperstar");
+  await expect(sensor).toContainText("560 mm focal length");
+
+  await page.goto("/calculators/modifier-effects");
+  await expectCalculatorOptics(page, "hyperstar");
+  await page.goto("/calculators/field-of-view");
+  await expectCalculatorOptics(page, "hyperstar");
+  await page.getByRole("button", { name: /Remove .*HyperStar/i }).click();
+  await expectCalculatorOptics(page, "catadioptric");
+  await selectRasa(page);
+  await expectCalculatorOptics(page, "rasa");
+  await page.goto("/calculators/modifier-effects");
+  await expectCalculatorOptics(page, "rasa");
+});
+
+test("optics calculators inherit the equipment diagram and respect a different shared field setup", async ({
+  page,
+}) => {
+  await page.goto("/equipment");
+  await expect(page).toHaveURL(/[?&]v=1&/);
+  await selectEdgeHD(page);
+  await expect(page).toHaveURL(/edgehd-11-optical-tube-assembly/);
+  const rearFocusLink = new URL(page.url());
+  rearFocusLink.pathname = "/calculators/field-of-view";
+  await addHyperStar(page);
+  await expect(page).toHaveURL(/fastar-hyperstar-f-2-edgehd-1100/);
+
+  for (const slug of [
+    "modifier-effects",
+    "resolution-and-sampling",
+    "sensor-tilt",
+    "backfocus-spacing",
+    "guiding-ratio",
+    "dew-heater",
+    "field-of-view",
+  ]) {
+    await page.goto(`/calculators/${slug}`);
+    await expectCalculatorOptics(page, "hyperstar");
+  }
+
+  await page.goto("/calculators/mosaic-planning");
+  const figure = page.locator("[data-calculator-diagram]");
+  await figure
+    .getByRole("button", { name: "Show telescope light path" })
+    .click();
+  await expectCalculatorOptics(page, "hyperstar");
+  await figure
+    .getByRole("button", { name: /Show mosaic overlap grid/i })
+    .click();
+  await expect(
+    figure.getByRole("img", { name: "Mosaic overlap grid" }),
+  ).toBeVisible();
+
+  await page.goto(rearFocusLink.href, { waitUntil: "networkidle" });
+  await expectCalculatorOptics(page, "catadioptric");
+  await page.goto("/calculators/resolution-and-sampling");
+  await expectCalculatorOptics(page, "catadioptric");
 });
