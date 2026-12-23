@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   CalculatorLineDiagram,
@@ -32,6 +32,21 @@ const kinds: CalculatorDiagramKind[] = [
 ];
 
 describe("calculator line diagrams", () => {
+  it("pans an overflowing illustration without scrolling the page", () => {
+    render(<CalculatorLineDiagram kind="mosaic-planning" />);
+    const viewport = screen.getByRole("group", {
+      name: "Mosaic overlap grid diagram viewport",
+    });
+    Object.defineProperties(viewport, {
+      clientWidth: { value: 300 },
+      scrollWidth: { value: 576 },
+    });
+    expect(fireEvent.keyDown(viewport, { key: "ArrowRight" })).toBe(false);
+    expect(viewport.scrollLeft).toBeGreaterThan(0);
+    fireEvent.keyDown(viewport, { key: "ArrowLeft" });
+    expect(viewport.scrollLeft).toBe(0);
+  });
+
   it.each(kinds)("renders an accessible %s technical figure", (kind) => {
     const { container } = render(<CalculatorLineDiagram kind={kind} />);
     expect(

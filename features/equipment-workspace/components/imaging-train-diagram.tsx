@@ -1,3 +1,4 @@
+import { handleHorizontalScroll } from "@/components/design-system/handle-horizontal-scroll";
 import {
   resolveCameraSensor,
   resolveModifierMultipliers,
@@ -354,6 +355,7 @@ export function ImagingTrainDiagram({
       </figcaption>
       <div
         className={styles.viewport}
+        onKeyDown={handleHorizontalScroll}
         data-optical-family={family}
         role="img"
         aria-label={description}
