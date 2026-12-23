@@ -1,0 +1,145 @@
+[
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-blw-2125",
+    "model": "2x Barlow 1.25-inch (BLW-2125)",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "For 1.25-inch focusers and eyepieces. The barrel accepts 1.25-inch filters.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=52",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-bwc-2211",
+    "model": "2x Big Barlow 2-inch (BWC-2211)",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "For 2-inch Newtonian focusers with 2-inch or adapted 1.25-inch eyepieces. Some 2-inch diagonals may prevent focus.",
+    "active": true,
+    "sourceUrl": "https://televue.com/engine/TV3b_page.asp?Tab=_back&id=52",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-blw-3125",
+    "model": "3x Barlow 1.25-inch (BLW-3125)",
+    "modifierType": "barlow",
+    "multiplier": 3,
+    "compatibleNotes": "For 1.25-inch focusers and eyepieces. The barrel accepts 1.25-inch filters.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=52",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-vip-3010",
+    "model": "Big Paracorr Type 2 (VIP-3010)",
+    "modifierType": "coma-corrector",
+    "multiplier": 1.15,
+    "compatibleNotes": "For Newtonians with a 3-inch focuser. The corrector increases focal length by 15%.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=61",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-npr-1073",
+    "model": "NPR-1073 0.8x Reducer",
+    "modifierType": "reducer",
+    "multiplier": 0.8,
+    "compatibleNotes": "Earlier NP-series reducer optimised for sensors up to APS-C. The NPR-2073 superseded this model.",
+    "active": true,
+    "sourceUrl": "https://televue.com/televueopticstalk/2023/03/17/new-product-announcement-npr-2073-0-8x-reducer-for-tele-vue-np101is-and-np127is-scopes/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-npr-2073",
+    "model": "NPR-2073 0.8x Reducer",
+    "modifierType": "reducer",
+    "multiplier": 0.8,
+    "compatibleNotes": "For NP101is and NP127is imaging inserts. Supports sensors up to a 43 mm diagonal.",
+    "active": true,
+    "sourceUrl": "https://televue.com/engine/TV3b_page.asp?Tab=_NPR&id=71",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-vip-2010",
+    "model": "Paracorr Type 2 (VIP-2010)",
+    "modifierType": "coma-corrector",
+    "multiplier": 1.15,
+    "compatibleNotes": "Fits 2-inch Newtonian focusers and accepts 2-inch or adapted 1.25-inch eyepieces.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=61",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-pmt-2513",
+    "model": "Powermate 2.5x 1.25-inch (PMT-2513)",
+    "modifierType": "focal-extender",
+    "multiplier": 2.5,
+    "compatibleNotes": "Fits 1.25-inch diagonals and prisms. Accepts 1.25-inch filters.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=53",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-pmt-2200",
+    "model": "Powermate 2x 2-inch (PMT-2200)",
+    "modifierType": "focal-extender",
+    "multiplier": 2,
+    "compatibleNotes": "The 2-inch barrel takes 48 mm filters and includes a 1.25-inch eyepiece adapter.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=53",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-pmt-4201",
+    "model": "Powermate 4x 2-inch (PMT-4201)",
+    "modifierType": "focal-extender",
+    "multiplier": 4,
+    "compatibleNotes": "The 2-inch barrel takes 48 mm filters and includes a 1.25-inch eyepiece adapter.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=53",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-pmt-5126",
+    "model": "Powermate 5x 1.25-inch (PMT-5126)",
+    "modifierType": "focal-extender",
+    "multiplier": 5,
+    "compatibleNotes": "For 1.25-inch focusers. The nominal factor rises by about 1x per additional 35 mm to the image plane.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_app&id=53",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-rfl-4087",
+    "model": "RFL-4087 0.8x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "For the TV-102, TV-102iis and 800–1000 mm doublets. The original TV-102 needs the RAD-1074 adapter.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_RFL&id=71",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-trf-2008",
+    "model": "TRF-2008 0.8x Reducer/Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "For the TV-76, TV-85 and 400–600 mm doublets with a 2-inch focuser. Allow 56 ± 2 mm from the top flange to the sensor.",
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?ID=71&Tab=_TRF",
+    "verifiedAt": "2026-12-23"
+  }
+]

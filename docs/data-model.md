@@ -171,6 +171,68 @@ Use the arrow keys and Enter to select a match. Home and End jump to the ends of
 an untyped list. Clear resets the search and filters. Escape or leaving the
 selector discards the search and preserves the current preset and manual edits.
 
+## Optical modifier catalogue
+
+The 23 December 2026 review covers 153 presets from 13 manufacturers. A preset
+represents one optical configuration. Several presets may describe the same
+hardware at different spacing or on different telescopes. The ten original
+slugs, model names and factors are preserved. Running the seed against the
+preceding catalogue adds 143 presets and three manufacturers and updates the ten
+original records in place. A repeat seed makes no changes. No schema migration
+is needed.
+
+| Optical function      | Presets |
+| --------------------- | ------: |
+| Reducer               |      31 |
+| Reducer and flattener |      37 |
+| Reducer and corrector |      14 |
+| Field flattener       |      19 |
+| Barlow                |      30 |
+| Focal extender        |      14 |
+| Coma corrector        |       8 |
+
+The [manufacturer files](../prisma/data/optical-modifiers/) include model,
+category, dimensionless focal-length multiplier, compatibility notes, source URL
+and review date. The seed validates the seven categories, requires notes and
+limits factors to the calculator range of 0.1× to 10×. Manufacturer pages and
+manuals describe nominal configurations. The actual factor can change with
+spacing, lens placement or telescope design.
+
+- The [Astro-Physics CCDT67](https://www.astro-physics.com/ccdt67) has separate
+  0.67× and 0.75× presets at 85 and 50 mm respectively. Select only the setup
+  matching the distance from the rear flange to the sensor.
+- The SVBONY SV209 for the
+  [80 mm SV550](https://www.svbony.com/products/sv209-field-flattener) preserves
+  focal length. The
+  [122 mm version](https://www.svbony.com/products/sv209-focal-reducer-for-sv550-122-apo)
+  also reduces it by a factor of 0.8. A field flattener can even lengthen the
+  system, as with the
+  [1.04× FL55SS flattener](https://www.vixen-m.co.jp/item/37252_2.html).
+- The
+  [Starizona SCT Corrector LF](https://starizona.com/products/starizona-sct-corrector-lf-large-format-reducer-coma-corrector)
+  preset uses the standard C11 at f/10. Its quoted f/7 output corresponds to
+  0.7×. The C14 has different optics. The original EdgeHD 1100 Fastar entry
+  remains a nominal front-mounted f/2 setup and replaces the rear reducer.
+- Vixen publishes Japanese product specifications on its group store. The
+  Explore Scientific HR corrector specification is on Bresser's site.
+  Sky-Watcher sources include both the global and US catalogues.
+
+### Choosing a modifier
+
+In Equipment or Field of View, filter by manufacturer and optical function.
+Combined products appear under both relevant filters. Search includes telescope
+names, spacing, model codes and factors such as `0.8x`. Check the selected
+preset's compatibility and source before using **Add selected modifier**. The
+preview leaves the calculator unchanged. The applied entry retains its source
+link and can be customised, restored or removed.
+
+Each preset contributes one factor to the optical path. Apply combined kits once
+to the telescope's native focal length. The calculator does not verify
+mechanical fit, adjust spacing automatically or model aberration correction. A
+1× flattener preserves field of view and sampling. Visual-only configurations
+are identified in the notes. All selection and calculation work stays local
+after the catalogue loads.
+
 ## Database identities
 
 The long-running service uses a non-root runtime identity with only the access

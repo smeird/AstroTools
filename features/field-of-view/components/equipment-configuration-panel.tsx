@@ -119,6 +119,45 @@ function equipmentStatus(
   return "Catalogue preset · " + presetLabel;
 }
 
+// A combined optic belongs in both filters but applies its factor only once.
+function modifierCategories(type: string): string[] {
+  switch (type) {
+    case "reducer-flattener":
+      return ["Reducer", "Flattener"];
+    case "reducer-corrector":
+      return ["Reducer", "Corrector"];
+    case "field-flattener":
+      return ["Flattener"];
+    case "coma-corrector":
+      return ["Corrector"];
+    case "focal-extender":
+      return ["Extender"];
+    default:
+      return [readableModifierType(type)];
+  }
+}
+
+function ModifierSource({
+  preset,
+}: {
+  preset: OpticalModifierDto | undefined;
+}) {
+  if (!preset) return null;
+  return (
+    <p className={styles.provenance}>
+      Verified{" "}
+      <time dateTime={preset.verifiedAt}>{preset.verifiedAt.slice(0, 10)}</time>
+      .{" "}
+      <a
+        href={preset.sourceUrl}
+        aria-label={`Source specification for ${preset.manufacturer.name} ${preset.model}`}
+      >
+        Source specification
+      </a>
+    </p>
+  );
+}
+
 function readableModifierType(modifierType: string): string {
   switch (modifierType) {
     case "field-flattener":
@@ -127,6 +166,14 @@ function readableModifierType(modifierType: string): string {
       return "Barlow";
     case "reducer":
       return "Reducer";
+    case "reducer-flattener":
+      return "Reducer / flattener";
+    case "reducer-corrector":
+      return "Reducer / corrector";
+    case "focal-extender":
+      return "Focal extender";
+    case "coma-corrector":
+      return "Coma corrector";
     case "custom":
       return "Custom";
     default:
@@ -210,8 +257,15 @@ export function EquipmentConfigurationPanel({
   const modifierOptions = useMemo<readonly ComboboxOption[]>(
     () =>
       catalogue.opticalModifiers.map((preset) => ({
-        ...equipmentOption(preset),
-        detail: `${readableModifierType(preset.modifierType)} · ${preset.multiplier}×`,
+        ...equipmentOption(
+          preset,
+          [
+            readableModifierType(preset.modifierType),
+            preset.compatibleNotes,
+          ].join(" "),
+        ),
+        mode: modifierCategories(preset.modifierType),
+        detail: `${preset.multiplier}×`,
         disabled: state.modifiers.some(
           ({ presetSlug }) => presetSlug === preset.slug,
         ),
@@ -234,6 +288,9 @@ export function EquipmentConfigurationPanel({
   );
   const [modifierSelection, setModifierSelection] = useState<string | null>(
     null,
+  );
+  const selectedModifier = catalogue.opticalModifiers.find(
+    ({ slug }) => slug === modifierSelection,
   );
   const nextModifierId = useRef(1);
   const addManualModifierRef = useRef<HTMLButtonElement>(null);
@@ -294,16 +351,13 @@ export function EquipmentConfigurationPanel({
   }
 
   function addSelectedModifier() {
-    const preset = catalogue.opticalModifiers.find(
-      ({ slug }) => slug === modifierSelection,
-    );
-    if (!preset || modifierLimitReached) {
+    if (!selectedModifier || modifierLimitReached) {
       return;
     }
 
     dispatch({
       type: "modifier-add",
-      modifier: modifierFromPreset(preset, createModifierId()),
+      modifier: modifierFromPreset(selectedModifier, createModifierId()),
     });
     setModifierSelection(null);
   }
@@ -561,23 +615,43 @@ export function EquipmentConfigurationPanel({
           </div>
 
           <Combobox
-            description="Modifiers already in the optical path are disabled."
+            allModesLabel="All types"
+            description="Search by model, factor or compatible telescope. Check spacing before adding a preset."
             disabled={catalogueUnavailable || modifierLimitReached}
             id="modifier-preset"
             label="Modifier preset"
             manufacturerLabel="Modifier manufacturer"
+            modeLabel="Modifier type filter"
             name="modifier-preset"
             noResultsText="No matching modifier presets"
             onSelectionChange={setModifierSelection}
             options={modifierOptions}
-            placeholder="Search by type, model or multiplier"
+            placeholder="Search optics, scopes or factors"
             selectedValue={modifierSelection}
           />
+          {selectedModifier ? (
+            <div
+              className={styles.presetDetail}
+              role="status"
+              aria-label="Modifier specifications"
+            >
+              <p className={styles.compatibility}>
+                <strong>
+                  {selectedModifier.multiplier}×{" "}
+                  {readableModifierType(selectedModifier.modifierType)}
+                </strong>
+                {selectedModifier.compatibleNotes ? (
+                  <> · {selectedModifier.compatibleNotes}</>
+                ) : null}
+              </p>
+              <ModifierSource preset={selectedModifier} />
+            </div>
+          ) : null}
 
           <div className={styles.buttonRow}>
             <button
               className={styles.secondaryButton}
-              disabled={!modifierSelection || modifierLimitReached}
+              disabled={!selectedModifier || modifierLimitReached}
               onClick={addSelectedModifier}
               type="button"
             >
@@ -640,7 +714,10 @@ export function EquipmentConfigurationPanel({
                       ? "Manual " + readableModifierType(modifier.modifierType)
                       : modifierIsCustomised(modifier)
                         ? "Customised preset"
-                        : "Catalogue " + modifier.modifierType}
+                        : "Catalogue " +
+                          readableModifierType(
+                            modifier.modifierType,
+                          ).toLowerCase()}
                   </p>
                   {modifier.source === "manual" ? (
                     <SegmentedControl<ManualModifierType>
@@ -708,6 +785,11 @@ export function EquipmentConfigurationPanel({
                       Compatibility: {modifier.compatibleNotes}
                     </p>
                   ) : null}
+                  <ModifierSource
+                    preset={catalogue.opticalModifiers.find(
+                      ({ slug }) => slug === modifier.presetSlug,
+                    )}
+                  />
                 </li>
               ))}
             </ol>

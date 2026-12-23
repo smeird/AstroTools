@@ -1,0 +1,35 @@
+[
+  {
+    "manufacturerSlug": "zwo",
+    "slug": "zwo-ff107-ff130-apo-reducer-0-7x",
+    "model": "FF107 APO / FF130 APO 0.7x Universal Reducer",
+    "modifierType": "reducer",
+    "multiplier": 0.7,
+    "compatibleNotes": "For ZWO FF107 APO and FF130 APO. Use 55 mm back focus. M68, M54 and M48 adapters are supplied.",
+    "active": true,
+    "sourceUrl": "https://www.zwoastro.com/product/reducer-series/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "zwo",
+    "slug": "zwo-ff65-apo-reducer-0-75x",
+    "model": "FF65 APO 0.75x Full-Frame Reducer",
+    "modifierType": "reducer",
+    "multiplier": 0.75,
+    "compatibleNotes": "For the ZWO FF65 APO. Use 55 mm back focus. M54 and M48 adapters are supplied.",
+    "active": true,
+    "sourceUrl": "https://www.zwoastro.com/product/reducer-series/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "zwo",
+    "slug": "zwo-ff80-apo-reducer-0-76x",
+    "model": "FF80 APO 0.76x Full-Frame Reducer",
+    "modifierType": "reducer",
+    "multiplier": 0.76,
+    "compatibleNotes": "For the ZWO FF80 APO. Fit the reducer to the M68 thread of the four-part camera connector and use 55 mm back focus.",
+    "active": true,
+    "sourceUrl": "https://www.zwoastro.com/product/reducer-series/",
+    "verifiedAt": "2026-12-23"
+  }
+]

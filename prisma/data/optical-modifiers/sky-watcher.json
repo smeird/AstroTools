@@ -1,0 +1,167 @@
+[
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-flattener-0-77x-esprit-120",
+    "model": "0.77x Reducer/Flattener for Esprit 120",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.77,
+    "compatibleNotes": "For the Esprit 120ED. Back focus is 95 mm, or 55 mm with the spacer and M48 ring installed.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/0-77x-reducer-flattener-for-esprit-120",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-flattener-0-77x-esprit-150",
+    "model": "0.77x Reducer/Flattener for Esprit 150",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.77,
+    "compatibleNotes": "For the Esprit 150ED. Back focus is 90 mm, or 55 mm with the spacer and M48 ring installed.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/0-77x-reducer-flattener-for-esprit-150",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-flattener-0-77x-evostar-150dx",
+    "model": "0.77x Reducer/Flattener for Evostar 150DX",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.77,
+    "compatibleNotes": "Requires the Evostar 150DX focuser. Back focus is 89 mm, or 55 mm with the spacer and M48 ring installed.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/0-77x-reducer-flattener-for-evostar-150dx",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-0-7x-skymax-200dx",
+    "model": "0.7x Reducer for SkyMax 200DX",
+    "modifierType": "reducer",
+    "multiplier": 0.7,
+    "compatibleNotes": "For the SkyMax 200DX. The reduced focal length is 1400 mm at f/7. Use 55 mm of back focus.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/skymax-200dx-corrector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-flattener-0-85x-evostar-72ed",
+    "model": "0.85x Reducer/Flattener for Evostar 72ED",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.85,
+    "compatibleNotes": "Includes a threaded adapter for the Evostar 72ED focuser. Use 55 mm of back focus. APS-C or smaller sensors are recommended.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/0-85x-reducer-flattener-for-evostar-72ed",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-corrector-0-9x-evolux-62",
+    "model": "0.9x Reducer/Corrector for Evolux 62",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.9,
+    "compatibleNotes": "For the Evolux 62 mm refractor. M56 × 1 female and M48 male threads. Use 55 mm of back focus.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/0-85x-reducer-corrector-for-evolux-62mm",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-corrector-0-9x-evolux-82",
+    "model": "0.9x Reducer/Corrector for Evolux 82",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.9,
+    "compatibleNotes": "For the Evolux 82 mm refractor. M56 × 1 female and M48 male threads. Use 55 mm of back focus.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/0-85x-reducer-corrector-for-evolux-82mm",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "esprit-70edx-evostar-100edx-flattener-1x",
+    "model": "1x Flattener for Esprit 70EDX / Evostar 100EDX (S20216)",
+    "modifierType": "field-flattener",
+    "multiplier": 1,
+    "compatibleNotes": "The S20216 flattener preserves focal length on the Esprit 70EDX and Evostar 100EDX. It covers a 44 mm image circle.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/esprit-70edx-flattener",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "sky-watcher-2x-d-type-barlow",
+    "model": "2x D-Type Barlow Lens",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "The metal D-Type Barlow accepts 2-inch and 1.25-inch eyepieces.",
+    "active": true,
+    "sourceUrl": "https://skywatcher.com/product/2x-d-barlow-lens/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "evostar-100edx-flattener-0-92x",
+    "model": "Esprit 70EDX / Evostar 100EDX Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.92,
+    "compatibleNotes": "For the 700 mm f/7 Evostar 100EDX (reducer 20332) or the 490 mm f/7 Esprit 70EDX with its matched 0.92× reducer. The US S20216 flattener is a separate 1× preset.",
+    "active": true,
+    "sourceUrl": "https://skywatcher.com/product/evostar-100edx/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "sky-watcher-f5-coma-corrector",
+    "model": "F5 Coma Corrector - 2 inch",
+    "modifierType": "coma-corrector",
+    "multiplier": 1,
+    "compatibleNotes": "For Sky-Watcher f/5 Newtonians and Dobsonians with a 2-inch focuser. DSLR imaging requires an M48 × 0.75 adapter.",
+    "active": true,
+    "sourceUrl": "https://skywatcher.com/product/f5-coma-corrector-2/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "quattro-coma-corrector",
+    "model": "Quattro Coma Corrector",
+    "modifierType": "coma-corrector",
+    "multiplier": 1,
+    "compatibleNotes": "For f/4 Quattro imaging Newtonians. The 2-inch corrector preserves focal length. Use 55 mm of back focus and an M48 × 0.75 camera adapter.",
+    "active": true,
+    "sourceUrl": "https://skywatcher.com/product/f4-coma-corrector-2/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-corrector-0-85x-evostar-100",
+    "model": "Reducer/Corrector 0.85x for Evostar 100",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.85,
+    "compatibleNotes": "For the Evostar 100 ED APO. M48 camera thread with 55 mm of back focus.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/reducer-corrector-85x-for-evostar-100",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-corrector-0-85x-evostar-120",
+    "model": "Reducer/Corrector 0.85x for Evostar 120",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.85,
+    "compatibleNotes": "For the Evostar 120 ED APO. M48 camera thread with 55 mm of back focus.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/reducer-corrector-85x-for-evostar-120",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "sky-watcher",
+    "slug": "reducer-corrector-0-85x-evostar-80",
+    "model": "Reducer/Corrector 0.85x for Evostar 80",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.85,
+    "compatibleNotes": "For the Evostar 80 ED APO. M48 camera thread with 55 mm of back focus.",
+    "active": true,
+    "sourceUrl": "https://www.skywatcherusa.com/products/reducer-corrector-85x-for-evostar-80",
+    "verifiedAt": "2026-12-23"
+  }
+]
