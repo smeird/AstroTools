@@ -1,0 +1,57 @@
+[
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-np101is",
+    "model": "NP101is",
+    "opticalDesign": "4-element Nagler-Petzval apochromatic refractor",
+    "apertureMm": 101,
+    "nativeFocalLengthMm": 540,
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=198",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-np127is",
+    "model": "NP127is",
+    "opticalDesign": "4-element Nagler-Petzval apochromatic refractor",
+    "apertureMm": 127,
+    "nativeFocalLengthMm": 660,
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=199",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-tv-60",
+    "model": "TV-60",
+    "opticalDesign": "Doublet apochromatic refractor",
+    "apertureMm": 60,
+    "nativeFocalLengthMm": 360,
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=32",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-tv-76",
+    "model": "TV-76",
+    "opticalDesign": "Doublet apochromatic refractor",
+    "apertureMm": 76,
+    "nativeFocalLengthMm": 480,
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=25",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "tele-vue",
+    "slug": "tele-vue-tv-85",
+    "model": "TV-85",
+    "opticalDesign": "Doublet apochromatic refractor",
+    "apertureMm": 85,
+    "nativeFocalLengthMm": 600,
+    "active": true,
+    "sourceUrl": "https://www.televue.com/engine/TV3b_page.asp?Tab=_spec&id=26",
+    "verifiedAt": "2026-12-23"
+  }
+]

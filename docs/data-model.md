@@ -1,7 +1,7 @@
 # Data model
 
 - Status: Work Package 3 catalogue contract
-- Last reviewed: 1 August 2026
+- Last reviewed: 23 December 2026
 
 MySQL 8.4 LTS and Prisma store the curated equipment and target catalogue. The
 schema follows the core tables in the implementation baseline: manufacturers,
@@ -64,13 +64,63 @@ Runtime scraping is prohibited. A catalogue change updates its repository seed,
 provenance evidence, validation tests, and change-log representation in the same
 review.
 
-The 1 August 2026 telescope expansion contains twelve sourced models across
-William Optics, Celestron, Sky-Watcher, and PlaneWave Instruments. Every scope
-records its manufacturer model, aperture, native focal length and explicit
-optical design. The batch deliberately covers refractor/Petzval astrographs,
-Newtonian reflectors, classical and EdgeHD Schmidt-Cassegrains, and Corrected
-Dall-Kirkham reflectors so the equipment workspace can select an appropriate
-optical ray diagram without inferring type from focal ratio.
+## Telescope catalogue
+
+The 23 December 2026 review covers 211 telescopes from ten manufacturers. The
+calculator lists 210 active presets. The original Esprit 150ED stays inactive
+and remains available by slug. Active means selectable by owners, including
+owners of discontinued models. It makes no claim about retail availability.
+
+| Manufacturer          | Records | Manufacturer   | Records |
+| --------------------- | ------: | -------------- | ------: |
+| Askar                 |      28 | Takahashi      |      18 |
+| Celestron             |      35 | Tele Vue       |       5 |
+| Explore Scientific    |      15 | Vixen          |      15 |
+| PlaneWave Instruments |       8 | William Optics |      47 |
+| Sky-Watcher           |      37 | ZWO            |       3 |
+
+Each [manufacturer file](../prisma/data/telescopes/) records the model, optical
+design, aperture and native focal length in millimetres, availability flag,
+stable slug, product URL and review date. The
+[seed](../prisma/data/catalogue.ts) validates all files together before writing.
+Keep the original slug when correcting a specification. A new optical variant
+gets a separate slug. Update the verification date only for records checked
+against the source.
+
+Use the published metric measurements for the specific model and configuration.
+Prefer specification tables over rounded marketing values. The calculator
+derives focal ratio from the stored measurements and applies any separately
+selected reducer or Barlow once.
+
+- The [Askar 103APO](https://www.sharpstar-optics.com/Products_1/79.html)
+  specification table gives 700.4 mm. The overview rounds this to 700 mm.
+- The
+  [Quattro 150P](https://www.skywatcherusa.com/products/quattro-150p-imaging-newtonian-6)
+  has a native focal length of 600 mm. The 518 mm figure requires the supplied
+  reducer. The
+  [US Quattro 200P](https://www.skywatcherusa.com/products/sky-watcher-quattro-200p-imaging-newtonian-8-205-mm)
+  specification gives a 205 mm aperture.
+- William Optics lists the
+  [FLT 120](https://support.williamoptics.com/products/fluorostar-120) at 780 mm
+  and the [FLT 132](https://support.williamoptics.com/products/fluorostar-132)
+  at 910 mm. The
+  [Skymax 127](https://www.skywatcherusa.com/products/sky-watcher-skymax-127)
+  uses the 1540 mm Sky-Watcher USA specification.
+- [PlaneWave's CDK specifications](https://store.observable.space/product/cdk/?view=OS-CDK20-77)
+  distinguish two 508 mm models. The existing `cdk20` slug represents the f/7.7
+  model at 3951 mm. The f/6.8 model has its own preset at 3454 mm.
+- Takahashi's
+  [English catalogue, page 15](https://takahashi-europe.com/assets/uploads/CATALOGUES/Takahashi_English_catalogue_2025%20.pdf#page=15)
+  confirms the FC-76DCU focal length of 570 mm. The
+  [Vixen manual, page 4](https://global.vixen.co.jp/en/vixen_cms/wp-content/uploads/manual/Manual_VMC95-110L-tube_UGE.pdf#page=4)
+  distinguishes the VMC95L at 1050 mm from the VMC110L at 1035 mm.
+
+This update preserves all 50 previous telescope slugs. On a database seeded with
+that catalogue, `npm run db:seed` creates 161 telescopes, updates the 50
+reviewed rows in place and records the source and snapshots in
+`catalogue_change_log`. Repeating the seed makes no further changes. No schema
+migration is required. Existing shared calculator URLs retain their saved
+numeric values. Select the preset again to use its current specifications.
 
 ## Database identities
 

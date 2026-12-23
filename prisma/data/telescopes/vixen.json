@@ -1,0 +1,167 @@
+[
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-a105m-ii",
+    "model": "A105M II",
+    "opticalDesign": "Achromatic refractor",
+    "apertureMm": 105,
+    "nativeFocalLengthMm": 1000,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/25021_9/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-a80mf",
+    "model": "A80Mf",
+    "opticalDesign": "Achromatic refractor",
+    "apertureMm": 80,
+    "nativeFocalLengthMm": 910,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/39952_9/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-ax103s",
+    "model": "AX103S",
+    "opticalDesign": "SD triplet apochromatic refractor with rear corrector",
+    "apertureMm": 103,
+    "nativeFocalLengthMm": 825,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26144_4/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-r130sf",
+    "model": "R130Sf",
+    "opticalDesign": "Parabolic Newtonian reflector",
+    "apertureMm": 130,
+    "nativeFocalLengthMm": 650,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/39954_3/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-r200ss",
+    "model": "R200SS",
+    "opticalDesign": "Parabolic Newtonian reflector",
+    "apertureMm": 200,
+    "nativeFocalLengthMm": 800,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/2642_09/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-sd103sii",
+    "model": "SD103SII",
+    "opticalDesign": "SD apochromatic refractor",
+    "apertureMm": 103,
+    "nativeFocalLengthMm": 795,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26086_7/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-sd115sii",
+    "model": "SD115SII",
+    "opticalDesign": "SD apochromatic refractor",
+    "apertureMm": 115,
+    "nativeFocalLengthMm": 890,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26087_4/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-sd81sii",
+    "model": "SD81SII",
+    "opticalDesign": "SD apochromatic refractor",
+    "apertureMm": 81,
+    "nativeFocalLengthMm": 625,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26083_6/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-vc200l",
+    "model": "VC200L",
+    "opticalDesign": "VISAC catadioptric astrograph",
+    "apertureMm": 200,
+    "nativeFocalLengthMm": 1800,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/2632_02/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-vmc110l",
+    "model": "VMC110L",
+    "opticalDesign": "Modified Maksutov-Cassegrain",
+    "apertureMm": 110,
+    "nativeFocalLengthMm": 1035,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26050_8/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-vmc200l",
+    "model": "VMC200L",
+    "opticalDesign": "Modified Maksutov-Cassegrain",
+    "apertureMm": 200,
+    "nativeFocalLengthMm": 1950,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/58291_0/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-vmc260l",
+    "model": "VMC260L",
+    "opticalDesign": "Modified Maksutov-Cassegrain",
+    "apertureMm": 260,
+    "nativeFocalLengthMm": 3000,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26302_8/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-vmc95l",
+    "model": "VMC95L",
+    "opticalDesign": "Modified Maksutov-Cassegrain",
+    "apertureMm": 95,
+    "nativeFocalLengthMm": 1050,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26141_3/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-vsd70ss",
+    "model": "VSD70SS",
+    "opticalDesign": "5-element SD apochromatic astrograph refractor",
+    "apertureMm": 70,
+    "nativeFocalLengthMm": 385,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26134_5/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "vixen",
+    "slug": "vixen-vsd90ss",
+    "model": "VSD90SS",
+    "opticalDesign": "5-element SD apochromatic astrograph refractor",
+    "apertureMm": 90,
+    "nativeFocalLengthMm": 495,
+    "active": true,
+    "sourceUrl": "https://global.vixen.co.jp/en/product/26131_4/",
+    "verifiedAt": "2026-12-23"
+  }
+]
