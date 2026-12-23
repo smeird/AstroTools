@@ -1,0 +1,123 @@
+[
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "fastar-hyperstar-f-2-edgehd-1100",
+    "model": "Fastar/HyperStar f/2 configuration – EdgeHD 1100",
+    "modifierType": "reducer",
+    "multiplier": 0.2,
+    "compatibleNotes": "Nominal f/10 to f/2 setup for a Fastar-compatible EdgeHD 11. The front-mounted lens and camera replace the secondary mirror. Omit the rear reducer.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/pages/fastar-technology",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "luminos-2-5x-barlow-2",
+    "model": "Luminos 2.5x Barlow Lens - 2 inch",
+    "modifierType": "barlow",
+    "multiplier": 2.5,
+    "compatibleNotes": "The 2-inch barrel accepts 2-inch eyepieces directly and 1.25-inch eyepieces with the supplied adapter.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/luminos-25x-barlow-lens-2in",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "omni-2x-barlow-1-25",
+    "model": "Omni 2x Barlow Lens - 1.25 inch",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "Fits 1.25-inch focusers and diagonals. Accepts 1.25-inch eyepieces.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/omni-2x-barlow-lens-125in",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "reducer-corrector-0-63x-sct",
+    "model": "Reducer - Corrector",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.63,
+    "compatibleNotes": "For classic Celestron C5, C6, C8, C9.25, C11 and C14 SCTs. Excludes EdgeHD. Use 105 mm of back focus from the rear threads.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/reducer-corrector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "reducer-lens-0-7x-edgehd-1100",
+    "model": "Reducer Lens 0.7x – EdgeHD 1100",
+    "modifierType": "reducer",
+    "multiplier": 0.7,
+    "compatibleNotes": "For the EdgeHD 1100 only. Use 146 mm of back focus with this rear-cell reducer.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/reducer-lens-7x-edgehd-1100",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "reducer-lens-0-7x-edgehd-1400",
+    "model": "Reducer Lens 0.7x – EdgeHD 1400",
+    "modifierType": "reducer",
+    "multiplier": 0.7,
+    "compatibleNotes": "For the EdgeHD 1400 only. Use 146 mm of back focus with this rear-cell reducer.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/reducer-lens-7x-edgehd-1400",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "reducer-lens-0-7x-edgehd-800",
+    "model": "Reducer Lens 0.7x – EdgeHD 800",
+    "modifierType": "reducer",
+    "multiplier": 0.7,
+    "compatibleNotes": "For the EdgeHD 800 only. Use 105 mm of back focus with this rear-cell reducer.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/reducer-lens-7x-edgehd-800",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "reducer-lens-0-7x-edgehd-925",
+    "model": "Reducer Lens 0.7x – EdgeHD 925",
+    "modifierType": "reducer",
+    "multiplier": 0.7,
+    "compatibleNotes": "For the EdgeHD 925 only. Use 146 mm of back focus with this rear-cell reducer.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/reducer-lens-7x-edgehd-925",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "universal-barlow-t-adapter-2x",
+    "model": "Universal Barlow and T-Adapter - 1.25 inch",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "Use the 1.25-inch barrel with the Barlow element installed. Remove this preset for prime-focus use with the lens detached.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/universal-barlow-and-t-adapter-125in",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "x-cel-lx-2x-barlow-1-25",
+    "model": "X-Cel LX 2x Barlow Lens - 1.25 inch",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "For 1.25-inch eyepieces. The barrel accepts 1.25-inch filters.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/x-cel-lx-2x-barlow-lens-125in",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "celestron",
+    "slug": "x-cel-lx-3x-barlow-1-25",
+    "model": "X-Cel LX 3x Barlow Lens - 1.25 inch",
+    "modifierType": "barlow",
+    "multiplier": 3,
+    "compatibleNotes": "For 1.25-inch eyepieces. The barrel accepts 1.25-inch filters.",
+    "active": true,
+    "sourceUrl": "https://www.celestron.com/products/x-cel-lx-3x-barlow-lens-125in",
+    "verifiedAt": "2026-12-23"
+  }
+]

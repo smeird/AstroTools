@@ -12,7 +12,7 @@ export interface ComboboxOption {
   searchText?: string;
   detail?: string;
   manufacturer?: string;
-  mode?: string;
+  mode?: string | readonly string[];
   disabled?: boolean;
 }
 
@@ -21,17 +21,28 @@ export interface ComboboxProps extends FieldProps {
   placeholder?: string;
   manufacturerLabel?: string;
   modeLabel?: string;
+  allModesLabel?: string;
   selectedValue: string | null;
   options: readonly ComboboxOption[];
   noResultsText?: string;
   onSelectionChange(value: string | null): void;
 }
 
+function optionModes(option: ComboboxOption): readonly string[] {
+  return typeof option.mode === "string" ? [option.mode] : (option.mode ?? []);
+}
+
 function choices(
   options: readonly ComboboxOption[],
   key: "manufacturer" | "mode",
 ) {
-  return [...new Set(options.flatMap((option) => option[key] ?? []))].sort();
+  return [
+    ...new Set(
+      options.flatMap((option) =>
+        key === "mode" ? optionModes(option) : (option.manufacturer ?? []),
+      ),
+    ),
+  ].sort();
 }
 
 function normalise(value: string): string {
@@ -55,6 +66,7 @@ export function Combobox({
   placeholder = "Search options",
   manufacturerLabel,
   modeLabel,
+  allModesLabel = "All modes",
   selectedValue,
   options,
   noResultsText = "No matching options",
@@ -83,7 +95,7 @@ export function Combobox({
             label,
             option.detail,
             option.searchText,
-            option.mode,
+            ...optionModes(option),
             option.mode === "Colour" ? "osc" : "",
           ].join(" "),
         );
@@ -102,7 +114,7 @@ export function Combobox({
     const matches = index.filter(
       ({ option, text, compact }) =>
         (!manufacturer || option.manufacturer === manufacturer) &&
-        (!mode || option.mode === mode) &&
+        (!mode || optionModes(option).includes(mode)) &&
         terms.every((term) =>
           /^\d$/.test(term)
             ? text.split(/\D+/).includes(term)
@@ -294,7 +306,7 @@ export function Combobox({
                       setActiveValue(null);
                     }}
                   >
-                    <option value="">All modes</option>
+                    <option value="">{allModesLabel}</option>
                     {modes.map((item) => (
                       <option key={item}>{item}</option>
                     ))}
@@ -375,7 +387,7 @@ export function Combobox({
                         >
                           {option.mode && (
                             <>
-                              <strong>{option.mode}</strong>
+                              <strong>{optionModes(option).join(" / ")}</strong>
                               {" · "}
                             </>
                           )}

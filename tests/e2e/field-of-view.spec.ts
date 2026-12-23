@@ -42,6 +42,11 @@ async function chooseComboboxOption(
 async function openCalculator(page: Page, url = "/calculators/field-of-view") {
   await page.goto(url);
   await page.waitForLoadState("networkidle");
+  // Wait for client controls to mount before making the calculator go offline.
+  await expect(page.locator(".view-mode-toggle")).toHaveAttribute(
+    "data-loaded",
+    "true",
+  );
 }
 
 test("the configured calculator has no serious or critical accessibility findings", async ({
@@ -1183,4 +1188,57 @@ test("searching and filtering cameras offline only changes the setup on selectio
       'a[href="https://www.qhyccd.com/astronomical-camera-qhy268/"]',
     ),
   ).toBeVisible();
+});
+
+test("modifier search shows compatibility before adding an optic and works offline", async ({
+  page,
+  context,
+}) => {
+  await openCalculator(page);
+  await context.setOffline(true);
+  const input = page.getByRole("combobox", { name: "Modifier preset" });
+  const list = page.getByRole("listbox");
+  const add = page.getByRole("button", { name: "Add selected modifier" });
+  await input.click();
+  await expect(list.getByRole("option")).toHaveCount(153);
+  const brand = page.getByRole("combobox", { name: "Modifier manufacturer" });
+  const type = page.getByRole("combobox", { name: "Modifier type filter" });
+  await expectMinimumTarget(brand);
+  await expectMinimumTarget(type);
+  await brand.selectOption("Askar");
+  await type.selectOption("Flattener");
+  await input.fill("103apo 0.6x");
+  await expect(list.getByRole("option")).toHaveCount(1);
+  await type.selectOption("Reducer");
+  await expect(list.getByRole("option")).toHaveCount(1);
+  await list.getByRole("option").click();
+  const preview = page.getByRole("status", { name: "Modifier specifications" });
+  await expect(preview).toContainText("55 mm");
+  await expect(preview.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://www.sharpstar-optics.com/Products_1/82.html",
+  );
+  await expect(page.getByText("No optical modifiers applied.")).toBeVisible();
+  await input.fill("unknown modifier");
+  await input.press("Escape");
+  await expect(preview).toContainText("0.6×");
+  await add.click();
+  const chain = page.getByRole("list", { name: "Optical modifier chain" });
+  await expect(chain.getByRole("spinbutton")).toHaveValue("0.6");
+  await expect(chain.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://www.sharpstar-optics.com/Products_1/82.html",
+  );
+  await input.fill("103apo 0.6x");
+  await expect(list.getByRole("option")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await input.press("Escape");
+  await chain.getByRole("button", { name: /^Remove/ }).click();
+  await input.fill("1.25-inch BLW-2125");
+  await input.press("Enter");
+  await add.click();
+  await expect(chain.getByRole("spinbutton")).toHaveValue("2");
+  await expect(page.getByText("1200.00 mm focal length")).toBeVisible();
 });

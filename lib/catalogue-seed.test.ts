@@ -31,8 +31,66 @@ describe("catalogue seed data", () => {
 
   it("contains the reviewed equipment and target catalogue", () => {
     expect(catalogueSeed.telescopes).toHaveLength(211);
-    expect(catalogueSeed.opticalModifiers).toHaveLength(10);
+    expect(catalogueSeed.opticalModifiers).toHaveLength(153);
     expect(catalogueSeed.astronomicalTargets).toHaveLength(6);
+  });
+
+  it("keeps all original modifier links and nominal factors", () => {
+    const active = catalogueSeed.opticalModifiers.filter((row) => row.active);
+    expect(new Set(active.map((row) => row.manufacturerSlug)).size).toBe(13);
+    expect(
+      Object.fromEntries(
+        active.map(({ slug, multiplier }) => [slug, multiplier]),
+      ),
+    ).toMatchObject({
+      "reducer-lens-0-7x-edgehd-800": 0.7,
+      "reducer-lens-0-7x-edgehd-1100": 0.7,
+      "fastar-hyperstar-f-2-edgehd-1100": 0.2,
+      "reducer-corrector-0-85x-evostar-80": 0.85,
+      "reducer-corrector-0-63x-sct": 0.63,
+      "omni-2x-barlow-1-25": 2,
+      "x-cel-lx-3x-barlow-1-25": 3,
+      "reducer-corrector-0-85x-evostar-100": 0.85,
+      "quattro-coma-corrector": 1,
+      "evostar-100edx-flattener-0-92x": 0.92,
+    });
+  });
+
+  it("distinguishes optical factors by telescope and spacing", () => {
+    for (const [slug, multiplier, note] of [
+      ["svbony-sv209-80", 1, "80 mm"],
+      ["svbony-sv209-122", 0.8, "122 mm"],
+      ["astro-physics-ccdt67-50", 0.75, "50 mm"],
+      ["astro-physics-ccdt67-85", 0.67, "85 mm"],
+      ["vixen-sd-flattener-hd-81", 1.03, "SD81S"],
+    ] as const) {
+      expect(
+        catalogueSeed.opticalModifiers.find((row) => row.slug === slug),
+      ).toMatchObject({
+        multiplier,
+        compatibleNotes: expect.stringContaining(note),
+      });
+    }
+    for (const row of catalogueSeed.opticalModifiers) {
+      if (row.modifierType.startsWith("reducer"))
+        expect(row.multiplier, row.slug).toBeLessThan(1);
+      if (["barlow", "focal-extender"].includes(row.modifierType))
+        expect(row.multiplier, row.slug).toBeGreaterThan(1);
+      expect(row.verifiedAt, row.slug).toBe("2026-12-23");
+    }
+  });
+
+  it("rejects unknown modifier categories, missing notes and factors outside the calculator range", () => {
+    for (const invalid of [
+      { modifierType: "lens" },
+      { compatibleNotes: " " },
+      { multiplier: 0.09 },
+      { multiplier: 10.1 },
+    ]) {
+      const input = mutableCatalogue();
+      Object.assign(input.opticalModifiers[0]!, invalid);
+      expect(() => validateCatalogueSeed(input)).toThrow();
+    }
   });
 
   it("offers active camera presets across the reviewed manufacturers", () => {
@@ -143,7 +201,7 @@ describe("catalogue seed data", () => {
     ).toEqual(["esprit-150ed"]);
   });
 
-  it("links each telescope and camera to specifications from its manufacturer", () => {
+  it("links each equipment preset to manufacturer specifications", () => {
     const domains = new Map(
       catalogueSeed.manufacturers.map(({ slug, websiteUrl }) => [
         slug,
@@ -155,11 +213,20 @@ describe("catalogue seed data", () => {
     for (const { slug, manufacturerSlug, sourceUrl } of [
       ...catalogueSeed.telescopes,
       ...catalogueSeed.cameras,
+      ...catalogueSeed.opticalModifiers,
     ]) {
       const source = new URL(sourceUrl);
-      const domain = domains.get(manufacturerSlug);
+      const allowed = [domains.get(manufacturerSlug)];
+      if (manufacturerSlug === "sky-watcher") allowed.push("skywatcher.com");
+      if (manufacturerSlug === "vixen") allowed.push("vixen-m.co.jp");
+      if (manufacturerSlug === "explore-scientific")
+        allowed.push("bresser.com");
       expect(
-        source.hostname === domain || source.hostname.endsWith(`.${domain}`),
+        allowed.some(
+          (domain) =>
+            source.hostname === domain ||
+            source.hostname.endsWith(`.${domain}`),
+        ),
         slug,
       ).toBe(true);
       expect(source.pathname, slug).not.toMatch(

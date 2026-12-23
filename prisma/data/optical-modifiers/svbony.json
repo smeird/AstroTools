@@ -1,0 +1,134 @@
+[
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-barlow-5x",
+    "model": "5x Barlow 1.25-inch",
+    "modifierType": "barlow",
+    "multiplier": 5,
+    "compatibleNotes": "For visual observing with 1.25-inch eyepieces.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/5x-barlow-lens",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-f9108a",
+    "model": "F9108A 2x Barlow with T-2 thread",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "For 1.25-inch focusers. A male M42×0.75 thread accepts a T-2 camera adapter.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/hd-mc-1-25-inch-all-metal-2x-barlow",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-f9154a",
+    "model": "F9154A 0.5x Focal Reducer",
+    "modifierType": "reducer",
+    "multiplier": 0.5,
+    "compatibleNotes": "Fits 1.25-inch accessories with M28.5×0.6 threads. The rear thread accepts filters.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/focal-reducer-05x",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv136-3x",
+    "model": "SV136 3x Barlow",
+    "modifierType": "barlow",
+    "multiplier": 3,
+    "compatibleNotes": "For 1.25-inch eyepieces on short focal length telescopes.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/sv136-3x-barlow",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv137-2x",
+    "model": "SV137 2x Barlow",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "For 1.25-inch eyepieces. A brass compression ring secures the eyepiece.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/sv137-barlow",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv137-3x",
+    "model": "SV137 3x Barlow",
+    "modifierType": "barlow",
+    "multiplier": 3,
+    "compatibleNotes": "For 1.25-inch eyepieces. A brass compression ring secures the eyepiece.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/sv137-barlow",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv193-102",
+    "model": "SV193 0.8x Reducer/Flattener for SV503 102ED",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "Use W9152D for the SV503 102ED f/7 with a 2-inch focuser. Allow 55 mm back focus at the M48×0.75 thread.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/sv193-0-8x-reducer-flattener-for-sv503-102ed-refractor",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv193-80",
+    "model": "SV193 0.8x Reducer/Flattener for SV503 80ED",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "Use W9152B for the SV503 80ED f/7 with a 2-inch focuser. Allow 55 mm back focus at the M48×0.75 thread.",
+    "active": true,
+    "sourceUrl": "https://m.svbony.com/sv193-0-8x-focal-reducer-flattener-for-sv503-80ed/",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv209-122",
+    "model": "SV209 0.8x Reducer/Flattener for SV550 122",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.8,
+    "compatibleNotes": "For the SV550 122 mm f/7 triplet with M63×1 threads. Allow 55 mm from the reducer shoulder to the sensor.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/sv209-focal-reducer-for-sv550-122-apo",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv209-80",
+    "model": "SV209 1x Field Flattener for SV550 80",
+    "modifierType": "field-flattener",
+    "multiplier": 1,
+    "compatibleNotes": "For the SV550 80 mm f/6 triplet. The supplied extension and M48 adapter give 55 mm back focus.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/sv209-field-flattener",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv216-2x",
+    "model": "SV216 2x Four-Element Barlow",
+    "modifierType": "barlow",
+    "multiplier": 2,
+    "compatibleNotes": "For 1.25-inch focusers with a threaded M28.5×0.6 filter connection on the Barlow.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/svbony-sv216-1-25-2x-4-element-barlow-lens",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "svbony",
+    "slug": "svbony-sv216-3x",
+    "model": "SV216 3x Four-Element Barlow",
+    "modifierType": "barlow",
+    "multiplier": 3,
+    "compatibleNotes": "For 1.25-inch focusers with a threaded M28.5×0.6 filter connection on the Barlow.",
+    "active": true,
+    "sourceUrl": "https://www.svbony.com/products/sv216-3x-barlow-lens",
+    "verifiedAt": "2026-12-23"
+  }
+]

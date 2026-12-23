@@ -1,0 +1,101 @@
+[
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-0-8x-focal-reducer",
+    "model": "0.8x Focal Reducer (ES-FR0.8x)",
+    "modifierType": "reducer",
+    "multiplier": 0.8,
+    "compatibleNotes": "Fits listed ED80 f/6 and ED102 f/7 triplets in the Essential and FCD100 series. Use a 42 mm T-ring with 55 ± 2 mm of back spacing.",
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/es-fr0-8x",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-2x-focal-extender-1-25",
+    "model": "2x Focal Extender - 1.25 inch",
+    "modifierType": "focal-extender",
+    "multiplier": 2,
+    "compatibleNotes": "For 1.25-inch eyepieces in a 1.25-inch focuser.",
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/1-25-focal-extender",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-2x-focal-extender-2",
+    "model": "2x Focal Extender - 2 inch",
+    "modifierType": "focal-extender",
+    "multiplier": 2,
+    "compatibleNotes": "The 2-inch barrel accepts both 1.25-inch and 2-inch eyepieces and camera adapters.",
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/2x-focal-extender-2-0-inch-o-d-fe02-020",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-3-inch-0-7x-reducer-flattener",
+    "model": "3-inch Field Flattener / 0.7x Focal Reducer",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.7,
+    "compatibleNotes": "For Explore Scientific 127 mm and 152 mm triplet refractors. Allow 55 mm from the rear face or 52 mm from the M42 × 0.75 adapter. The 2.5-inch hex focuser needs a separate adapter.",
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/3-field-flattener-7x-focal-reducer-for-ed-apo-152mm-f-8",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-3x-focal-extender-1-25",
+    "model": "3x Focal Extender - 1.25 inch",
+    "modifierType": "focal-extender",
+    "multiplier": 3,
+    "compatibleNotes": "For 1.25-inch eyepieces in a 1.25-inch focuser.",
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/1-25-3x-focal-extender",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-3x-focal-extender-2",
+    "model": "3x Focal Extender - 2 inch",
+    "modifierType": "focal-extender",
+    "multiplier": 3,
+    "compatibleNotes": "The 2-inch barrel accepts both 1.25-inch and 2-inch eyepieces and camera adapters.",
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/explore-scientific-2-3x-focal-extender-fe03-020",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-5x-focal-extender-1-25",
+    "model": "5x Focal Extender - 1.25 inch",
+    "modifierType": "focal-extender",
+    "multiplier": 5,
+    "compatibleNotes": "For 1.25-inch eyepieces in a 1.25-inch focuser.",
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/1-25-5x-focal-extender",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-f5-f7-field-flattener",
+    "model": "Field Flattener f/5 to f/7",
+    "modifierType": "field-flattener",
+    "multiplier": 1,
+    "compatibleNotes": "For f/5 to f/7 refractors with a 2-inch focuser. Set the sensor 55 ± 2 mm behind the flattener.",
+    "active": true,
+    "sourceUrl": "https://explorescientific.com/products/explore-scientific-field-flattener-f-5-to-f-7",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "explore-scientific",
+    "slug": "explore-scientific-hr-coma-corrector",
+    "model": "HR Coma Corrector - 2 inch (0510330)",
+    "modifierType": "coma-corrector",
+    "multiplier": 1.06,
+    "compatibleNotes": "For Newtonians with a 2-inch focuser. The T2 adapter gives 55 mm spacing for an 800 mm focal length. Longer focal lengths need extra spacing.",
+    "active": true,
+    "sourceUrl": "https://www.bresser.com/p/explore-scientific-hr-coma-corrector-0510330",
+    "verifiedAt": "2026-12-23"
+  }
+]

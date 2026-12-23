@@ -1,0 +1,68 @@
+[
+  {
+    "manufacturerSlug": "starizona",
+    "slug": "starizona-apex-ed-l",
+    "model": "Apex ED L 0.65x Reducer / Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.65,
+    "compatibleNotes": "For apochromatic refractors from 500 mm focal length and for RC and ACF optics. Back focus starts at 55 mm and depends on native focal length.",
+    "active": true,
+    "sourceUrl": "https://starizona.com/products/apex-ed-65x-reducer-flattener-for-apo-refractors-and-rc-acf-telecopes",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "starizona",
+    "slug": "starizona-apex-ed-s",
+    "model": "Apex ED S 0.65x Reducer / Flattener",
+    "modifierType": "reducer-flattener",
+    "multiplier": 0.65,
+    "compatibleNotes": "For apochromatic refractors of 300–500 mm native focal length. Consult the spacing chart for the required back focus of at least 55 mm.",
+    "active": true,
+    "sourceUrl": "https://starizona.com/products/apex-ed-65x-reducer-flattener-for-apo-refractors-and-rc-acf-telecopes",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "starizona",
+    "slug": "starizona-nexus",
+    "model": "Nexus 0.75x Newtonian Reducer / Coma Corrector",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.75,
+    "compatibleNotes": "For Newtonians with a 2-inch focuser. Allow 55 mm back focus from the M48 connection. The image circle is 28 mm.",
+    "active": true,
+    "sourceUrl": "https://starizona.com/products/starizona-nexus-0-75x-newtonian-focal-reducer-coma-corrector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "starizona",
+    "slug": "starizona-night-owl",
+    "model": "Night Owl 0.4x SCT Reducer / Corrector",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.4,
+    "compatibleNotes": "For standard Schmidt-Cassegrains with a 2-inch visual back or focuser. Use 38.5 mm back focus. The corrected field is 16 mm across.",
+    "active": true,
+    "sourceUrl": "https://starizona.com/products/night-owl-4x-sct-reducer-corrector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "starizona",
+    "slug": "starizona-sct-corrector-iv",
+    "model": "SCT Corrector IV 0.63x",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.63,
+    "compatibleNotes": "For conventional SCTs. Nominal factor, actual reduction depends on the telescope and lens position. Allow 90.3 mm from the rear thread base or 55 mm with the supplied adapter.",
+    "active": true,
+    "sourceUrl": "https://starizona.com/products/starizona-sct-corrector-63x-reducer-coma-corrector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "starizona",
+    "slug": "starizona-sct-corrector-lf-c11",
+    "model": "SCT Corrector LF for C11",
+    "modifierType": "reducer-corrector",
+    "multiplier": 0.7,
+    "compatibleNotes": "For the standard C11 at f/10. The LF delivers 1960 mm at f/7 with 146 mm back focus from the top of the mounting threads. The C14 has a different factor.",
+    "active": true,
+    "sourceUrl": "https://starizona.com/products/starizona-sct-corrector-lf-large-format-reducer-coma-corrector",
+    "verifiedAt": "2026-12-23"
+  }
+]
