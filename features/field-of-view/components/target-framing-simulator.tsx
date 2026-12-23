@@ -151,6 +151,7 @@ function AngularScaleBar({ geometry }: { geometry: TargetFramingGeometry }) {
   const labelFontSizeDeg =
     Math.max(viewport.widthDeg, viewport.heightDeg) * 0.03;
   const labelY = lineY - labelFontSizeDeg * 0.65;
+  const tickHeight = labelFontSizeDeg * 0.32;
 
   return (
     <g
@@ -167,6 +168,16 @@ function AngularScaleBar({ geometry }: { geometry: TargetFramingGeometry }) {
         y1={lineY}
         y2={lineY}
       />
+      {[startX, (startX + endX) / 2, endX].map((x) => (
+        <line
+          key={x}
+          vectorEffect="non-scaling-stroke"
+          x1={x}
+          x2={x}
+          y1={lineY - tickHeight}
+          y2={lineY + tickHeight}
+        />
+      ))}
       <text
         data-testid="angular-scale-bar-label"
         fontSize={labelFontSizeDeg}
@@ -183,6 +194,44 @@ function polygonPoints(
   points: TargetFramingGeometry["sensorFrame"]["cornersDeg"],
 ): string {
   return points.map(({ xDeg, yDeg }) => xDeg + "," + yDeg).join(" ");
+}
+
+function SensorFrame({ geometry }: { geometry: TargetFramingGeometry }) {
+  const { cornersDeg, rotationDeg, widthDeg, heightDeg } = geometry.sensorFrame;
+  const bracket = Math.min(
+    geometry.displayViewportDeg.widthDeg * 0.025,
+    widthDeg * 0.1,
+    heightDeg * 0.1,
+  );
+
+  return (
+    <g aria-hidden="true" className={styles.sensorFrame}>
+      <polygon
+        data-frame-rotation-deg={rotationDeg}
+        data-testid="sensor-frame"
+        points={polygonPoints(cornersDeg)}
+        vectorEffect="non-scaling-stroke"
+      />
+      {cornersDeg.map(({ xDeg, yDeg }, index) => (
+        <path
+          key={index}
+          transform={`translate(${xDeg} ${yDeg}) rotate(${rotationDeg + index * 90})`}
+          d={`M0 ${bracket} V0 H${bracket}`}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      {[0, 1].map((index) => (
+        <line
+          key={index}
+          vectorEffect="non-scaling-stroke"
+          x1={cornersDeg[index]?.xDeg}
+          x2={cornersDeg[index + 2]?.xDeg}
+          y1={cornersDeg[index]?.yDeg}
+          y2={cornersDeg[index + 2]?.yDeg}
+        />
+      ))}
+    </g>
+  );
 }
 
 function FitStatus({ geometry }: { geometry: TargetFramingGeometry }) {
@@ -305,9 +354,9 @@ export function TargetFramingSimulator({
                   geometry.displayViewportDeg.heightDeg
                 }
               >
-                <title id={titleId}>
-                  Proportional framing simulator for {targetLabel(target)}
-                </title>
+                <title
+                  id={titleId}
+                >{`Proportional framing simulator for ${targetLabel(target)}`}</title>
                 <desc id={descriptionId}>
                   {framingDescription(target, geometry, targetPositionAngleDeg)}
                 </desc>
@@ -382,40 +431,27 @@ export function TargetFramingSimulator({
                       cy="0"
                       rx={geometry.target.widthDeg / 2}
                       ry={geometry.target.heightDeg / 2}
+                      vectorEffect="non-scaling-stroke"
                     />
                   )}
                 </g>
-                <g aria-hidden="true" className={styles.sensorFrame}>
-                  <polygon
-                    data-frame-rotation-deg={geometry.sensorFrame.rotationDeg}
-                    data-testid="sensor-frame"
-                    points={polygonPoints(geometry.sensorFrame.cornersDeg)}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  <line
-                    vectorEffect="non-scaling-stroke"
-                    x1={geometry.sensorFrame.cornersDeg[0]?.xDeg}
-                    x2={geometry.sensorFrame.cornersDeg[2]?.xDeg}
-                    y1={geometry.sensorFrame.cornersDeg[0]?.yDeg}
-                    y2={geometry.sensorFrame.cornersDeg[2]?.yDeg}
-                  />
-                  <line
-                    vectorEffect="non-scaling-stroke"
-                    x1={geometry.sensorFrame.cornersDeg[1]?.xDeg}
-                    x2={geometry.sensorFrame.cornersDeg[3]?.xDeg}
-                    y1={geometry.sensorFrame.cornersDeg[1]?.yDeg}
-                    y2={geometry.sensorFrame.cornersDeg[3]?.yDeg}
-                  />
-                </g>
+                <SensorFrame geometry={geometry} />
                 <AngularScaleBar geometry={geometry} />
               </svg>
-              <span
+              <svg
                 aria-hidden="true"
                 className={styles.orientationMark}
                 data-testid="framing-orientation-mark"
+                viewBox="0 0 52 52"
               >
-                N ↑ · E ←
-              </span>
+                <path d="M38 18 V38 H18 M34 23 L38 18 L42 23 M23 34 L18 38 L23 42" />
+                <text x="38" y="13">
+                  N
+                </text>
+                <text x="10" y="42">
+                  E
+                </text>
+              </svg>
               <span
                 aria-hidden="true"
                 className={styles.gridLabel}
@@ -444,7 +480,7 @@ export function TargetFramingSimulator({
             data-testid="framing-text-equivalent"
           >
             <div>
-              <dt>Target footprint</dt>
+              <dt className={styles.targetKey}>Target footprint</dt>
               <dd>
                 {targetLabel(target)}, {formatDegrees(geometry.target.widthDeg)}{" "}
                 × {formatDegrees(geometry.target.heightDeg)}; catalogue position
@@ -452,7 +488,7 @@ export function TargetFramingSimulator({
               </dd>
             </div>
             <div>
-              <dt>Displayed sensor field</dt>
+              <dt className={styles.sensorKey}>Displayed sensor field</dt>
               <dd>
                 {formatDegrees(geometry.sensorFrame.widthDeg)} ×{" "}
                 {formatDegrees(geometry.sensorFrame.heightDeg)},{" "}
