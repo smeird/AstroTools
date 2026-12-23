@@ -46,6 +46,17 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+.frontFocus {
+  container-type: inline-size;
+}
+@container (max-width: 34rem) {
+  .frontFocus .fineLabels {
+    display: none;
+  }
+  .frontFocus text {
+    font-size: 22px;
+  }
+}
 .detail {
   fill: none;
   stroke: var(--diagram-structure);

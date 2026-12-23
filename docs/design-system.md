@@ -93,6 +93,16 @@ The equipment diagram follows the selected optical design and accessories. The
 framing simulator draws the sensor corners, target and angular scale using the
 calculated geometry. Its compass indicates north and east.
 
+The equipment view and saved rig on the home page share a front-camera cutaway.
+The EdgeHD 11 uses it when the Fastar/HyperStar f/2 preset is selected. Removing
+that preset restores rear focus. RASA 8, 11 and 14 use the front camera with
+their built-in optics. A manual multiplier alone cannot identify a front-mounted
+lens. Narrow panels keep the whole light path visible and enlarge the four main
+labels. These schematics do not change the calculations. See
+[Starizona’s HyperStar guide](https://starizona.com/blogs/tutorials/hyperstar-faqs)
+and
+[Celestron’s RASA design](https://www.celestron.com/products/cgx-800-rowe-ackermann-schmidt-astrograph-rasa-telescope).
+
 The diagrams use blue-grey outlines for hardware, teal for optical components
 and gold for rays or the main relationship. Dashed lines indicate references.
 The shapes, labels and caption carry the meaning in both presentation and
