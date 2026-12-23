@@ -573,33 +573,7 @@ export function DewHeater() {
         />
       ))}
       <g transform="translate(510 100)">
-        <circle className={styles.emphasis} r="63" />
-        <circle className={styles.structure} r="52" />
-        <circle className={styles.optic} r="43" />
-        <path
-          className={styles.teal}
-          d="M-33 -7 A34 34 0 0 1 -6 -33 M-23 -14 Q-19 -21 -13 -23"
-        />
-        {[0, 90, 180, 270].map((angle) => (
-          <path
-            key={angle}
-            className={styles.trace}
-            transform={`rotate(${angle})`}
-            d="M0 -58 V-25 L-4 -32 M0 -25 L4 -32"
-          />
-        ))}
-        <path
-          className={styles.line}
-          d="M53 32 H81 Q95 32 95 46 V61 M53 37 H81 Q90 37 90 46 V61"
-        />
-        <rect
-          className={styles.structure}
-          x="47"
-          y="27"
-          width="18"
-          height="15"
-          rx="3"
-        />
+        <HeaterRing front={false} />
       </g>
       <path
         className={styles.thin}
@@ -622,4 +596,299 @@ export function DewHeater() {
       </text>
     </>
   );
+}
+
+function HeaterRing({ front }: { front: boolean }) {
+  return (
+    <>
+      <circle className={styles.emphasis} r="63" />
+      <circle className={styles.structure} r="52" />
+      <circle className={styles.optic} r="43" />
+      <path
+        className={styles.teal}
+        d="M-33 -7 A34 34 0 0 1 -6 -33 M-23 -14 Q-19 -21 -13 -23"
+      />
+      {[0, 90, 180, 270].map((angle) => (
+        <path
+          key={angle}
+          className={styles.trace}
+          transform={`rotate(${angle})`}
+          d="M0 -58 V-25 L-4 -32 M0 -25 L4 -32"
+        />
+      ))}
+      <path
+        className={styles.line}
+        d="M53 32 H81 Q95 32 95 46 V61 M53 37 H81 Q90 37 90 46 V61"
+      />
+      <rect
+        className={styles.structure}
+        x="47"
+        y="27"
+        width="18"
+        height="15"
+        rx="3"
+      />
+
+      {front && (
+        <>
+          <circle className={styles.structure} r="18" />
+          <circle className={styles.paper} r="13" />
+          <path className={styles.line} d="M-7 -5 H7 M-7 0 H7 M-7 5 H7" />
+        </>
+      )}
+    </>
+  );
+}
+
+export type OpticalDetailKind =
+  | "modifier-effects"
+  | "resolution-sampling"
+  | "sensor-tilt"
+  | "backfocus-spacing"
+  | "guiding-ratio"
+  | "dew-heater";
+
+function DetailLabel({
+  x = 150,
+  y,
+  accent = false,
+  children,
+}: {
+  x?: number;
+  y: number;
+  accent?: boolean;
+  children: string;
+}) {
+  return (
+    <text
+      transform={`translate(${x} ${y}) scale(1.2)`}
+      className={accent ? styles.accent : styles.label}
+    >
+      {children}
+    </text>
+  );
+}
+
+// Close-ups use their own 300 × 260 drawing area. Mirror the incoming beam
+// for a front-mounted sensor while keeping labels upright.
+export function OpticalDetail({
+  kind,
+  front,
+}: {
+  kind: OpticalDetailKind;
+  front: boolean;
+}) {
+  const direction = front ? "translate(300 0) scale(-1 1)" : undefined;
+  const labelX = (x: number) => (front ? 300 - x : x);
+  switch (kind) {
+    case "modifier-effects":
+      return (
+        <g>
+          <g transform={direction}>
+            {[true, false].map((reducer) => {
+              const focus = reducer ? 143 : 268;
+              return (
+                <g key={focus} transform={`translate(0 ${reducer ? 72 : 188})`}>
+                  <path
+                    className={styles.guide}
+                    d="M20 0 H280 M90 -15 L195 0 L90 15"
+                  />
+                  <path
+                    className={styles.optic}
+                    d={
+                      reducer
+                        ? "M87 -26 Q68 0 87 26 H93 Q112 0 93 -26 Z"
+                        : "M77 -26 Q96 0 77 26 H103 Q84 0 103 -26 Z"
+                    }
+                  />
+                  <path
+                    className={styles.beam}
+                    d={`M20 -25 L90 -15 L${focus} 0 L90 15 L20 25 Z`}
+                  />
+                  <path
+                    className={styles.trace}
+                    d={`M20 -25 L90 -15 L${focus} 0 L90 15 L20 25`}
+                  />
+                  <path className={styles.teal} d={`M${focus} -14 v28`} />
+                  <circle className={styles.paper} cx="195" r="4" />
+                  <circle className={styles.dot} cx={focus} r="4" />
+                </g>
+              );
+            })}
+            <path className={styles.guide} d="M195 81 V112 M195 145 V179" />
+          </g>
+          <DetailLabel x={labelX(77)} y={28}>
+            Reducer
+          </DetailLabel>
+          <DetailLabel x={labelX(214)} y={28} accent>
+            Nearer focus
+          </DetailLabel>
+          <DetailLabel x={labelX(195)} y={135}>
+            Native focus
+          </DetailLabel>
+          <DetailLabel x={labelX(77)} y={242}>
+            Barlow
+          </DetailLabel>
+          <DetailLabel x={labelX(214)} y={242} accent>
+            Farther focus
+          </DetailLabel>
+        </g>
+      );
+    case "resolution-sampling":
+      return (
+        <g>
+          <DetailLabel y={26}>Diffraction on the sensor</DetailLabel>
+          <g transform="translate(150 123)">
+            <PixelGrid columns={7} rows={7} pitch={22} />
+            <circle className={styles.teal} opacity=".55" r="62" />
+            <circle className={styles.teal} r="43" />
+            <circle className={styles.emphasis} r="25" />
+            <path
+              className={styles.beam}
+              d="M-11 -33 H11 V-11 H33 V11 H11 V33 H-11 V11 H-33 V-11 H-11 Z"
+            />
+            <rect
+              className={styles.dot}
+              x="-11"
+              y="-11"
+              width="22"
+              height="22"
+            />
+            <path
+              className={styles.trace}
+              d="M-11 87 V99 M-11 93 H11 M11 87 V99"
+            />
+          </g>
+          <DetailLabel y={244} accent>
+            Pixel pitch
+          </DetailLabel>
+        </g>
+      );
+    case "sensor-tilt":
+      return (
+        <g>
+          <DetailLabel x={labelX(168)} y={26}>
+            Ideal focal plane
+          </DetailLabel>
+          <g transform={direction}>
+            <path className={styles.guide} d="M23 130 H271 M168 36 V221" />
+            <path
+              className={styles.beam}
+              d="M26 94 L168 130 L26 166 Z M26 48 L144 71 V83 L26 109 Z M26 151 L168 184 L26 212 Z"
+            />
+            <path
+              className={styles.trace}
+              d="M26 94 L168 130 L26 166 M26 48 L144 71 M26 109 L146 81 M26 151 L194 190 M26 212 L192 179"
+            />
+            <path
+              className={styles.structure}
+              d="M147 57 L160 51 L219 194 L206 200 Z"
+            />
+            <path
+              className={styles.optic}
+              d="M139 60 L147 57 L206 200 L197 204 Z"
+            />
+            <path
+              className={styles.trace}
+              d="M139 41 V51 M139 46 H168 M168 41 V51 M168 210 V220 M168 215 H197 M197 210 V220"
+            />
+            <circle className={styles.dot} cx="168" cy="130" r="4" />
+          </g>
+          <DetailLabel x={labelX(198)} y={244} accent>
+            Tilted sensor
+          </DetailLabel>
+        </g>
+      );
+    case "backfocus-spacing":
+      return (
+        <g>
+          <DetailLabel x={labelX(58)} y={28}>
+            Shoulder
+          </DetailLabel>
+          <DetailLabel x={labelX(242)} y={28}>
+            Sensor
+          </DetailLabel>
+          <g transform={direction}>
+            <g transform="translate(0 125)">
+              <Walls>
+                <path
+                  className={styles.structure}
+                  d="M19 -47 H40 V-60 H58 V-34 H19 Z M58 -45 H108 V-29 H58 Z M180 -47 H215 V-57 H270 V-42 H212 V-29 H180 Z"
+                />
+                <path
+                  className={styles.emphasis}
+                  d="M108 -41 H180 V-29 H108 Z"
+                />
+                <path
+                  className={styles.thin}
+                  d="M67 -44 V-31 M73 -44 V-31 M193 -45 V-31 M200 -45 V-31"
+                />
+                <path
+                  className={styles.trace}
+                  d="M116 -41 V-29 M123 -41 V-29 M165 -41 V-29 M172 -41 V-29"
+                />
+              </Walls>
+              <rect
+                className={styles.optic}
+                x="242"
+                y="-42"
+                width="10"
+                height="84"
+              />
+              <path className={styles.guide} d="M19 0 H241" />
+              <path className={styles.beam} d="M19 -26 L242 0 L19 26 Z" />
+              <path className={styles.trace} d="M19 -26 L242 0 L19 26" />
+            </g>
+            <path
+              className={styles.line}
+              d="M58 38 V60 M242 38 V65 M58 190 V217 M242 185 V217 M58 206 H242 M66 201 L58 206 L66 211 M234 201 L242 206 L234 211"
+            />
+            <path
+              className={styles.trace}
+              d="M108 206 H180 M108 199 V213 M180 199 V213"
+            />
+          </g>
+          <DetailLabel x={labelX(144)} y={72} accent>
+            Spacer
+          </DetailLabel>
+          <DetailLabel y={241}>Back focus</DetailLabel>
+        </g>
+      );
+    case "guiding-ratio":
+      return (
+        <g>
+          <DetailLabel y={25}>Finer pixel scale</DetailLabel>
+          {[6, 2].map((pixels) => (
+            <g
+              key={pixels}
+              transform={`translate(150 ${pixels === 6 ? 73 : 187})`}
+            >
+              <PixelGrid columns={11} rows={3} pitch={20} />
+              <circle className={styles.teal} cx="-60" r="6" />
+              <path
+                className={styles.trace}
+                d={`M-52 0 H${pixels * 20 - 70} l-7 -5 m7 5 l-7 5`}
+              />
+              <circle className={styles.dot} cx={pixels * 20 - 60} r="5" />
+            </g>
+          ))}
+          <DetailLabel y={136} accent>
+            Same sky motion
+          </DetailLabel>
+          <DetailLabel y={247}>Coarser pixel scale</DetailLabel>
+        </g>
+      );
+    case "dew-heater":
+      return (
+        <g>
+          <DetailLabel y={27} accent>
+            Heater band
+          </DetailLabel>
+          <g transform="translate(146 129) scale(1.36)">
+            <HeaterRing front={front} />
+          </g>
+          <DetailLabel y={244}>Heat into the optic</DetailLabel>
+        </g>
+      );
+  }
 }

@@ -1,3 +1,8 @@
+"use client";
+import { useState } from "react";
+import { opticalDescriptions } from "@/features/equipment-workspace/components/imaging-train-diagram";
+import { useSelectedOptics, type SelectedOptics } from "./selected-optics";
+import { SelectedOpticsDrawing } from "./selected-optics-drawing";
 import { handleHorizontalScroll } from "@/components/design-system/handle-horizontal-scroll";
 import {
   FieldOfView,
@@ -173,38 +178,104 @@ const diagrams = {
 
 export type CalculatorDiagramKind = keyof typeof diagrams;
 
+function opticalDetail(kind: CalculatorDiagramKind) {
+  switch (kind) {
+    case "field-of-view":
+    case "resolution-sampling":
+    case "sensor-tilt":
+    case "backfocus-spacing":
+    case "dew-heater":
+    case "guiding-ratio":
+    case "modifier-effects":
+      return kind;
+    default:
+      return null;
+  }
+}
+
 export function CalculatorLineDiagram({
   kind,
+  current,
 }: {
   kind: CalculatorDiagramKind;
+  current?: SelectedOptics;
 }) {
   const { Drawing, title, description } = diagrams[kind];
+  const optics = useSelectedOptics(current);
+  const [showTelescope, setShowTelescope] = useState(false);
+  const detail = opticalDetail(kind);
+  const selected = optics && (detail || showTelescope) ? optics : null;
   const titleId = `${kind}-diagram-title`;
   const descriptionId = `${kind}-diagram-description`;
+  const caption =
+    kind === "field-of-view" && selected
+      ? "The sensor captures a wider patch of sky at a shorter effective focal length."
+      : description;
+  const diagramTitle = !detail && selected ? "Telescope light path" : title;
   return (
     <figure className={styles.figure} data-calculator-diagram={kind}>
       <figcaption>
-        <h2 id={titleId}>{title}</h2>
-        <p id={descriptionId}>{description}</p>
+        <h2 id={titleId}>{diagramTitle}</h2>
+        <p id={descriptionId}>
+          {selected && (
+            <strong className={styles.model}>
+              {selected.model}
+              {selected.family === "hyperstar" ? " · HyperStar" : ""}
+            </strong>
+          )}
+          {selected && !detail ? opticalDescriptions[selected.family] : caption}
+          {selected && detail && (
+            <span className={styles.pathInfo}>
+              {" "}
+              {opticalDescriptions[selected.family]}
+            </span>
+          )}
+        </p>
+        {optics && !detail && (
+          <button
+            type="button"
+            className={styles.toggle}
+            onClick={() => setShowTelescope((v) => !v)}
+          >
+            {showTelescope
+              ? `Show ${title.toLowerCase()}`
+              : "Show telescope light path"}
+          </button>
+        )}
       </figcaption>
       <label className={styles.fit}>
-        <input type="checkbox" /> Fit diagram to screen
+        <input
+          key={selected ? "selected" : "example"}
+          type="checkbox"
+          defaultChecked={!!selected}
+        />{" "}
+        Fit diagram to screen
       </label>
       <div
         className={styles.viewport}
         onKeyDown={handleHorizontalScroll}
         tabIndex={0}
         role="group"
-        aria-label={`${title} diagram viewport`}
+        aria-label={`${diagramTitle} diagram viewport`}
       >
-        <svg
-          role="img"
-          aria-labelledby={titleId}
-          aria-describedby={descriptionId}
-          viewBox="0 0 640 200"
-        >
-          <Drawing />
-        </svg>
+        {selected ? (
+          <SelectedOpticsDrawing
+            optics={selected}
+            detail={detail}
+            titleId={titleId}
+            descriptionId={descriptionId}
+          />
+        ) : (
+          <svg
+            className={styles.example}
+            role="img"
+            aria-labelledby={titleId}
+            aria-describedby={descriptionId}
+            viewBox="0 0 640 200"
+          >
+            <Drawing />
+          </svg>
+        )}
       </div>
     </figure>
   );

@@ -193,66 +193,48 @@ function readOptionalScalar<T>(
   );
 }
 
+const modifierParts = z.tuple([
+  modifierSourceSchema,
+  slugSchema,
+  modifierTypeSchema,
+  modifierMultiplierSchema,
+]);
+
+function readModifier(value: string) {
+  if (value.length > MAX_SHARE_MODIFIER_PARAMETER_LENGTH) return null;
+  const parsed = modifierParts.safeParse(value.split(":"));
+  if (!parsed.success) return null;
+  const [source, reference, modifierType, factor] = parsed.data;
+  if (source === "manual" && reference !== "manual") return null;
+  return {
+    presetSlug: source === "preset" ? reference : null,
+    modifierType,
+    multiplier: canonicalNumber(factor),
+  };
+}
+
 function parseModifier(
   value: string,
   index: number,
   catalogue: FieldOfViewCatalogue,
   invalidSettings: Set<string>,
 ): OpticalModifierConfiguration | null {
-  if (value.length > MAX_SHARE_MODIFIER_PARAMETER_LENGTH) {
+  const modifier = readModifier(value);
+  if (!modifier) {
     addInvalidSetting(invalidSettings, "optical modifiers");
     return null;
   }
-
-  const parts = value.split(":");
-  if (parts.length !== 4) {
-    addInvalidSetting(invalidSettings, "optical modifiers");
-    return null;
-  }
-
-  const [rawSource, rawReference, rawType, rawMultiplier] = parts;
-  const source = modifierSourceSchema.safeParse(rawSource);
-  const type = modifierTypeSchema.safeParse(rawType);
-  const multiplier = modifierMultiplierSchema.safeParse(rawMultiplier);
-  if (!source.success || !type.success || !multiplier.success) {
-    addInvalidSetting(invalidSettings, "optical modifiers");
-    return null;
-  }
-
+  const { presetSlug, modifierType, multiplier } = modifier;
   const instanceId = `url-modifier-${index + 1}`;
-  if (source.data === "manual") {
-    if (rawReference !== "manual") {
-      addInvalidSetting(invalidSettings, "optical modifiers");
-      return null;
-    }
-    return {
-      ...manualModifier(instanceId),
-      modifierType: type.data,
-      multiplier: canonicalNumber(multiplier.data),
-    };
-  }
-
-  const reference = slugSchema.safeParse(rawReference);
-  if (!reference.success) {
-    addInvalidSetting(invalidSettings, "optical modifiers");
-    return null;
-  }
-  const preset = catalogue.opticalModifiers.find(
-    ({ slug }) => slug === reference.data,
-  );
-  if (!preset) {
+  if (presetSlug) {
+    const preset = catalogue.opticalModifiers.find(
+      ({ slug }) => slug === presetSlug,
+    );
+    if (preset)
+      return { ...modifierFromPreset(preset, instanceId), multiplier };
     addInvalidSetting(invalidSettings, "optical modifier preset");
-    return {
-      ...manualModifier(instanceId),
-      modifierType: type.data,
-      multiplier: canonicalNumber(multiplier.data),
-    };
   }
-
-  return {
-    ...modifierFromPreset(preset, instanceId),
-    multiplier: canonicalNumber(multiplier.data),
-  };
+  return { ...manualModifier(instanceId), modifierType, multiplier };
 }
 
 function hasRecognisedStateParameter(searchParams: URLSearchParams): boolean {
@@ -762,5 +744,39 @@ export function extractFieldOfViewShareReferences(
         ? camera.data
         : null,
     modifierSlugs,
+  };
+}
+
+// Static calculators read the optical subset of the same versioned settings
+// that My Equipment and Field of View both persist.
+export function readDiagramSettings(value: string) {
+  if (value.length > MAX_SHARE_QUERY_LENGTH) return null;
+  const params = new URLSearchParams(value);
+  const { telescopeSlug } = extractFieldOfViewShareReferences(params);
+  const aperture = apertureSchema.safeParse(params.get("a"));
+  const modifiers = params.getAll("m");
+  if (
+    !telescopeSlug ||
+    params.getAll("t").length !== 1 ||
+    params.getAll("a").length !== 1 ||
+    params.getAll("tm").length !== 1 ||
+    params.get("tm") !== "preset" ||
+    !aperture.success ||
+    modifiers.length > MAX_OPTICAL_MODIFIERS
+  )
+    return null;
+  const multipliers: string[] = [];
+  const modifierSlugs: (string | null)[] = [];
+  for (const encoded of modifiers) {
+    const modifier = readModifier(encoded);
+    if (!modifier) return null;
+    multipliers.push(modifier.multiplier);
+    modifierSlugs.push(modifier.presetSlug);
+  }
+  return {
+    slug: telescopeSlug,
+    modifierSlugs,
+    aperture: aperture.data,
+    multipliers,
   };
 }
