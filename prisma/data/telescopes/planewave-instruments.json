@@ -1,0 +1,90 @@
+[
+  {
+    "manufacturerSlug": "planewave-instruments",
+    "slug": "cdk1000",
+    "model": "CDK1000 Telescope System",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 1000,
+    "nativeFocalLengthMm": 6000,
+    "active": true,
+    "sourceUrl": "https://store.observable.space/product/cdk/?view=OS-CDK1000",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "planewave-instruments",
+    "slug": "cdk12-5-ota",
+    "model": "CDK12.5 Optical Tube Assembly",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 318,
+    "nativeFocalLengthMm": 2541,
+    "active": true,
+    "sourceUrl": "https://store.observable.space/product/cdk/?view=OS-CDK125-8",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "planewave-instruments",
+    "slug": "cdk14",
+    "model": "CDK14 Optical Tube Assembly",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 356,
+    "nativeFocalLengthMm": 2563,
+    "active": true,
+    "sourceUrl": "https://store.observable.space/product/cdk/?view=OS-CDK14-72",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "planewave-instruments",
+    "slug": "cdk17",
+    "model": "CDK17 Optical Tube Assembly",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 432,
+    "nativeFocalLengthMm": 2939,
+    "active": true,
+    "sourceUrl": "https://store.observable.space/product/cdk/?view=OS-CDK17-68",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "planewave-instruments",
+    "slug": "cdk20",
+    "model": "CDK20 f/7.7 Optical Tube Assembly",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 508,
+    "nativeFocalLengthMm": 3951,
+    "active": true,
+    "sourceUrl": "https://store.observable.space/product/cdk/?view=OS-CDK20-77",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "planewave-instruments",
+    "slug": "cdk20-f-6-8",
+    "model": "CDK20 f/6.8 Optical Tube Assembly",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 508,
+    "nativeFocalLengthMm": 3454,
+    "active": true,
+    "sourceUrl": "https://store.observable.space/product/cdk/?view=OS-CDK20-68",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "planewave-instruments",
+    "slug": "cdk24",
+    "model": "CDK24 Optical Tube Assembly",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 610,
+    "nativeFocalLengthMm": 3974,
+    "active": true,
+    "sourceUrl": "https://store.observable.space/product/cdk/?view=OS-CDK24-65",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "planewave-instruments",
+    "slug": "cdk700",
+    "model": "CDK700 Telescope System",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 700,
+    "nativeFocalLengthMm": 4540,
+    "active": true,
+    "sourceUrl": "https://store.observable.space/product/cdk/?view=OS-CDK700",
+    "verifiedAt": "2026-12-23"
+  }
+]
