@@ -5,9 +5,11 @@ import { CalculatorExplainer } from "@/components/design-system/calculator-expla
 import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 
+import type { SelectedOptics } from "@/components/diagrams/selected-optics";
 import styles from "./field-of-view-shell.module.css";
 
 interface FieldOfViewShellProps {
+  optics: SelectedOptics;
   controls: ReactNode;
   equations: ReactNode;
   summary: ReactNode;
@@ -17,6 +19,7 @@ interface FieldOfViewShellProps {
 }
 
 export function FieldOfViewShell({
+  optics,
   controls,
   equations,
   summary,
@@ -53,7 +56,7 @@ export function FieldOfViewShell({
         slug="field-of-view"
         guidance="Focal length controls the angular field; aperture affects focal ratio and sampling context but does not independently change field of view. Display zoom changes only the drawing."
       />
-      <CalculatorLineDiagram kind="field-of-view" />
+      <CalculatorLineDiagram kind="field-of-view" current={optics} />
 
       {notice ? (
         <aside
