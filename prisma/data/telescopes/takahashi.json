@@ -1,0 +1,200 @@
+[
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-epsilon-130d",
+    "model": "Epsilon-130D",
+    "opticalDesign": "Modified hyperbolic Newtonian astrograph",
+    "apertureMm": 130,
+    "nativeFocalLengthMm": 430,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/reflectors/epsilon/epsilon-130d/epsilon-130d",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-epsilon-160ed",
+    "model": "Epsilon-160ED",
+    "opticalDesign": "Modified hyperbolic Newtonian astrograph",
+    "apertureMm": 160,
+    "nativeFocalLengthMm": 530,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/reflectors/epsilon/epsilon-160ed/epsilon-160ed",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-epsilon-180ed",
+    "model": "Epsilon-180ED",
+    "opticalDesign": "Modified hyperbolic Newtonian astrograph",
+    "apertureMm": 180,
+    "nativeFocalLengthMm": 500,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/reflectors/epsilon/epsilon-180ed/epsilon-180ed",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fc-100dc",
+    "model": "FC-100DC",
+    "opticalDesign": "Fluorite doublet apochromatic refractor",
+    "apertureMm": 100,
+    "nativeFocalLengthMm": 740,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/doublets/fc-100/fc-100dc",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fc-100df",
+    "model": "FC-100DF",
+    "opticalDesign": "Fluorite doublet apochromatic refractor",
+    "apertureMm": 100,
+    "nativeFocalLengthMm": 740,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/doublets/fc-100/fc-100df",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fc-100dz",
+    "model": "FC-100DZ",
+    "opticalDesign": "Fluorite doublet apochromatic refractor",
+    "apertureMm": 100,
+    "nativeFocalLengthMm": 800,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/doublets/fc-100dz/fc-100dz",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fc-76dcu",
+    "model": "FC-76DCU",
+    "opticalDesign": "Fluorite doublet apochromatic refractor",
+    "apertureMm": 76,
+    "nativeFocalLengthMm": 570,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/doublets/fc-76/fc-76dcu",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-foa-60",
+    "model": "FOA-60",
+    "opticalDesign": "Fluorite doublet apochromatic refractor",
+    "apertureMm": 60,
+    "nativeFocalLengthMm": 530,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/doublets/foa-60/foa-60",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fs-60cb",
+    "model": "FS-60CB",
+    "opticalDesign": "Fluorite doublet apochromatic refractor",
+    "apertureMm": 60,
+    "nativeFocalLengthMm": 355,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/doublets/fs-60/fs-60cb",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fsq-106edx4",
+    "model": "FSQ-106EDX4",
+    "opticalDesign": "ED Petzval quadruplet astrograph refractor",
+    "apertureMm": 106,
+    "nativeFocalLengthMm": 530,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/wide-field-astrograph-refractors/fsq-106edx4/fsq-106edx4",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-fsq-85edx",
+    "model": "FSQ-85EDX",
+    "opticalDesign": "ED Petzval quadruplet astrograph refractor",
+    "apertureMm": 85,
+    "nativeFocalLengthMm": 450,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/wide-field-astrograph-refractors/fsq-85edx/fsq-85edx",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-mewlon-180c",
+    "model": "Mewlon-180C",
+    "opticalDesign": "Dall-Kirkham reflector",
+    "apertureMm": 180,
+    "nativeFocalLengthMm": 2160,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/reflectors/mewlon/mewlon-180c/mewlon-180c-reflector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-mewlon-210",
+    "model": "Mewlon-210",
+    "opticalDesign": "Dall-Kirkham reflector",
+    "apertureMm": 210,
+    "nativeFocalLengthMm": 2415,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/reflectors/mewlon/mewlon-210/mewlon-210-reflector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-mewlon-250crs",
+    "model": "Mewlon-250CRS",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 250,
+    "nativeFocalLengthMm": 2500,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/reflectors/mewlon/mewlon-250crs/mewlon-250crs-reflector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-mewlon-300crs",
+    "model": "Mewlon-300CRS",
+    "opticalDesign": "Corrected Dall-Kirkham reflector",
+    "apertureMm": 300,
+    "nativeFocalLengthMm": 2960,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/reflectors/mewlon/mewlon-300crs/mewlon-300crs-reflector",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-toa-130nfb",
+    "model": "TOA-130NFB",
+    "opticalDesign": "ED triplet ortho-apochromatic refractor",
+    "apertureMm": 130,
+    "nativeFocalLengthMm": 1000,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/triplets/toa-130/toa-130nfb",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-toa-150b",
+    "model": "TOA-150B",
+    "opticalDesign": "ED triplet ortho-apochromatic refractor",
+    "apertureMm": 150,
+    "nativeFocalLengthMm": 1100,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/triplets/toa-150/toa-150b",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "manufacturerSlug": "takahashi",
+    "slug": "takahashi-tsa-120",
+    "model": "TSA-120",
+    "opticalDesign": "ED triplet super-apochromatic refractor",
+    "apertureMm": 120,
+    "nativeFocalLengthMm": 900,
+    "active": true,
+    "sourceUrl": "https://takahashi-europe.com/catalog/refractors/triplets/tsa-120/tsa-120",
+    "verifiedAt": "2026-12-23"
+  }
+]
