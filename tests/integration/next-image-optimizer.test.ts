@@ -1,12 +1,10 @@
-import {
-  detectContentType,
-  getImageSize,
-  optimizeImage,
-} from "next/dist/server/image-optimizer.js";
+import { detectContentType } from "next/dist/server/image-optimizer/detect-content-type.js";
+import { getImageSize } from "next/dist/server/image-optimizer/get-image-size.js";
+import { optimizeImage } from "next/dist/server/image-optimizer/transform.js";
 import { describe, expect, it } from "vitest";
 
 describe("Next.js image optimizer compatibility", () => {
-  it("uses the patched Sharp override through Next's real optimizer path", async () => {
+  it("resizes and encodes with the Sharp version resolved by Next.js", async () => {
     const source = Buffer.from(
       '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32">' +
         '<rect width="64" height="32" fill="#081019"/>' +
