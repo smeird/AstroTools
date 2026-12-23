@@ -2,6 +2,12 @@ import { z } from "zod";
 
 import { MAX_CATALOGUE_SLUG_LENGTH } from "@/lib/catalogue-constants";
 
+import zwoCameras from "./cameras/zwo.json";
+import atikCameras from "./cameras/atik.json";
+import playerOneCameras from "./cameras/player-one.json";
+import qhyCameras from "./cameras/qhyccd.json";
+import svbonyCameras from "./cameras/svbony.json";
+import touptekCameras from "./cameras/touptek.json";
 import askarTelescopes from "./telescopes/askar.json";
 import celestronTelescopes from "./telescopes/celestron.json";
 import exploreScientificTelescopes from "./telescopes/explore-scientific.json";
@@ -336,6 +342,23 @@ export function validateCatalogueSeed(input: unknown): CatalogueSeed {
   return catalogueSeedSchema.parse(input);
 }
 
+// Some specification tables give only resolution and pixel pitch. Convert
+// to millimetres at the catalogue DECIMAL(9,4) boundary, never in the calculator.
+function sensorSizeMm(pixels: number, pitchUm: number) {
+  return Math.round(pixels * pitchUm * 10) / 10000;
+}
+
+const cameraSourceSchema = z.union([
+  cameraSchema,
+  cameraSchema
+    .omit({ sensorWidthMm: true, sensorHeightMm: true })
+    .transform((row) => ({
+      ...row,
+      sensorWidthMm: sensorSizeMm(row.resolutionWidthPx, row.pixelSizeUm),
+      sensorHeightMm: sensorSizeMm(row.resolutionHeightPx, row.pixelSizeUm),
+    })),
+]);
+
 export const catalogueSeed = validateCatalogueSeed({
   manufacturers: [
     {
@@ -388,6 +411,19 @@ export const catalogueSeed = validateCatalogueSeed({
       name: "Vixen",
       websiteUrl: "https://global.vixen.co.jp/en/",
     },
+    { slug: "atik", name: "Atik", websiteUrl: "https://www.atik-cameras.com/" },
+    {
+      slug: "player-one",
+      name: "Player One Astronomy",
+      websiteUrl: "https://player-one-astronomy.com/",
+    },
+    { slug: "qhyccd", name: "QHYCCD", websiteUrl: "https://www.qhyccd.com/" },
+    { slug: "svbony", name: "SVBONY", websiteUrl: "https://www.svbony.com/" },
+    {
+      slug: "touptek",
+      name: "ToupTek Astro",
+      websiteUrl: "https://www.touptekastro.com/",
+    },
   ],
   telescopes: [
     ...askarTelescopes,
@@ -401,59 +437,16 @@ export const catalogueSeed = validateCatalogueSeed({
     ...williamOpticsTelescopes,
     ...zwoTelescopes,
   ],
-  cameras: [
-    {
-      manufacturerSlug: "zwo",
-      slug: "asi2600mc-pro",
-      model: "ASI2600MC Pro",
-      sensorName: "Sony IMX571",
-      sensorWidthMm: 23.5,
-      sensorHeightMm: 15.7,
-      pixelSizeUm: 3.76,
-      resolutionWidthPx: 6248,
-      resolutionHeightPx: 4176,
-      sensorType: "CMOS",
-      colourMode: "colour",
-      active: true,
-      sourceUrl:
-        "https://i.zwoastro.com/zwo-website/manuals/ZWO_ASI2600_Manual_EN.pdf",
-      verifiedAt: CATALOGUE_VERIFICATION_DATE,
-    },
-    {
-      manufacturerSlug: "zwo",
-      slug: "asi533mc-pro",
-      model: "ASI533MC Pro",
-      sensorName: "Sony IMX533",
-      sensorWidthMm: 11.31,
-      sensorHeightMm: 11.31,
-      pixelSizeUm: 3.76,
-      resolutionWidthPx: 3008,
-      resolutionHeightPx: 3008,
-      sensorType: "CMOS",
-      colourMode: "colour",
-      active: true,
-      sourceUrl:
-        "https://i.zwoastro.com/zwo-website/manuals/ASI533_Manual_EN_V1.2.pdf",
-      verifiedAt: CATALOGUE_VERIFICATION_DATE,
-    },
-    {
-      manufacturerSlug: "zwo",
-      slug: "asi1600mm-pro",
-      model: "ASI1600MM Pro",
-      sensorName: "Panasonic MN34230ALJ",
-      sensorWidthMm: 17.6,
-      sensorHeightMm: 13.3,
-      pixelSizeUm: 3.8,
-      resolutionWidthPx: 4656,
-      resolutionHeightPx: 3520,
-      sensorType: "CMOS",
-      colourMode: "monochrome",
-      active: true,
-      sourceUrl:
-        "https://i.zwoastro.com/zwo-website/manuals/ASI1600_Manual_EN_V1.5.pdf",
-      verifiedAt: CATALOGUE_VERIFICATION_DATE,
-    },
-  ],
+  cameras: z
+    .array(cameraSourceSchema)
+    .parse([
+      ...zwoCameras,
+      ...atikCameras,
+      ...playerOneCameras,
+      ...qhyCameras,
+      ...svbonyCameras,
+      ...touptekCameras,
+    ]),
   opticalModifiers: [
     {
       manufacturerSlug: "celestron",

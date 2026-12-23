@@ -893,10 +893,14 @@ test("manual edits are preserved and reset to the latest selected presets", asyn
   );
   const sensorWidth = page.getByRole("spinbutton", { name: "Sensor width" });
   await sensorWidth.fill("12");
-  await page
+  const manualCamera = page
     .getByRole("group", { name: "Camera source" })
-    .getByRole("radio", { name: "Manual" })
-    .click();
+    .getByRole("radio", { name: "Manual" });
+  const target = await manualCamera.boundingBox();
+  expect(target?.width).toBeGreaterThanOrEqual(44);
+  expect(target?.height).toBeGreaterThanOrEqual(44);
+  await manualCamera.click();
+  await expect(manualCamera).toBeChecked();
   await expect(sensorWidth).toHaveValue("12");
   await page
     .getByRole("button", { name: "Restore ZWO ASI533MC Pro preset" })
@@ -1138,4 +1142,45 @@ test("reduced-motion preference suppresses non-essential motion", async ({
   expect(durations.motionPreference).toBe(true);
   expect(durations.animation).toBeLessThanOrEqual(0.001);
   expect(durations.transition).toBeLessThanOrEqual(0.001);
+});
+
+test("searching and filtering cameras offline only changes the setup on selection", async ({
+  page,
+  context,
+}) => {
+  await openCalculator(page);
+  await context.setOffline(true);
+  const input = page.getByRole("combobox", { name: "Camera preset" });
+  const width = page.locator("#sensor-width");
+  await width.fill("22");
+  await input.fill("zzzz");
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(0);
+  await input.press("Escape");
+  await expect(input).toHaveValue("ZWO ASI2600MC Pro");
+  await expect(width).toHaveValue("22");
+  await input.click();
+  await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(208);
+  const brand = page.getByRole("combobox", { name: "Camera manufacturer" });
+  const mode = page.getByRole("combobox", { name: "Sensor mode" });
+  for (const filter of [brand, mode]) {
+    const bounds = await filter.boundingBox();
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+    expect(bounds?.width).toBeGreaterThanOrEqual(44);
+  }
+  await brand.selectOption("QHYCCD");
+  await mode.selectOption("Monochrome");
+  await input.fill("3.76 imx-571");
+  const option = page.getByRole("listbox").getByRole("option");
+  await expect(option).toHaveCount(1);
+  await expect(option).toContainText("QHY268M-PH");
+  await expect(option).toContainText("6252 × 4176");
+  await expect(width).toHaveValue("22");
+  await input.press("Enter");
+  await expect(input).toHaveValue("QHYCCD QHY268M-PH");
+  await expect(width).toHaveValue("23.5075");
+  await expect(
+    page.locator(
+      'a[href="https://www.qhyccd.com/astronomical-camera-qhy268/"]',
+    ),
+  ).toBeVisible();
 });

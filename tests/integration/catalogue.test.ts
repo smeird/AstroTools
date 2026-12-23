@@ -9,6 +9,7 @@ import { GET as telescopeDetailGet } from "@/app/api/v1/telescopes/[slug]/route"
 import { GET as telescopesGet } from "@/app/api/v1/telescopes/route";
 import { GET as targetsGet } from "@/app/api/v1/targets/route";
 import { loadFieldOfViewCatalogue } from "@/features/field-of-view/services/calculator-catalogue";
+import type { CameraDto } from "@/features/field-of-view/services/catalogue-types";
 import {
   createPrismaClient,
   disconnectPrismaClient,
@@ -219,10 +220,12 @@ describe("MySQL catalogue integration", () => {
       targets: await prisma.astronomicalTarget.count(),
       changes: await migrationPrisma.catalogueChangeLog.count(),
     };
-    const telescopeIdsBefore = await prisma.telescope.findMany({
+    const identifiers = {
       orderBy: { slug: "asc" },
       select: { id: true, slug: true },
-    });
+    } as const;
+    const telescopeIdsBefore = await prisma.telescope.findMany(identifiers);
+    const cameraIdsBefore = await prisma.camera.findMany(identifiers);
     const rosette = await prisma.astronomicalTarget.findUniqueOrThrow({
       where: { slug: "ngc-2237-rosette-nebula" },
       select: { id: true, framingNote: true },
@@ -235,7 +238,13 @@ describe("MySQL catalogue integration", () => {
       modifiers: catalogueSeed.opticalModifiers.length,
       targets: catalogueSeed.astronomicalTargets.length,
     });
-    expect(countsBefore.changes).toBeGreaterThanOrEqual(17);
+    expect(countsBefore.changes).toBeGreaterThanOrEqual(
+      countsBefore.manufacturers +
+        countsBefore.telescopes +
+        countsBefore.cameras +
+        countsBefore.modifiers +
+        countsBefore.targets,
+    );
     expect(rosette.framingNote).toBe(
       "Planning proxy based on the cited 126 × 115 arcminute north-up, east-left image frame; not a calibrated boundary of the nebula.",
     );
@@ -272,12 +281,12 @@ describe("MySQL catalogue integration", () => {
       countsBefore.targets,
       countsBefore.changes,
     ]);
-    await expect(
-      prisma.telescope.findMany({
-        orderBy: { slug: "asc" },
-        select: { id: true, slug: true },
-      }),
-    ).resolves.toEqual(telescopeIdsBefore);
+    await expect(prisma.telescope.findMany(identifiers)).resolves.toEqual(
+      telescopeIdsBefore,
+    );
+    await expect(prisma.camera.findMany(identifiers)).resolves.toEqual(
+      cameraIdsBefore,
+    );
 
     const select = { slug: true, sourceUrl: true, verifiedAt: true } as const;
     const records = await Promise.all([
@@ -323,6 +332,44 @@ describe("MySQL catalogue integration", () => {
     }
   });
 
+  it("loads every active camera across pages with its sensor measurements and provenance", async () => {
+    const { cameras } = await loadFieldOfViewCatalogue();
+    const active = catalogueSeed.cameras.filter((camera) => camera.active);
+    const bySlug = new Map(cameras.map((camera) => [camera.slug, camera]));
+
+    expect(cameras).toHaveLength(active.length);
+    for (const { manufacturerSlug, ...camera } of active) {
+      expect(bySlug.get(camera.slug), camera.slug).toMatchObject({
+        ...camera,
+        manufacturer: { slug: manufacturerSlug },
+        sensorWidthMm: String(camera.sensorWidthMm),
+        sensorHeightMm: String(camera.sensorHeightMm),
+        pixelSizeUm: String(camera.pixelSizeUm),
+        verifiedAt: new Date(camera.verifiedAt).toISOString(),
+      });
+    }
+  });
+
+  it("filters camera models by manufacturer even when other brands match", async () => {
+    const response = await camerasGet(
+      new Request(
+        "http://127.0.0.1:3100/api/v1/cameras?manufacturer=qhyccd&q=585",
+      ),
+    );
+    const body = (await response.json()) as ApiListEnvelope<CameraDto>;
+    const matches = catalogueSeed.cameras.filter(
+      ({ active, manufacturerSlug, model }) =>
+        active && manufacturerSlug === "qhyccd" && model.includes("585"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(body.meta.total).toBe(matches.length);
+    expect(body.data.map(({ slug }) => slug).sort()).toEqual(
+      matches.map(({ slug }) => slug).sort(),
+    );
+  });
+
   it("serves bounded, cached and serializable catalogue lists", async () => {
     const telescopeResponse = await telescopesGet(
       new Request(
@@ -360,20 +407,22 @@ describe("MySQL catalogue integration", () => {
         "http://127.0.0.1:3100/api/v1/cameras?manufacturer=zwo&pageSize=1",
       ),
     );
-    const cameraBody = (await cameraResponse.json()) as ApiListEnvelope<{
-      slug: string;
-      sensorWidthMm: string;
-    }>;
+    const cameraBody =
+      (await cameraResponse.json()) as ApiListEnvelope<CameraDto>;
+    const activeZwo = catalogueSeed.cameras.filter(
+      ({ active, manufacturerSlug }) => active && manufacturerSlug === "zwo",
+    );
+    expect(cameraResponse.status).toBe(200);
     expect(cameraBody.meta).toEqual({
       page: 1,
       pageSize: 1,
-      total: 3,
-      totalPages: 3,
+      total: activeZwo.length,
+      totalPages: activeZwo.length,
     });
-    expect(cameraBody.data[0]).toMatchObject({
-      slug: "asi1600mm-pro",
-      sensorWidthMm: "17.6",
-    });
+    expect(cameraBody.data).toMatchObject([{ manufacturer: { slug: "zwo" } }]);
+    expect(activeZwo.map(({ slug }) => slug)).toContain(
+      cameraBody.data[0]!.slug,
+    );
 
     const [modifierResponse, targetResponse] = await Promise.all([
       modifiersGet(
