@@ -8,13 +8,30 @@ import {
   frontFocusDesign,
   type FrontFocusDesign,
 } from "@/features/equipment-workspace/components/front-focus-diagram";
-import { AstroIcon } from "@/components/design-system/astro-icon";
-import { calculatorBySlug } from "@/lib/calculator-registry";
+import { CalculatorIcon } from "@/components/design-system/calculator-icon";
+import { FavouriteButton } from "@/components/design-system/favourite-button";
+import { UiIcon } from "@/components/design-system/ui-icon";
+import { useCalculatorLibrary } from "@/features/calculator-discovery/use-calculator-library";
+import {
+  calculatorBySlug,
+  calculatorRegistry,
+} from "@/lib/calculator-registry";
+import {
+  calculateEffectiveFocalLength,
+  calculateEffectivePixelSize,
+  calculateImageScale,
+} from "@/lib/calculations";
+import {
+  parseSharedTelescopeSelection,
+  parseSharedCameraSelection,
+  SHARED_TELESCOPE_SELECTION_KEY,
+  SHARED_CAMERA_SELECTION_KEY,
+} from "@/features/shared-equipment/telescope-selection";
+import {
+  EQUIPMENT_PERSISTENCE_KEY,
+  normaliseEquipmentPageSearchParams,
+} from "@/features/equipment-workspace/schemas/equipment-state";
 import styles from "./home-instrument-panel.module.css";
-
-const EQUIPMENT_KEY = "astrotools.equipment-workspace.v1";
-const FAVOURITES_KEY = "astrotools.favourite-calculators.v1";
-const RECENT_KEY = "astrotools.recent-calculators.v1";
 
 type RigSummary = {
   href: string;
@@ -35,26 +52,46 @@ const humanise = (value: string | null, fallback: string) =>
         .replace(/\b\w/g, (letter) => letter.toUpperCase())
     : fallback;
 function readRig(): RigSummary | null {
-  const stored = localStorage.getItem(EQUIPMENT_KEY);
+  const stored = localStorage.getItem(EQUIPMENT_PERSISTENCE_KEY);
   if (!stored) return null;
-  const p = new URLSearchParams(stored);
+  const saved = new URLSearchParams(stored);
+  const p = normaliseEquipmentPageSearchParams({
+    ...Object.fromEntries(saved),
+    m: saved.getAll("m"),
+  });
+  if (p.get("v") !== "1") return null;
+  const telescope = parseSharedTelescopeSelection(
+    localStorage.getItem(SHARED_TELESCOPE_SELECTION_KEY) ?? "",
+  );
+  const camera = parseSharedCameraSelection(
+    localStorage.getItem(SHARED_CAMERA_SELECTION_KEY) ?? "",
+  );
   const focal = Number(p.get("f"));
   const pixel = Number(p.get("px"));
   const modifiers = p.getAll("m");
-  const multipliers = modifiers
-    .map((item) => Number(item.split(":").at(-1)))
-    .filter(Number.isFinite);
-  const modifierFactor = multipliers.reduce((total, value) => total * value, 1);
-  const effective = focal * modifierFactor;
-  const pixelScale =
-    effective > 0 && pixel > 0
-      ? ((206.265 * pixel) / effective).toFixed(2)
-      : "";
+  const multipliers = modifiers.map((item) => Number(item.split(":").at(-1)));
+  const effective = calculateEffectiveFocalLength({
+    nativeFocalLengthMm: focal,
+    opticalMultipliers: multipliers,
+  });
+  const pixelScale = calculateImageScale({
+    effectiveFocalLengthMm: effective,
+    effectivePixelSizeUm: calculateEffectivePixelSize({
+      nativePixelSizeUm: pixel,
+      binningFactor: Number(p.get("b") ?? 1),
+    }),
+  });
   return {
     href: `/equipment?${p}`,
     name: p.get("n") || "Saved imaging rig",
-    telescope: humanise(p.get("t"), "Manual telescope"),
-    camera: humanise(p.get("c"), "Manual camera"),
+    telescope:
+      telescope?.slug && telescope.slug === p.get("t")
+        ? telescope.label
+        : humanise(p.get("t"), "Manual telescope"),
+    camera:
+      camera?.slug && camera.slug === p.get("c")
+        ? camera.label
+        : humanise(p.get("c"), "Manual camera"),
     frontFocus: frontFocusDesign(
       p.get("tm") === "preset" ? p.get("t") : null,
       modifiers.map((item) => {
@@ -62,12 +99,10 @@ function readRig(): RigSummary | null {
         return source === "preset" ? (slug ?? null) : null;
       }),
     ),
-    modifierFactor: multipliers.length ? modifierFactor : null,
-    focal: focal
-      ? `${effective.toLocaleString("en-GB", { maximumFractionDigits: 1 })} mm`
-      : "—",
+    modifierFactor: multipliers.length ? effective / focal : null,
+    focal: `${effective.toLocaleString("en-GB", { maximumFractionDigits: 1 })} mm`,
     aperture: p.get("a") ? `${p.get("a")} mm` : "—",
-    pixelScale: pixelScale ? `${pixelScale}″/px` : "—",
+    pixelScale: `${pixelScale.toFixed(2)}″/px`,
     site: p.get("sqm")
       ? `${p.get("sqm")} mag/arcsec²`
       : p.get("bo")
@@ -168,135 +203,220 @@ function RigDiagram({ rig }: { rig: RigSummary | null }) {
   );
 }
 
+const essentials = [
+  "field-of-view",
+  "resolution-and-sampling",
+  "exposure-snr",
+  "guiding-ratio",
+  "imaging-window",
+  "storage-volume",
+];
+
+const views = [
+  ["Essentials", "dashboard"],
+  ["Favourites", "star"],
+  ["Recent", "history"],
+] as const;
+type View = (typeof views)[number][0];
+
+function UtcClock() {
+  const [clock, setClock] = useState<Date>();
+  useEffect(() => {
+    const tick = () => setClock(new Date());
+    queueMicrotask(tick);
+    const interval = setInterval(tick, 10000);
+    return () => clearInterval(interval);
+  }, []);
+  if (!clock) return null;
+  return (
+    <time dateTime={clock.toISOString()}>
+      <UiIcon name="clock" size={16} />
+      {clock.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })}
+      <span>{clock.toISOString().slice(11, 16)} UTC</span>
+    </time>
+  );
+}
+
+function Shortcuts() {
+  const { favourites, recent, toggle } = useCalculatorLibrary();
+  const [selected, setSelected] = useState<View>();
+  const current =
+    selected ??
+    (favourites.length
+      ? "Favourites"
+      : recent.length
+        ? "Recent"
+        : "Essentials");
+  const items = {
+    Essentials: essentials,
+    Favourites: favourites,
+    Recent: recent,
+  }[current];
+  return (
+    <section aria-label="Calculator shortcuts">
+      <div className={styles.filters}>
+        <div role="group" aria-label="Show calculators">
+          {views.map(([view, icon]) => (
+            <button
+              key={view}
+              type="button"
+              aria-pressed={view === current}
+              onClick={() => setSelected(view)}
+            >
+              <UiIcon name={icon} size={17} />
+              {view}
+            </button>
+          ))}
+        </div>
+        <Link prefetch={false} href="/find">
+          View all {calculatorRegistry.length} calculators{" "}
+          <UiIcon name="arrow" size={16} />
+        </Link>
+      </div>
+      {items.length ? (
+        <ul className={styles.grid}>
+          {items.map((slug) => {
+            const item = calculatorBySlug(slug);
+            if (!item) return null;
+            return (
+              <li key={slug} data-group={item.group}>
+                <div className={styles.symbol}>
+                  <CalculatorIcon slug={item.slug} size={23} />
+                </div>
+                <FavouriteButton
+                  item={item}
+                  saved={favourites.includes(slug)}
+                  onToggle={() => {
+                    setSelected(current);
+                    toggle(slug);
+                  }}
+                />
+                <h3>
+                  <Link prefetch={false} href={`/calculators/${item.slug}`}>
+                    {item.name}
+                  </Link>
+                </h3>
+                <p>{item.question}</p>
+                <div className={styles.category}>
+                  {item.group}
+                  <UiIcon name="arrow" size={17} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className={styles.empty}>
+          <UiIcon
+            name={current === "Favourites" ? "star" : "history"}
+            size={30}
+          />
+          <h3>
+            {current === "Favourites"
+              ? "No favourites yet"
+              : "No recent calculators"}
+          </h3>
+          <p>
+            {current === "Favourites"
+              ? "Select the star on a calculator to keep it here."
+              : "Your last six calculators will appear here."}
+          </p>
+          <Link prefetch={false} href="/find">
+            Explore calculators <UiIcon name="arrow" size={16} />
+          </Link>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function HomeInstrumentPanel() {
   const [rig, setRig] = useState<RigSummary | null>(null);
-  const [favourites, setFavourites] = useState<string[]>([]);
-  const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => {
     queueMicrotask(() => {
       try {
         setRig(readRig());
-        setFavourites(
-          JSON.parse(localStorage.getItem(FAVOURITES_KEY) ?? "[]") as string[],
-        );
-        setRecent(
-          JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as string[],
-        );
       } catch {}
     });
   }, []);
-  const shortcuts = [...favourites, ...recent]
-    .filter((slug, index, all) => all.indexOf(slug) === index)
-    .slice(0, 6)
-    .map(calculatorBySlug)
-    .filter(Boolean);
+
   return (
-    <section className={styles.panel} aria-labelledby="instrument-title">
-      <div className={styles.heading}>
+    <div className={styles.panel}>
+      <div className={styles.title}>
+        <h1>Dashboard</h1>
+        <UtcClock />
+      </div>
+      <section className={styles.banner} aria-labelledby="instrument-title">
         <div>
-          <p className="eyebrow">Planning instrument</p>
-          <h1 id="instrument-title">
-            One equipment profile.
-            <br />
-            Every calculation.
-          </h1>
+          <h2 id="instrument-title">
+            {rig?.name ?? "Set up your imaging rig"}
+          </h2>
           <p>
-            Open your saved imaging train, inspect the complete calculation
-            dossier, or find one result directly.
+            {rig
+              ? `${rig.telescope} · ${rig.camera}`
+              : "Add your telescope, camera and accessories once to reuse them across calculators."}
           </p>
-        </div>
-        <div className={styles.actions}>
-          <Link className="primary-action" href={rig?.href ?? "/equipment"}>
-            {rig ? "Open my saved rig" : "Create my equipment profile"} →
-          </Link>
-          <Link className="secondary-action" href="/find">
-            Find a calculation →
-          </Link>
-        </div>
-      </div>
-      <div className={styles.console}>
-        <article className={styles.rig}>
-          <div className={styles.title}>
-            <span>{rig ? "Saved locally" : "No saved rig yet"}</span>
-            <strong>{rig?.name ?? "Build your first imaging train"}</strong>
+          <div className={styles.actions}>
+            <Link prefetch={false} href={rig?.href ?? "/equipment"}>
+              <UiIcon name={rig ? "equipment" : "plus"} size={18} />
+              {rig ? "Edit equipment" : "Set up equipment"}
+            </Link>
+            {rig && (
+              <Link prefetch={false} href="/calculations">
+                View report <UiIcon name="arrow" size={16} />
+              </Link>
+            )}
           </div>
-          <RigDiagram rig={rig} />
-          {rig ? (
-            <>
-              <div className={styles.train}>
-                <span>{rig.telescope}</span>
-                <i>→</i>
-                <span>{rig.camera}</span>
-              </div>
-              <dl>
-                <div>
-                  <dt>Effective focal length</dt>
-                  <dd>{rig.focal}</dd>
-                </div>
-                <div>
-                  <dt>Aperture</dt>
-                  <dd>{rig.aperture}</dd>
-                </div>
-                <div>
-                  <dt>Pixel scale</dt>
-                  <dd>{rig.pixelScale}</dd>
-                </div>
-                <div>
-                  <dt>Site</dt>
-                  <dd>{rig.site}</dd>
-                </div>
-              </dl>
-              <div className={styles.rigActions}>
-                <Link href={rig.href}>Edit equipment</Link>
-                <Link href="/calculations">Open all calculations</Link>
-                <Link href="/compare">Compare rigs</Link>
-              </div>
-            </>
-          ) : (
-            <>
-              <p>
-                Name the telescope, modifiers, camera and observing site once.
-                Astrotools keeps them locally and places the complete profile in
-                a bookmarkable URL.
-              </p>
-              <Link href="/equipment">Specify equipment →</Link>
-            </>
-          )}
-        </article>
-        <aside className={styles.shortcuts}>
+        </div>
+      </section>
+      {rig && (
+        <dl className={styles.metrics}>
           <div>
-            <span>Your workspace</span>
-            <strong>
-              {shortcuts.length ? "Continue planning" : "Ready when you are"}
-            </strong>
+            <dt>Effective focal length</dt>
+            <dd>{rig.focal}</dd>
           </div>
-          {shortcuts.length ? (
-            <ul>
-              {shortcuts.map((item) => (
-                <li key={item!.slug}>
-                  <Link href={`/calculators/${item!.slug}`}>
-                    <AstroIcon kind={item!.icon} />
-                    <span>
-                      <strong>{item!.name}</strong>
-                      <small>
-                        {favourites.includes(item!.slug)
-                          ? "Favourite"
-                          : "Recent"}
-                      </small>
-                    </span>
-                    <i>→</i>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>
-              Favourite calculators and recently opened tools will appear here
-              for one-click return.
-            </p>
-          )}
-        </aside>
-      </div>
-    </section>
+          <div>
+            <dt>Aperture</dt>
+            <dd>{rig.aperture}</dd>
+          </div>
+          <div>
+            <dt>Pixel scale</dt>
+            <dd>{rig.pixelScale}</dd>
+          </div>
+          <div>
+            <dt>Sky brightness</dt>
+            <dd>{rig.site}</dd>
+          </div>
+        </dl>
+      )}
+      <Shortcuts />
+      <section className={styles.train} aria-labelledby="train-title">
+        <div>
+          <h2 id="train-title">
+            {rig ? "Imaging train" : "How your equipment fits together"}
+          </h2>
+          <p>
+            {rig
+              ? rig.frontFocus
+                ? frontFocusDescription[rig.frontFocus]
+                : "This example shows how light travels through a refractor. See My Equipment for your exact setup."
+              : "The telescope gathers light. A reducer or Barlow changes the focal length before the light reaches your camera."}
+          </p>
+          <Link
+            href={rig ? "/compare" : "/calculators/modifier-effects"}
+            prefetch={false}
+          >
+            {rig ? "Compare rigs" : "Explore optical modifiers"}
+            <UiIcon name="arrow" size={16} />
+          </Link>
+        </div>
+        <RigDiagram rig={rig} />
+      </section>
+    </div>
   );
 }

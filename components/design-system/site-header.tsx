@@ -1,33 +1,307 @@
+"use client";
+
 import Link from "next/link";
-
-import { ViewModeToggle } from "./view-mode-toggle";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  calculatorBySlug,
+  calculatorGroups,
+  calculatorRegistry,
+  type CalculatorGroup,
+} from "@/lib/calculator-registry";
+import { rememberCalculator } from "@/features/calculator-discovery/use-calculator-library";
 import { AstrotoolsLogo } from "./astrotools-logo";
+import { CalculatorIcon, GroupIcon } from "./calculator-icon";
+import { QuickSearch } from "./quick-search";
+import { UiIcon } from "./ui-icon";
+import { ViewModeToggle } from "./view-mode-toggle";
+import styles from "./site-header.module.css";
 
-interface SiteHeaderProps {
-  releaseLabel?: string;
+const workspaces = [
+  ["/", "Dashboard", "dashboard"],
+  ["/equipment", "My Equipment", "equipment"],
+  ["/compare", "Compare rigs", "compare"],
+  ["/calculations", "Calculation report", "report"],
+] as const;
+
+function Navigation({
+  pathname,
+  compact,
+  onGroup,
+  onNavigate,
+  initialGroup,
+}: {
+  pathname: string;
+  compact: boolean;
+  onGroup?: (group: CalculatorGroup) => void;
+  onNavigate?: () => void;
+  initialGroup?: CalculatorGroup | undefined;
+}) {
+  const active = calculatorBySlug(pathname.split("/calculators/")[1] ?? "");
+  const [expanded, setExpanded] = useState(initialGroup ?? active?.group);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Keep the open group reachable on short screens without scrolling the page.
+    const tools = list.current;
+    const nav = tools?.closest("nav");
+    if (!tools || !nav) return;
+    const target = tools.querySelector('[aria-current="page"]') ?? tools;
+    const overflow =
+      target.getBoundingClientRect().bottom -
+      nav.getBoundingClientRect().bottom;
+    if (overflow > 0)
+      nav.scrollTop += Math.min(
+        overflow,
+        tools.getBoundingClientRect().top -
+          nav.getBoundingClientRect().top -
+          48,
+      );
+  }, [expanded, compact]);
+  return (
+    <nav className={styles.navigation} aria-label="Workspace">
+      <div className={styles.section}>Workspace</div>
+      {workspaces.map(([url, label, icon]) => (
+        <Link
+          href={url}
+          key={url}
+          prefetch={false}
+          onNavigate={() => onNavigate?.()}
+          title={label}
+          aria-label={label}
+          aria-current={pathname === url ? "page" : undefined}
+        >
+          <UiIcon name={icon} />
+          <span>{label}</span>
+        </Link>
+      ))}
+      <div className={styles.section}>Calculators</div>
+      <Link
+        href="/find"
+        prefetch={false}
+        onNavigate={() => onNavigate?.()}
+        title="All calculators"
+        aria-label="All calculators"
+        aria-current={pathname === "/find" ? "page" : undefined}
+      >
+        <UiIcon name="calculator" />
+        <span>All calculators</span>
+        <span className={styles.count}>{calculatorRegistry.length}</span>
+      </Link>
+      {calculatorGroups.map((group) => {
+        const open = !compact && group === expanded;
+        return (
+          <div key={group} className={styles.group}>
+            <button
+              type="button"
+              aria-expanded={open}
+              title={group}
+              aria-label={group}
+              data-active={active?.group === group}
+              onClick={() => {
+                if (compact) onGroup?.(group);
+                else setExpanded(open ? undefined : group);
+              }}
+            >
+              <GroupIcon group={group} />
+              <span>{group}</span>
+              <UiIcon name="chevron" size={15} />
+            </button>
+            {open && (
+              <div className={styles.tools} ref={list}>
+                {calculatorRegistry
+                  .filter((item) => item.group === group)
+                  .map((item) => {
+                    const href = `/calculators/${item.slug}`;
+                    return (
+                      <Link
+                        key={item.slug}
+                        href={href}
+                        prefetch={false}
+                        onNavigate={() => onNavigate?.()}
+                        aria-current={href === pathname ? "page" : undefined}
+                      >
+                        <CalculatorIcon slug={item.slug} size={17} />
+                        {item.name}
+                      </Link>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
 }
 
-export function SiteHeader({ releaseLabel = "Release 01" }: SiteHeaderProps) {
+function Brand({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <header className="site-header">
-      <div className="site-header-inner">
-        <Link
-          className="brand"
-          href="/"
-          prefetch={false}
-          aria-label="Astrotools home"
+    <Link
+      className={styles.brand}
+      href="/"
+      prefetch={false}
+      aria-label="Astrotools home"
+      onNavigate={() => onNavigate?.()}
+    >
+      <AstrotoolsLogo />
+      <span>Astrotools</span>
+    </Link>
+  );
+}
+
+const tabletQuery = "(max-width: 1199px)";
+function subscribeToWidth(update: () => void) {
+  const media = matchMedia(tabletQuery);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const active = calculatorBySlug(pathname?.split("/calculators/")[1] ?? "");
+  const [collapsed, setCollapsed] = useState(false);
+  const tablet = useSyncExternalStore(
+    subscribeToWidth,
+    () => matchMedia(tabletQuery).matches,
+    () => false,
+  );
+  const [drawerGroup, setDrawerGroup] = useState<CalculatorGroup | null>();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const help = useRef<HTMLDialogElement>(null);
+  const compact = collapsed || tablet;
+
+  useEffect(() => {
+    if (active) rememberCalculator(active.slug);
+  }, [active]);
+
+  function openMenu(group?: CalculatorGroup) {
+    setDrawerGroup(group ?? null);
+    drawer.current?.showModal();
+  }
+  const closeMenu = () => drawer.current?.close();
+  const toggleLabel = compact ? "Expand sidebar" : "Collapse sidebar";
+  return (
+    <header className={styles.header} data-compact={compact}>
+      <div className={styles.sidebar}>
+        <Brand />
+        <Navigation
+          pathname={pathname}
+          key={pathname}
+          compact={compact}
+          initialGroup={active?.group}
+          onGroup={openMenu}
+        />
+        <button
+          className={styles.collapse}
+          type="button"
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          onClick={() =>
+            tablet ? openMenu(active?.group) : setCollapsed(!collapsed)
+          }
         >
-          <AstrotoolsLogo />
-          <span>Astrotools</span>
-        </Link>
-        <div className="site-header-actions">
-          <Link className="header-search-link" href="/find" prefetch={false}>
-            Find a calculation
-          </Link>
+          <UiIcon name="sidebar" />
+          <span>{toggleLabel}</span>
+        </button>
+      </div>
+
+      <div className={styles.toolbar}>
+        <button
+          className={styles.menu}
+          type="button"
+          aria-label="Open navigation"
+          aria-haspopup="dialog"
+          onClick={() => openMenu(active?.group)}
+        >
+          <UiIcon name="menu" size={23} />
+        </button>
+        <div className={styles.mobileBrand}>
+          <Brand />
+        </div>
+        <QuickSearch />
+        <div className={styles.actions}>
           <ViewModeToggle />
-          <span className="release-tag">{releaseLabel}</span>
+          <button
+            aria-label="Help and shortcuts"
+            aria-haspopup="dialog"
+            title="Help and shortcuts"
+            type="button"
+            onClick={() => help.current?.showModal()}
+          >
+            <UiIcon name="help" />
+          </button>
         </div>
       </div>
+
+      <dialog
+        ref={drawer}
+        onClose={() => setDrawerGroup(undefined)}
+        className={styles.drawer}
+        aria-label="Navigation"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) closeMenu();
+        }}
+      >
+        <div className={styles.drawerInner}>
+          <div className={styles.drawerTop}>
+            <Brand onNavigate={closeMenu} />
+            <button
+              type="button"
+              onClick={closeMenu}
+              aria-label="Close navigation"
+            >
+              <UiIcon name="close" />
+            </button>
+          </div>
+          {drawerGroup !== undefined && (
+            <Navigation
+              key={pathname}
+              pathname={pathname}
+              compact={false}
+              onNavigate={closeMenu}
+              initialGroup={drawerGroup ?? undefined}
+            />
+          )}
+        </div>
+      </dialog>
+      <dialog
+        className={styles.help}
+        ref={help}
+        aria-labelledby="workspace-help"
+      >
+        <div className={styles.drawerTop}>
+          <h2 id="workspace-help">Help and shortcuts</h2>
+          <button
+            type="button"
+            onClick={() => help.current?.close()}
+            aria-label="Close help"
+          >
+            <UiIcon name="close" />
+          </button>
+        </div>
+        <h3>Find a calculator</h3>
+        <p>
+          Press <kbd>Ctrl K</kbd> or <kbd>⌘ K</kbd> and type a question or
+          quantity. Use the arrow keys and Enter to open a result. Escape closes
+          the panel.
+        </p>
+        <h3>Reuse your equipment</h3>
+        <p>
+          Set up a rig in My Equipment to fill in compatible calculators. Open
+          Calculation report to review the results together or print a PDF.
+        </p>
+        <h3>Keep your tools handy</h3>
+        <p>
+          Select the star on a calculator card to add it to Favourites. Your
+          rig, favourites and recent calculators are saved in this browser when
+          local storage is available.
+        </p>
+        <h3>Change the view</h3>
+        <p>
+          Use the sun or moon in the toolbar to switch between dark Presentation
+          and light Academic views.
+        </p>
+      </dialog>
     </header>
   );
 }

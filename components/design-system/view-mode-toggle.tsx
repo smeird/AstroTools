@@ -2,6 +2,8 @@
 
 import { startTransition, useEffect, useState } from "react";
 
+import { UiIcon } from "./ui-icon";
+
 const VIEW_MODE_KEY = "astrotools.view-mode.v1";
 type ViewMode = "presentation" | "academic";
 
@@ -18,7 +20,7 @@ function applyMode(mode: ViewMode) {
     theme.dataset.astrotoolsViewMode = "true";
     document.head.append(theme);
   }
-  theme.content = mode === "academic" ? "#ffffff" : "#081019";
+  theme.content = mode === "academic" ? "#ffffff" : "#0c0e16";
 }
 
 export function ViewModeToggle() {
@@ -26,7 +28,10 @@ export function ViewModeToggle() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(VIEW_MODE_KEY);
+    let stored = null;
+    try {
+      stored = window.localStorage.getItem(VIEW_MODE_KEY);
+    } catch {}
     const restored: ViewMode =
       stored === "academic" ? "academic" : "presentation";
     applyMode(restored);
@@ -40,20 +45,27 @@ export function ViewModeToggle() {
     const next = mode === "academic" ? "presentation" : "academic";
     setMode(next);
     applyMode(next);
-    window.localStorage.setItem(VIEW_MODE_KEY, next);
+    try {
+      window.localStorage.setItem(VIEW_MODE_KEY, next);
+    } catch {}
   }
 
   return (
     <button
       aria-label={`Switch to ${mode === "academic" ? "presentation" : "academic"} view`}
       aria-pressed={mode === "academic"}
+      title={
+        mode === "academic"
+          ? "Switch to presentation view"
+          : "Switch to academic view"
+      }
       className="view-mode-toggle"
       data-loaded={loaded ? "true" : "false"}
       onClick={toggle}
       type="button"
     >
-      <span aria-hidden="true">{mode === "academic" ? "§" : "Aa"}</span>
-      {mode === "academic" ? "Academic" : "Presentation"}
+      <UiIcon name={mode === "academic" ? "sun" : "moon"} />
+      <span>{mode === "academic" ? "Academic" : "Presentation"}</span>
     </button>
   );
 }

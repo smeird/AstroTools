@@ -719,11 +719,20 @@ export function calculatorBySlug(slug: string) {
   return calculatorRegistry.find((calculator) => calculator.slug === slug);
 }
 
-export function searchCalculators(query: string) {
-  const normalizedQuery = query
+function normalizeSearch(query: string) {
+  return query
     .toLocaleLowerCase("en-GB")
     .replace(/[^a-z0-9µ²×]+/g, " ")
     .trim();
+}
+
+export function searchCalculators(query: string) {
+  const normalizedQuery = normalizeSearch(query);
+  const discipline = calculatorGroups.find(
+    (group) => normalizeSearch(group) === normalizedQuery,
+  );
+  if (discipline)
+    return calculatorRegistry.filter((item) => item.group === discipline);
   const stopWords = new Set([
     "a",
     "an",
@@ -735,6 +744,9 @@ export function searchCalculators(query: string) {
     "are",
     "do",
     "does",
+    "much",
+    "will",
+    "need",
     "i",
     "my",
     "should",
@@ -744,14 +756,13 @@ export function searchCalculators(query: string) {
     "of",
   ]);
   const terms = normalizedQuery
-    .trim()
     .split(/\s+/)
     .filter((term) => term && !stopWords.has(term));
   if (!terms.length) return calculatorRegistry;
   return calculatorRegistry
     .map((calculator) => {
+      const name = normalizeSearch(calculator.name);
       const primary = [
-        calculator.name,
         calculator.question,
         ...calculator.outputs.flatMap((output) => [
           output.name,
@@ -762,6 +773,7 @@ export function searchCalculators(query: string) {
         .join(" ")
         .toLowerCase();
       const secondary = [
+        calculator.group,
         calculator.summary,
         calculator.formula,
         calculator.formulaWords,
@@ -775,16 +787,17 @@ export function searchCalculators(query: string) {
       const keywordPhrase = calculator.keywords.some(
         (keyword) => keyword.toLowerCase() === normalizedQuery,
       );
-      const score =
-        terms.reduce(
-          (total, term) =>
-            total +
-            (primary.includes(term) ? 3 : secondary.includes(term) ? 1 : -100),
-          0,
-        ) + (keywordPhrase ? 5 : 0);
+      // A named tool should outrank a different tool that mentions its output.
+      let score = name === normalizedQuery ? 10 : keywordPhrase ? 5 : 0;
+      for (const term of terms) {
+        if (name.includes(term)) score += 5;
+        else if (primary.includes(term)) score += 3;
+        else if (secondary.includes(term)) score += 1;
+        else return { calculator, score: 0 };
+      }
       return { calculator, score };
     })
-    .filter(({ score }) => score > -90)
+    .filter(({ score }) => score > 0)
     .sort(
       (a, b) =>
         b.score - a.score || a.calculator.name.localeCompare(b.calculator.name),

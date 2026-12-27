@@ -28,10 +28,10 @@ test("calculator context and bookmark comparison are available", async ({
   page,
 }) => {
   await page.goto("/calculators/resolution-and-sampling");
-  await expect(page.getByText("Browse all 23 calculators")).toBeVisible();
   await expect(
-    page.getByText("About this calculation: inputs, formula and confidence"),
+    page.getByRole("heading", { level: 1, name: "Resolution & Sampling" }),
   ).toBeVisible();
+  await expect(page.getByText("About this calculation")).toBeVisible();
   await page.goto("/compare");
   await page
     .getByLabel("First equipment bookmark")

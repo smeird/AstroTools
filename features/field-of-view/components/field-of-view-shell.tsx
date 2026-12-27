@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import type { FieldOfViewShareNotice } from "../schemas/shareable-state";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 
 import type { SelectedOptics } from "@/components/diagrams/selected-optics";
@@ -29,32 +27,9 @@ export function FieldOfViewShell({
 }: FieldOfViewShellProps) {
   return (
     <>
-      <section className={styles.intro} aria-labelledby="lab-title">
-        <div>
-          <Link className={styles.breadcrumb} href="/" prefetch={false}>
-            ← All calculators
-          </Link>
-          <CalculatorNavigation active="field-of-view" />
-          <p className="eyebrow">Field of View Lab</p>
-          <h1 className={styles.title} id="lab-title">
-            Frame the sky with confidence.
-          </h1>
-          <p className={styles.lede}>
-            Explore exact field geometry and see how image scale compares with
-            your local seeing. Results update here in the browser.
-          </p>
-        </div>
-        <p className={styles.introNote}>
-          Catalogue presets are sourced from MySQL and copied into local
-          calculator state. Ordinary control changes never wait for the network;
-          target illustrations are scaled from catalogue angles but remain
-          visual guides rather than calibrated sky-survey imagery.
-        </p>
-      </section>
-
       <CalculatorExplainer
         slug="field-of-view"
-        guidance="Focal length controls the angular field; aperture affects focal ratio and sampling context but does not independently change field of view. Display zoom changes only the drawing."
+        guidance="Use effective focal length for framing. Aperture affects the focal ratio. Zoom changes only the drawing."
       />
       <CalculatorLineDiagram kind="field-of-view" current={optics} />
 
@@ -73,7 +48,7 @@ export function FieldOfViewShell({
         </aside>
       ) : null}
 
-      <div className={styles.workspace}>
+      <div className={styles.workspace} id="calculator-workspace" tabIndex={-1}>
         <div className={styles.controls}>{controls}</div>
         <div className={styles.workspaceMain}>
           <div className={styles.summary}>{summary}</div>

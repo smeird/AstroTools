@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 
+import { SiteHeader } from "@/components/design-system/site-header";
+import { SiteFooter } from "@/components/design-system/site-footer";
+import { SkipLink } from "@/components/design-system/skip-link";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: "dark light",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#081019" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0e16" },
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
   ],
 };
@@ -33,7 +36,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-GB" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <SkipLink />
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   );
 }

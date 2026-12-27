@@ -1,23 +1,11 @@
 .page {
-  padding: var(--space-6) 1.5rem;
+  container-type: inline-size;
 }
-.intro {
-  max-width: 68rem;
-  margin-bottom: var(--space-5);
-}
-.intro h1,
-.panel h2,
 .equation h3 {
   margin: 0;
   font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: 600;
 }
-.intro h1 {
-  margin-top: var(--space-2);
-  font-size: clamp(2.75rem, 6vw, 5rem);
-  line-height: 0.98;
-}
-.lede,
 .panelHeader p,
 .note,
 .equation p {
@@ -32,16 +20,18 @@
 }
 .panel {
   min-width: 0;
-  padding: var(--space-5);
+  padding: var(--space-4);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-panel);
   background: var(--color-surface-panel);
 }
+.panel h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
 .panelHeader {
   margin-bottom: var(--space-4);
-}
-.panelHeader h2 {
-  font-size: clamp(1.8rem, 3vw, 2.8rem);
 }
 .panelHeader p {
   margin: var(--space-2) 0 0;
@@ -141,22 +131,14 @@
   white-space: nowrap;
   border: 0;
 }
-.backLink {
-  display: inline-flex;
-  min-height: var(--control-min-size);
-  align-items: center;
-  color: var(--color-text-soft);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-small);
-}
 @media (prefers-reduced-motion: reduce) {
   .sensorPlane {
     transition: none;
   }
 }
-@media (max-width: 900px) {
+@container (max-width: 54rem) {
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 520px) {
@@ -166,8 +148,5 @@
   .inputGrid,
   .results {
     grid-template-columns: 1fr;
-  }
-  .panel {
-    padding: var(--space-4);
   }
 }

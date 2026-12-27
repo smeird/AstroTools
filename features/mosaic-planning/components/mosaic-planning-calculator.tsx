@@ -1,8 +1,6 @@
 "use client";
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -84,21 +82,9 @@ export function MosaicPlanningCalculator() {
     setValues((current) => ({ ...current, [field]: value }));
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="mosaic-planning" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Mosaic Planning</p>
-        <h1>Cover the target without leaving seams.</h1>
-        <p className={styles.lede}>
-          Use the complete optical train and sensor to turn a target’s angular
-          size into an overlapping panel grid and integration budget.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="mosaic-planning"
-        guidance="The saved focal length and sensor dimensions set each panel's exact field. Target extent, overlap and integration per panel remain specific to this mosaic."
+        guidance="Set the target size, overlap and integration time per panel for this mosaic."
       />
       <CalculatorLineDiagram kind="mosaic-planning" />
       <EquipmentInheritanceNotice
@@ -109,7 +95,7 @@ export function MosaicPlanningCalculator() {
         ]}
         equipmentLabel={equipmentLabel}
       />
-      <div className={styles.workspace}>
+      <div className={styles.workspace} id="calculator-workspace" tabIndex={-1}>
         <section className={styles.panel} aria-labelledby="mosaic-inputs">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>

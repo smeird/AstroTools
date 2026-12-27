@@ -10,13 +10,11 @@ describe("field of view page", () => {
   it("uses page landmarks and introduces the calculator shell", () => {
     render(<FieldOfViewPageView catalogue={fieldOfViewCatalogueFixture} />);
 
-    expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
-    expect(screen.getByRole("contentinfo")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Frame the sky with confidence.",
+        name: "Field of View",
       }),
     ).toBeInTheDocument();
   });

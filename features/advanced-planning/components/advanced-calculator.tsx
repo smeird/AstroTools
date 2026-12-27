@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, startTransition, useEffect, useMemo, useState } from "react";
 
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { NumericInput } from "@/components/design-system/numeric-input";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
@@ -205,25 +203,13 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
 
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active={kind} />
-      <header className={styles.intro}>
-        <p className="eyebrow">{definition.eyebrow}</p>
-        <h1>{definition.title}</h1>
-        <p className={styles.lede}>{definition.lede}</p>
-      </header>
-      <CalculatorExplainer
-        slug={kind}
-        guidance={`Change a value and the result updates immediately. ${definition.note}`}
-      />
+      <CalculatorExplainer slug={kind} guidance={definition.note} />
       <CalculatorLineDiagram kind={kind} />
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}
         equipmentLabel={rigLabel}
       />
-      <div className={styles.workspace}>
+      <div className={styles.workspace} id="calculator-workspace" tabIndex={-1}>
         <section className={styles.panel} aria-labelledby={`${kind}-inputs`}>
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>

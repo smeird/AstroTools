@@ -1,11 +1,34 @@
+import { useId } from "react";
+
 export function AstrotoolsLogo() {
+  const gradient = useId();
   return (
-    <span className="astrotools-logo" aria-hidden="true">
-      <svg viewBox="0 0 48 32">
-        <path d="M3 25 13 7l8 18M7 18h11M24 8h21M34 8v17" />
-        <circle cx="34" cy="17" r="4" />
-        <path d="M34 11V5M34 29v-6M28 17h-5M45 17h-5" />
-      </svg>
-    </span>
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradient} x2="1" y2="1">
+          <stop stopColor="#c5bdff" />
+          <stop offset="1" stopColor="#7051f1" />
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-32 20 20)">
+        <circle cx="20" cy="20" r="13.2" fill={`url(#${gradient})`} />
+        <path
+          d="M7 16C-3 19-3 24 20 24S43 19 33 16"
+          stroke="var(--sidebar)"
+          strokeWidth="5"
+          fill="none"
+        />
+        <path
+          d="M9 14C-5 16-3 23 20 23S45 16 31 14"
+          stroke="var(--color-accent)"
+          strokeWidth="2.6"
+          fill="none"
+        />
+      </g>
+      <path
+        d="M33 0q.5 5 5 5-4.5.5-5 5-.5-4.5-5-5 4.5-.5 5-5"
+        fill="var(--color-accent)"
+      />
+    </svg>
   );
 }

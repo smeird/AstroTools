@@ -1,9 +1,22 @@
 # Astrotools
 
-Astrotools is a production astrophotography planning application. Release 1 will
-answer how much sky a telescope and camera capture, whether a target fits, what
-image scale the setup produces, and how that sampling compares with stated
-seeing.
+Astrotools brings 23 astrophotography calculators into one planning workspace.
+Start with **My Equipment** to reuse your telescope, camera and accessories, or
+open a calculator directly from one of the six groups in the sidebar. On small
+screens, open the menu at the top left.
+
+- **Dashboard** shows your saved rig and shortcuts to favourite and recent
+  tools.
+- **All calculators** lets you filter by discipline, search by result and browse
+  the quantity index. Press **Ctrl+K** or **⌘K** on any page for quick search.
+- **Compare rigs** puts two equipment bookmarks side by side.
+- **Calculation report** brings the results for your current setup together and
+  provides an ordered PDF through the browser print dialog.
+
+See [the design system](docs/design-system.md) for the responsive layout,
+keyboard controls and local preferences.
+
+## Original release foundation
 
 Work Package 0 establishes the reviewed application foundation, Work Package 1
 adds the framework-free field-of-view and image-sampling engine, and Work

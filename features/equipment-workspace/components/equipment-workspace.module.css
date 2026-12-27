@@ -1,95 +1,86 @@
 .page {
-  padding: var(--space-6) 1.5rem;
+  container-type: inline-size;
 }
 .intro {
-  max-width: 76rem;
   margin-bottom: var(--space-5);
 }
-.intro h1,
-.overview h2,
-.card h3 {
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.heading h1,
+.trainSummary h2 {
   margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 400;
 }
-.intro h1 {
-  margin-top: var(--space-2);
-  font-size: clamp(2.8rem, 6vw, 5.3rem);
-  line-height: 0.98;
-}
-.lede,
-.overviewHeader p,
-.card p,
-.card span {
+.heading p {
+  margin: var(--space-1) 0 0;
   color: var(--color-text-soft);
-  line-height: 1.55;
+  line-height: 1.5;
 }
-.rigNameField {
+.profile,
+.trainSummary {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+}
+.profile {
   display: grid;
-  max-width: 34rem;
-  margin-top: var(--space-4);
-  gap: 0.35rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-5);
+  align-items: start;
 }
-.rigNameField span {
-  font-weight: 700;
+.profile label {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+  font-weight: 600;
 }
-.rigNameField input {
+.profile input,
+.profile select {
+  width: 100%;
+  min-width: 0;
   min-height: var(--control-min-size);
   padding: 0.7rem 0.85rem;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-control);
   border-radius: var(--radius-control);
   background: var(--color-surface-input);
   color: var(--color-text);
   font: inherit;
+  font-weight: 400;
 }
-.rigNameField input:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
-}
-.rigNameField small {
+.profile small {
   color: var(--color-text-muted);
+  font-weight: 400;
+  line-height: 1.45;
 }
 .siteFields {
   display: grid;
-  max-width: 46rem;
-  margin: var(--space-4) 0 0;
+  min-width: 0;
+  margin: 0;
   padding: 0;
-  grid-template-columns: repeat(2, minmax(12rem, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 0.4rem var(--space-3);
   border: 0;
 }
 .siteFields legend {
-  margin-bottom: var(--space-2);
-  font-weight: 700;
-}
-.siteFields label {
-  display: grid;
-  gap: 0.35rem;
-  font-weight: 700;
-}
-.siteFields select,
-.siteFields input {
-  min-height: var(--control-min-size);
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-input);
-  color: var(--color-text);
-  font: inherit;
-}
-.siteFields select:focus-visible,
-.siteFields input:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .siteFields small {
   grid-column: 1 / -1;
-  color: var(--color-text-muted);
-  line-height: 1.45;
 }
 .inputWithUnit {
   display: grid;
-  grid-template-columns: minmax(8rem, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
 }
@@ -99,35 +90,30 @@
   font-size: var(--font-size-small);
   font-weight: 400;
 }
-@media (max-width: 620px) {
-  .siteFields {
-    grid-template-columns: 1fr;
-  }
-  .siteFields small {
-    grid-column: auto;
-  }
-}
 .copyButton {
   min-height: var(--control-min-size);
-  margin-top: var(--space-3);
   padding: 0.7rem 1rem;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-border-control);
   border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-surface);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
   font: inherit;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
+.copyButton:hover {
+  border-color: var(--color-accent);
+}
 .copyStatus {
-  min-height: 1.5rem;
-  margin: var(--space-2) 0 0;
   color: var(--color-signal);
+}
+.copyStatus:empty {
+  margin: 0;
 }
 .notice {
   padding: var(--space-3);
   border-left: 3px solid var(--color-signal);
-  background: rgba(114, 229, 210, 0.08);
+  background: var(--color-surface-raised);
   color: var(--color-text-soft);
 }
 .workspace {
@@ -137,32 +123,25 @@
   align-items: start;
 }
 .configuration,
-.overview,
 .trainSummary {
   min-width: 0;
 }
 .trainSummary {
   position: sticky;
-  top: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface-panel);
+  top: calc(var(--site-header-height) + 1rem);
 }
 .trainSummary h2 {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  font-weight: 400;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 .trainSummary dl {
   display: grid;
-  margin: var(--space-4) 0;
+  margin: var(--space-3) 0;
   gap: var(--space-2);
 }
 .trainSummary dl div {
   display: grid;
-  grid-template-columns: minmax(10rem, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-3);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--color-border-subtle);
@@ -177,105 +156,17 @@
 .calculationsLink {
   display: inline-flex;
   min-height: var(--control-min-size);
+  margin-top: var(--space-3);
   align-items: center;
   color: var(--color-accent);
-  font-weight: 700;
+  font-weight: 600;
+  text-decoration: none;
 }
-.overview {
-  position: sticky;
-  top: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface-panel);
-}
-.overviewHeader {
-  margin-bottom: var(--space-4);
-}
-.overview h2 {
-  font-size: clamp(1.9rem, 3vw, 2.8rem);
-}
-.overviewHeader p {
-  margin: var(--space-2) 0 0;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-.card {
-  display: flex;
-  min-width: 0;
-  min-height: 14rem;
-  padding: var(--space-4);
-  flex-direction: column;
-  gap: var(--space-2);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-input);
-}
-.card h3 {
-  font-size: 1.55rem;
-}
-.card p,
-.card span {
-  margin: 0;
-  font-size: var(--font-size-small);
-}
-.card strong {
-  display: block;
-  color: var(--color-text);
-  font-family: var(--font-heading);
-  font-size: clamp(1.35rem, 2.5vw, 2rem);
-  font-weight: 400;
-}
-.card a {
-  display: inline-flex;
-  min-height: var(--control-min-size);
-  margin-top: auto;
-  align-items: center;
-  color: var(--color-accent);
-  font-weight: 700;
-}
-.kind {
-  color: var(--color-signal) !important;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-meta) !important;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-.backLink {
-  display: inline-flex;
-  min-height: var(--control-min-size);
-  align-items: center;
-  color: var(--color-text-soft);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-small);
-}
-@media (max-width: 1100px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
-  .overview {
-    position: static;
-    grid-row: 1;
-  }
-  .trainSummary {
-    position: static;
-    grid-row: 1;
-  }
+.calculationsLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-:global(html[data-view-mode="academic"]) .page {
-  padding-top: var(--space-3);
-}
-:global(html[data-view-mode="academic"]) .intro {
-  max-width: none;
-  margin-bottom: var(--space-3);
-}
-:global(html[data-view-mode="academic"]) .intro h1 {
-  font-size: clamp(2rem, 4vw, 3.25rem);
-}
 :global(html[data-view-mode="academic"]) .workspace {
   grid-template-columns: minmax(30rem, 1.45fr) minmax(20rem, 0.55fr);
   gap: var(--space-3);
@@ -283,19 +174,30 @@
 :global(html[data-view-mode="academic"]) .trainSummary {
   padding: var(--space-3);
 }
-@media (max-width: 1100px) {
+@container (max-width: 54rem) {
+  .profile,
+  .workspace,
   :global(html[data-view-mode="academic"]) .workspace {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .trainSummary {
+    position: static;
+    grid-row: 1;
+  }
+}
+@container (max-width: 32rem) {
+  .siteFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 23rem) {
+  .trainSummary dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
   }
 }
 @media (max-width: 600px) {
   .page {
     padding: var(--space-4) 1rem;
-  }
-  .cards {
-    grid-template-columns: 1fr;
-  }
-  .overview {
-    padding: var(--space-4);
   }
 }

@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { calculatorBySlug } from "@/lib/calculator-registry";
+
 import {
   advancedCalculatorDefinitions,
   type AdvancedCalculatorKind,
@@ -20,16 +22,22 @@ describe("advanced calculator pages", () => {
       const definition = advancedCalculatorDefinitions[kind];
       const { container } = render(<AdvancedCalculator kind={kind} />);
       expect(
-        screen.getByRole("heading", { level: 1, name: definition.title }),
+        screen.getByRole("heading", {
+          level: 1,
+          name: calculatorBySlug(kind)!.name,
+        }),
       ).toBeInTheDocument();
+      const target = screen
+        .getByRole("link", { name: "Jump to inputs" })
+        .getAttribute("href");
+      expect(container.querySelector(target!)).toContainElement(
+        screen.getByLabelText(definition.fields[0]!.label),
+      );
       expect(
         screen.getByRole("heading", { name: "Governing equation" }),
       ).toBeInTheDocument();
       expect(
         container.querySelector(`[data-calculator-diagram="${kind}"]`),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByLabelText(definition.fields[0]!.label),
       ).toBeInTheDocument();
       expect(container.querySelector(`#${kind}-results`)).toHaveTextContent(
         definition.resultTitle,

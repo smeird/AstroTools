@@ -1,34 +1,19 @@
 .page {
-  padding: var(--space-6) 1.5rem;
-}
-.backLink {
-  display: inline-flex;
-  min-height: var(--control-min-size);
-  align-items: center;
-  color: var(--color-text-soft);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-small);
+  container-type: inline-size;
 }
 .intro {
   display: flex;
-  max-width: 72rem;
   margin-bottom: var(--space-5);
   gap: var(--space-4);
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
 }
+.intro p,
 .intro h1,
 .train h2,
 .section h2,
 .empty h2 {
   margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 400;
-}
-.intro h1 {
-  margin-top: var(--space-2);
-  font-size: clamp(2.8rem, 6vw, 5.3rem);
-  line-height: 0.98;
 }
 .intro p,
 .train dt,
@@ -75,12 +60,13 @@
 }
 .train dl div {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: var(--space-2);
   border-bottom: 1px solid var(--color-border-subtle);
 }
 .train dd {
   margin: 0;
+  text-align: right;
   font-family: var(--font-mono);
 }
 .train a,
@@ -117,9 +103,6 @@
   font-size: var(--font-size-meta);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.section h2 {
-  font-size: 1.65rem;
 }
 .tableRegion {
   max-width: 100%;
@@ -162,11 +145,7 @@
   padding-top: var(--space-2);
 }
 :global(html[data-view-mode="academic"]) .intro {
-  max-width: none;
   margin-bottom: var(--space-2);
-}
-:global(html[data-view-mode="academic"]) .intro h1 {
-  font-size: 2.35rem;
 }
 :global(html[data-view-mode="academic"]) .intro p {
   margin: 0.35rem 0;
@@ -189,6 +168,7 @@
   font-size: 0.68rem;
 }
 :global(html[data-view-mode="academic"]) .train dd {
+  text-align: left;
   font-size: 0.78rem;
 }
 :global(html[data-view-mode="academic"]) .sheet {
@@ -207,7 +187,7 @@
   font-size: 1.1rem;
 }
 :global(html[data-view-mode="academic"]) .section a {
-  min-height: 2.25rem;
+  min-height: var(--control-min-size);
   font-size: 0.72rem;
 }
 :global(html[data-view-mode="academic"]) .section table {
@@ -223,7 +203,7 @@
   font-size: 0.72rem;
   line-height: 1.3;
 }
-@media (max-width: 1200px) {
+@container (max-width: 75rem) {
   .sheet,
   :global(html[data-view-mode="academic"]) .sheet {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -263,6 +243,7 @@
     margin: 10mm;
   }
   .page {
+    container-type: normal;
     padding: 0;
   }
   .screenOnly {
@@ -375,7 +356,6 @@
   .reportMethod p {
     max-width: 210mm;
   }
-  .backLink,
   .exportButton {
     display: none;
   }

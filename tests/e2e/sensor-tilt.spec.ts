@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-navigation";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -9,7 +10,7 @@ test("sensor tilt updates locally and remains keyboard operable", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Turn focus differences into a correction.",
+      name: "Sensor Tilt",
     }),
   ).toBeVisible();
   const combinedTilt = page
@@ -25,12 +26,13 @@ test("sensor tilt updates locally and remains keyboard operable", async ({
     "36",
   );
 
-  await page.getByText("Browse all 23 calculators").click();
+  await openWorkspace(page, "Optics & framing");
   await page.getByRole("link", { name: "Reducer & Barlow" }).focus();
   await expect(
     page.getByRole("link", { name: "Reducer & Barlow" }),
   ).toBeFocused();
 
+  await page.keyboard.press("Escape");
   const scan = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

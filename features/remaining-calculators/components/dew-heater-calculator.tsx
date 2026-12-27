@@ -1,8 +1,6 @@
 "use client";
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -95,28 +93,16 @@ export function DewHeaterCalculator() {
   ];
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="dew-heater" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Dew Point &amp; Heater Power</p>
-        <h1>Stay above the dew point without overheating.</h1>
-        <p className={styles.lede}>
-          Estimate dew point, safety margin and first-order heater demand from
-          local conditions and heater-band geometry.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="dew-heater"
-        guidance="The saved aperture supplies the optic diameter. Ambient conditions, heater-band width, efficiency and heat-loss assumptions must match the actual night and installation."
+        guidance="Match the weather, heater band width and efficiency to your observing conditions and equipment."
       />
       <CalculatorLineDiagram kind="dew-heater" />
       <EquipmentInheritanceNotice
         appliedFields={["optic diameter from telescope aperture"]}
         equipmentLabel={equipmentLabel}
       />
-      <div className={styles.workspace}>
+      <div className={styles.workspace} id="calculator-workspace" tabIndex={-1}>
         <section className={styles.panel} aria-labelledby="dew-inputs">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>

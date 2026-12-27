@@ -5,20 +5,17 @@ test("a visitor can start the equipment-first journey from the homepage", async 
 }) => {
   const response = await page.goto("/");
   expect(response?.headers()["x-powered-by"]).toBeUndefined();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "One equipment profile.Every calculation.",
-  );
-  await expect(page.getByText("Search all 23 calculators")).toBeVisible();
-  await page.locator("summary").filter({ hasText: "Optics & framing" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
+  await expect(page.getByText("View all 23 calculators")).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^Field of View/ }),
   ).toHaveAttribute("href", "/calculators/field-of-view");
-  await page.getByRole("link", { name: "Create my equipment profile" }).click();
+  await page.getByRole("link", { name: "Set up equipment" }).click();
   await expect(page).toHaveURL((url) => url.pathname === "/equipment");
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "One setup. Complete equipment context.",
+      name: "My Equipment",
     }),
   ).toBeVisible();
 });
@@ -37,7 +34,7 @@ test("the primary journey is keyboard operable", async ({
   await expect(page.getByRole("main")).toBeFocused();
   await page.keyboard.press(focusNext);
   await expect(
-    page.getByRole("link", { name: "Create my equipment profile" }),
+    page.getByRole("link", { name: "Set up equipment" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL((url) => url.pathname === "/equipment");
@@ -50,7 +47,7 @@ test("primary links meet the minimum pointer target height", async ({
   for (const name of [
     "Skip to main content",
     "Astrotools home",
-    "Create my equipment profile",
+    "Set up equipment",
   ]) {
     const box = await page.getByRole("link", { name }).boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(44);
@@ -77,7 +74,7 @@ test("a returning visitor sees their saved rig and planning shortcuts", async ({
     page.getByRole("link", { name: /Resolution & Sampling/ }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Open my saved rig" }),
+    page.getByRole("link", { name: "Edit equipment" }),
   ).toHaveAttribute("href", /\/equipment\?.*n=Garden\+Rig/);
 });
 

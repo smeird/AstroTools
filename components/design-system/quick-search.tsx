@@ -1,0 +1,135 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { searchCalculators } from "@/lib/calculator-registry";
+import { CalculatorIcon } from "./calculator-icon";
+import { UiIcon } from "./ui-icon";
+import styles from "./site-header.module.css";
+
+export function QuickSearch() {
+  const modal = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const matches = searchCalculators(query);
+
+  function openSearch() {
+    modal.current?.showModal();
+    input.current?.focus();
+  }
+  const close = () => modal.current?.close();
+
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "k" &&
+        !event.altKey &&
+        !event.shiftKey &&
+        !document.querySelector("dialog[open]")
+      ) {
+        event.preventDefault();
+        openSearch();
+      }
+    }
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, []);
+
+  return (
+    <>
+      <button
+        className={styles.search}
+        type="button"
+        onClick={openSearch}
+        aria-haspopup="dialog"
+        aria-label="Search calculators"
+        aria-keyshortcuts="Control+k Meta+k"
+      >
+        <UiIcon name="search" />
+        <span>Search calculators…</span>
+        <kbd>⌘ K</kbd>
+      </button>
+      <dialog
+        ref={modal}
+        className={styles.searchPanel}
+        aria-label="Search calculators"
+        onClose={() => setQuery("")}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            close();
+            return;
+          }
+          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          const links = Array.from(
+            results.current?.querySelectorAll("a") ?? [],
+          );
+          const index = links.findIndex(
+            (link) => link === document.activeElement,
+          );
+          if (index < 0 && event.target !== input.current) return;
+          event.preventDefault();
+          const next =
+            event.key === "ArrowDown"
+              ? index + 1
+              : index === -1
+                ? links.length - 1
+                : index - 1;
+          (links[next] ?? input.current)?.focus();
+        }}
+      >
+        <div className={styles.searchInput}>
+          <UiIcon name="search" />
+          <input
+            ref={input}
+            type="search"
+            value={query}
+            aria-label="Calculator or quantity"
+            placeholder="Search by name, result or question"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              results.current?.scrollTo(0, 0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter")
+                results.current?.querySelector("a")?.click();
+            }}
+          />
+          <button type="button" onClick={close} aria-label="Close search">
+            <UiIcon name="close" />
+          </button>
+        </div>
+        <div className={styles.matches} ref={results}>
+          <p role="status">
+            {matches.length
+              ? `${matches.length} ${matches.length === 1 ? "calculator" : "calculators"}`
+              : "No matches. Try a term like pixel scale or exposure."}
+          </p>
+          {matches.map((item) => (
+            <Link
+              key={item.slug}
+              href={`/calculators/${item.slug}`}
+              prefetch={false}
+              onNavigate={close}
+            >
+              <CalculatorIcon slug={item.slug} />
+              <span>
+                {item.name}
+                <small>{item.question}</small>
+              </span>
+              <UiIcon name="arrow" size={17} />
+            </Link>
+          ))}
+        </div>
+        <Link href="/find#quantities" prefetch={false} onNavigate={close}>
+          Browse the quantity index <UiIcon name="arrow" size={16} />
+        </Link>
+      </dialog>
+    </>
+  );
+}

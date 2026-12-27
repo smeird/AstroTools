@@ -1,23 +1,41 @@
 # Design system
 
-Work Package 2 establishes the first production visual and interaction layer. It
-deliberately contains only primitives proven by the Field of View Lab; a generic
-calculator registry or second-calculator abstraction is deferred until another
-calculator requires one.
+## Planning workspace
+
+The root layout owns the skip link, header, workspace navigation and footer.
+Every route keeps its own main landmark and heading. The sidebar separates
+equipment and reports from the six disciplines in `lib/calculator-registry.ts`.
+A group opens in place and the active calculator is marked with
+`aria-current="page"`. The calculator and group icons live in
+`components/design-system/calculator-icon.tsx`. They are decorative and the
+links and buttons have accessible names.
+
+- From 1200 CSS pixels, users can collapse the labelled sidebar to icons.
+- At 961–1199 CSS pixels, the icon rail opens a drawer for a selected group.
+- Up to 960 CSS pixels, the menu button opens the same navigation in a modal
+  drawer. The document remains stationary while the drawer scrolls.
+- The toolbar search accepts a name, quantity, question or discipline. Open it
+  with Ctrl+K or ⌘K. Arrow keys move between results, Enter selects a tool and
+  Escape returns to the previous control. Search uses the local registry. Exact
+  names rank first. The full directory at `/find` also has a discipline filter
+  and a linked quantity index.
+- On `/`, Essentials contains one tool per discipline. The dashboard prefers
+  Favourites when present, then Recent, then Essentials. A star on any tool
+  page, dashboard card or directory card changes the same saved list. The
+  browser stores known calculator slugs under
+  `astrotools.favourite-calculators.v1` and `astrotools.recent-calculators.v1`.
+  The six most recently visited calculators are kept in visit order, without
+  duplicates. Neither list is added to shared URLs.
+- The saved rig summary uses effective focal length and binned pixel size from
+  the equipment bookmark. The dashboard clock uses UTC. The decorative
+  observatory landscape is original local SVG artwork, separate from the
+  calculated framing and technical diagrams.
 
 ## Visual language
 
-The system retains the demonstrator's observatory-dark surfaces, off-white
-editorial typography, cyan measurement signals, and chartreuse decision accent.
-All production values are named tokens in `app/globals.css`:
-
-- semantic colours distinguish text, surfaces, interactive borders, focus,
-  signals, and errors;
-- body, editorial heading, and technical monospace font stacks have explicit
-  roles;
-- spacing, radius, minimum control size, and overlay shadow values are shared;
-- the minimum interactive target is 44 by 44 CSS pixels;
-- the decorative low-contrast border is never the sole boundary of an input.
+Presentation view uses dark navy surfaces, a violet selection accent and cyan
+measurement signals. The component palette, focus ring, layout dimensions and
+control sizes are defined in `app/globals.css`.
 
 CSS modules own component and feature styles. The small set of global classes is
 limited to tokens, shared site chrome, homepage composition, and cross-cutting
@@ -67,9 +85,13 @@ calculation results, target geometry, and image sampling remain untouched.
 
 ## Responsive shell
 
-At desktop widths, a fixed control rail sits beside the primary result,
-visualisation, and detailed results. Below 900 CSS pixels the same DOM becomes a
-single column in this reading order:
+Calculator headings use the registry name. **Jump to inputs** moves focus past
+the explanation and figure to the interactive workspace. **About this
+calculation** gives the formula, confidence, input sources and related tools.
+
+Field of View places its controls next to results when the available content
+width exceeds 54rem. At narrower widths the same DOM becomes a single column in
+this reading order.
 
 1. controls;
 2. compact primary result;
@@ -184,28 +206,11 @@ status, while display-only zoom leaves that message unchanged.
 
 ## Presentation and Academic typography
 
-Presentation view retains the editorial Georgia heading face and broad Arial
-body text. Academic view switches the complete interface to a locally available,
-normally proportioned technical sans-serif stack (`Aptos`, `Segoe UI`, then
-Arial). Density comes from layout, sizing and spacing rather than a distorted or
-overly narrow face. No webfont request, tracking service or layout-blocking
-download is introduced. Headings gain a firmer technical weight while controls,
-tables and ordinary text use the same readable family.
+Presentation view uses the system sans-serif family for headings and body text.
+Academic view uses a compact Aptos, Segoe UI and Arial stack, white surfaces,
+dark ink, teal measurements and violet selections. Both modes keep technical
+values in a monospace family. There are no external font requests.
 
-Academic view also changes the semantic colour tokens to a paper palette: white
-surfaces, near-black ink, grey rules, dark teal measurements and a muted olive
-decision accent. Panels lose decorative dark fills and shadows, while controls,
-equations, diagrams and status treatments retain their boundaries and meaning at
-WCAG AA contrast. Presentation view continues to use the original
-observatory-dark palette.
-
-All component surfaces, including the imaging-train diagram and Field of View
-framing controls, use semantic surface tokens. The view toggle also updates the
-document colour scheme, browser theme colour and its accessible action label so
-browser chrome and assistive technology describe the active mode correctly.
-
-The current homepage reflects the equipment-first product architecture. Its two
-primary routes are the named equipment workspace and consolidated calculation
-dossier. The rig-flow figure explains shared context, the workflow explains
-bookmark-to-PDF use, and a semantic grouped index links all twenty-three
-specialist calculators without reverting to a tall unstructured action list.
+The view toggle updates the document colour scheme, browser theme colour and
+accessible action label. Switching modes leaves the canonical inputs, results
+and shared URLs unchanged. Printed reports omit the sidebar and toolbar.
