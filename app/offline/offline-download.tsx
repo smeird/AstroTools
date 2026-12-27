@@ -163,7 +163,7 @@ export function OfflineDownload() {
                 ? "Updating offline copy…"
                 : updated
                   ? "Ready offline"
-                  : "Download the workspace"}
+                  : "Offline download"}
         </h2>
         {state === "unsupported" ? (
           <p>
@@ -183,14 +183,29 @@ export function OfflineDownload() {
       {state === "saving" && (
         <progress value={progress} max={100} aria-label="Download progress" />
       )}
-      {state === "idle" && (
+      {(state === "idle" || state === "checking") && (
         <div className={styles.actions}>
-          <button type="button" onClick={save}>
-            {updated ? "Refresh download" : "Download for offline use"}
+          <button
+            type="button"
+            disabled={state === "checking"}
+            aria-label={
+              updated ? "Refresh download" : "Download for offline use"
+            }
+            onClick={save}
+          >
+            {updated ? (
+              <>
+                Refresh<span> download</span>
+              </>
+            ) : (
+              <>
+                Download<span> for offline use</span>
+              </>
+            )}
           </button>
           {updated && (
-            <button type="button" onClick={remove}>
-              Remove download
+            <button type="button" aria-label="Remove download" onClick={remove}>
+              Remove<span> download</span>
             </button>
           )}
         </div>

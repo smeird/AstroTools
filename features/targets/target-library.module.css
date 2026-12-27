@@ -185,6 +185,10 @@
 .preview figcaption span:last-child {
   color: var(--signal);
 }
+.verdict span {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
 .verdict strong {
   font-size: 1.03rem;
 }

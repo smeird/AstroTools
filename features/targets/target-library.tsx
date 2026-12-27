@@ -204,8 +204,7 @@ function Preview({
       <div className={styles.verdict}>
         <strong>{fit}</strong>
         <span>
-          {train ? train.rigName || train.telescopeLabel : "Example rig"} ·{" "}
-          {train?.effectiveFocalLengthMm ?? 600} mm
+          {`${train ? train.rigName || train.telescopeLabel : "Example rig"} · ${train?.effectiveFocalLengthMm ?? 600} mm`}
         </span>
       </div>
     </>

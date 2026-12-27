@@ -2,7 +2,10 @@
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
+import {
+  EquipmentInheritanceNotice,
+  InputSourceNotice,
+} from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import {
   NumericInput,
@@ -184,10 +187,10 @@ export function MosaicPlanningCalculator() {
           equipmentLabel={equipmentLabel}
         />
       ) : (
-        <p className={styles.transfer}>
-          From Field of View · The starting dimensions follow the sensor axes at{" "}
-          {framing}° frame rotation. Set the overlap and time per panel below.
-        </p>
+        <InputSourceNotice label={`Field of View · ${framing}°`}>
+          The starting dimensions follow the sensor axes at {framing}° frame
+          rotation. Set the overlap and time per panel below.
+        </InputSourceNotice>
       )}
       <CalculatorWorkspace ready={loaded}>
         <section className={layout.panel} aria-labelledby="mosaic-inputs">

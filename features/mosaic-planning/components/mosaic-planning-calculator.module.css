@@ -2,11 +2,3 @@
 .inputs > :first-child {
   grid-column: 1 / -1;
 }
-.transfer {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-4);
-  border-left: 3px solid var(--signal);
-  background: var(--surface-raised);
-  color: var(--color-text-soft);
-  line-height: 1.5;
-}

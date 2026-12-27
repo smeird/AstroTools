@@ -39,18 +39,16 @@ export function RigLibrary({ catalogue }: { catalogue: FieldOfViewCatalogue }) {
         <div>
           <h1>My Rigs</h1>
           <p>
-            Use a saved rig across all calculators. Save again in My Equipment
-            to update a copy.
+            Use a saved rig across all calculators. Save wide-field and close-up
+            setups separately or save again in My Equipment to update a copy.
           </p>
         </div>
-        {ready && !rigs.some((item) => item.query === active) && (
-          <div className={styles.actions}>
-            <Link prefetch={false} className={styles.primary} href="/equipment">
-              <UiIcon name="equipment" />
-              {active ? "Edit current setup" : "Set up a rig"}
-            </Link>
-          </div>
-        )}
+        <div className={styles.actions}>
+          <Link prefetch={false} className={styles.primary} href="/equipment">
+            <UiIcon name="equipment" />
+            Open My Equipment
+          </Link>
+        </div>
       </header>
       <p role="status">{message}</p>
       {active &&
@@ -65,10 +63,7 @@ export function RigLibrary({ catalogue }: { catalogue: FieldOfViewCatalogue }) {
         <section className={styles.empty}>
           <UiIcon name="rigs" size={40} />
           <h2>Save your first setup</h2>
-          <p>
-            Open My Equipment, name the rig and choose Save rig. You can keep
-            separate setups for wide fields and close-ups.
-          </p>
+          <p>Open My Equipment, name the rig and choose Save rig.</p>
         </section>
       )}
       <div className={styles.grid}>

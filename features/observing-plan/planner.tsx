@@ -94,10 +94,11 @@ function showSection(id: string) {
 }
 
 // Handle scroll locally so section changes do not rerender the sky model.
-function PlannerNavigation() {
+function PlannerNavigation({ ready }: { ready: boolean }) {
   const bar = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState("tonight");
   useEffect(() => {
+    if (!ready) return;
     function update() {
       // Date and target changes remount the sky panel. Read its current node.
       const sections = destinations
@@ -137,7 +138,7 @@ function PlannerNavigation() {
       window.removeEventListener("resize", update);
       document.removeEventListener("focusin", update);
     };
-  }, []);
+  }, [ready]);
   return (
     <nav ref={bar} aria-label="Night planning" className={styles.navigation}>
       {destinations.map(([id, label, icon]) => (
@@ -155,20 +156,55 @@ function PlannerNavigation() {
 }
 
 export function Planner() {
-  const [initial, setInitial] = useState<Startup | null>(null);
+  const [state, setState] = useState<Startup | null>(null);
   useEffect(() => {
     const restored = restore();
-    startTransition(() => setInitial(restored));
+    startTransition(() => setState(restored));
   }, []);
+  function updatePlan(patch: Partial<Plan>) {
+    setState(
+      (current) =>
+        current && { ...current, plan: { ...current.plan, ...patch } },
+    );
+  }
   return (
     <main id="main-content" tabIndex={-1} className={styles.page}>
-      {initial ? (
-        <Workspace initial={initial} />
-      ) : (
-        <>
+      <header className={styles.head}>
+        <div>
           <h1>Tonight’s planner</h1>
-          <p role="status">Loading your observing plan…</p>
-        </>
+          <p>Find dark hours, schedule exposures and export your session.</p>
+        </div>
+        <div className={styles.actions}>
+          <Link prefetch={false} href="/targets">
+            <UiIcon name="targets" size={16} />
+            Target catalogue
+          </Link>
+          {state ? (
+            <Link
+              prefetch={false}
+              href={
+                "/calculators/field-of-view#target=" +
+                encodeURIComponent(state.plan.target.id)
+              }
+            >
+              Frame target <UiIcon name="arrow" size={16} />
+            </Link>
+          ) : (
+            <a aria-disabled="true">
+              Frame target <UiIcon name="arrow" size={16} />
+            </a>
+          )}
+        </div>
+      </header>
+      <PlannerNavigation ready={state !== null} />
+      {state ? (
+        <Workspace state={state} updatePlan={updatePlan} />
+      ) : (
+        <div className={styles.workspace}>
+          <p role="status" className={styles.panel}>
+            Loading your observing plan…
+          </p>
+        </div>
       )}
     </main>
   );
@@ -181,9 +217,15 @@ function sessionName(plan: Plan) {
   );
 }
 
-function Workspace({ initial }: { initial: Startup }) {
-  const [plan, setPlan] = useState(initial.plan);
-  const [library, setLibrary] = useState(initial.library);
+function Workspace({
+  state,
+  updatePlan,
+}: {
+  state: Startup;
+  updatePlan: (patch: Partial<Plan>) => void;
+}) {
+  const { plan } = state;
+  const [library, setLibrary] = useState(state.library);
   const [siteStatus, setSiteStatus] = useState("");
   const [sessionStatus, setSessionStatus] = useState("");
   const [libraryStatus, setLibraryStatus] = useState("");
@@ -193,7 +235,7 @@ function Workspace({ initial }: { initial: Startup }) {
   const date = plan.date;
   const time = nightClock(timeZone);
 
-  const active = initial.train ? cameraSetup(initial.train) : null;
+  const active = state.train ? cameraSetup(state.train) : null;
   // A temporary blank site label or sky reading should not move the sky
   // chart while someone is editing a different section of the plan.
   const validSky = trackSchema.safeParse(plan).success;
@@ -220,15 +262,13 @@ function Workspace({ initial }: { initial: Startup }) {
     visible.some((w) => w.start <= p.time && w.end >= p.time),
   );
   const proposed = sessionName(plan);
-  const frameUrl =
-    "/calculators/field-of-view#target=" + encodeURIComponent(target.id);
   const setup = queueSchema.safeParse(plan.queue);
   const capture =
     setup.success && points.length ? planCapture(setup.data, visible) : null;
   const selected = library.sites.find((s) => s.name === site.name.trim());
 
   function change(patch: Partial<Plan>) {
-    setPlan((prev) => ({ ...prev, ...patch }));
+    updatePlan(patch);
     setSessionStatus("");
   }
   function editSite(patch: Partial<PlanningSite>) {
@@ -300,26 +340,10 @@ function Workspace({ initial }: { initial: Startup }) {
 
   return (
     <>
-      <header className={styles.head}>
-        <div>
-          <h1>Tonight’s planner</h1>
-          <p>Find dark hours, schedule exposures and export your session.</p>
-        </div>
-        <div className={styles.actions}>
-          <Link prefetch={false} href="/targets">
-            <UiIcon name="targets" size={16} />
-            Target catalogue
-          </Link>
-          <Link prefetch={false} href={frameUrl}>
-            Frame target <UiIcon name="arrow" size={16} />
-          </Link>
-        </div>
-      </header>
-      <PlannerNavigation />
       <div className={styles.workspace}>
-        {initial.warning && (
+        {state.warning && (
           <p className={styles.error} role="status">
-            {initial.warning}
+            {state.warning}
           </p>
         )}
         <section
@@ -632,7 +656,7 @@ function Workspace({ initial }: { initial: Startup }) {
                 <button
                   aria-label={"Open " + snapshot.name}
                   onClick={() => {
-                    setPlan(snapshot);
+                    updatePlan(snapshot);
                     setSiteStatus("");
                     setSessionStatus("");
                     if (window.location.hash === "#tonight")

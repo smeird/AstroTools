@@ -1,29 +1,72 @@
-import styles from "./shared-telescope-notice.module.css";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import styles from "./equipment-inheritance-notice.module.css";
+import { UiIcon } from "./ui-icon";
+
+export function InputSourceNotice({
+  label = "Input sources",
+  equipmentLabel,
+  children,
+  editEquipment = false,
+}: {
+  label?: string;
+  equipmentLabel?: string | null;
+  children: ReactNode;
+  editEquipment?: boolean;
+}) {
+  return (
+    <div className={styles.notice} role="note">
+      <details data-testid={equipmentLabel ? "shared-equipment" : undefined}>
+        <summary>
+          <UiIcon name="chevron" size={16} />
+          <span>
+            {equipmentLabel ? `Saved rig · ${equipmentLabel}` : label}
+          </span>
+        </summary>
+        <div className={styles.detail}>{children}</div>
+      </details>
+      <Link
+        href="/equipment"
+        prefetch={false}
+        aria-label={
+          editEquipment ? "Edit these values in My Equipment" : undefined
+        }
+      >
+        My Equipment <UiIcon name="arrow" size={16} />
+      </Link>
+    </div>
+  );
+}
 
 export function EquipmentInheritanceNotice({
   appliedFields,
   equipmentLabel,
+  editEquipment,
 }: {
   appliedFields: readonly string[];
   equipmentLabel: string | null;
+  editEquipment?: boolean;
 }) {
-  if (!equipmentLabel) return null;
-
   return (
-    <p className={styles.notice} data-testid="shared-equipment" role="note">
-      <span>
-        Saved rig: <strong>{equipmentLabel}</strong>
-      </span>
-      {appliedFields.length ? (
-        <span className={styles.detail}>
-          Applied from equipment: {appliedFields.join(", ")}.
-        </span>
+    <InputSourceNotice
+      equipmentLabel={equipmentLabel}
+      editEquipment={editEquipment ?? false}
+    >
+      {equipmentLabel ? (
+        appliedFields.length ? (
+          `Applied from equipment: ${appliedFields.join(", ")}.`
+        ) : (
+          "This calculator uses specialist measurements that are not stored in the equipment profile."
+        )
+      ) : appliedFields.length ? (
+        <>
+          Enter values here or use My Equipment to supply{" "}
+          {appliedFields.join(", ")}.
+        </>
       ) : (
-        <span>
-          This calculator uses specialist measurements that are not stored in
-          the equipment profile.
-        </span>
+        <>Enter the measurements for this calculator directly in Inputs.</>
       )}
-    </p>
+    </InputSourceNotice>
   );
 }
