@@ -289,6 +289,7 @@ export function BudgetCalculator({ kind }: { kind: FieldTool }) {
       <CalculatorExplainer slug={kind} guidance={spec.guidance} />
       <EquipmentInheritanceNotice
         appliedFields={applied}
+        editEquipment={Boolean(inherited)}
         equipmentLabel={train?.rigName || train?.telescopeLabel || null}
       />
       <CalculatorWorkspace ready={ready}>
@@ -297,11 +298,6 @@ export function BudgetCalculator({ kind }: { kind: FieldTool }) {
             <p className="eyebrow">Inputs</p>
             <h2 id="inputs">{spec.title}</h2>
           </header>
-          {inherited && (
-            <Link className={styles.link} prefetch={false} href="/equipment">
-              Edit these values in My Equipment →
-            </Link>
-          )}
           <div className={layout.inputGrid + " " + styles.fields}>
             {fields.slice(0, split).map(renderInput)}
           </div>

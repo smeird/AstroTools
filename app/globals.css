@@ -120,7 +120,8 @@ main:has(#calculator-workspace)
 
 main {
   width: min(100%, calc(var(--max-width) + 3rem));
-  min-height: calc(100vh - var(--site-header-height) - 5rem);
+  /* Keep the footer below the first screen while local setups load. */
+  min-height: calc(100vh - var(--site-header-height));
   margin: 0 auto;
   padding: var(--gutter);
 }

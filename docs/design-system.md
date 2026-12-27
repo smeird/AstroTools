@@ -193,10 +193,30 @@ full-size labels. This display preference has no effect on calculations, saved
 equipment or shareable links.
 
 Every calculator renders the shared `CalculatorExplainer` above its workspace.
-`EquipmentInheritanceNotice` precedes the inputs when a saved rig is available.
-It lists the exact fields inherited from equipment. When the calculator needs
-only measurements that are not part of the equipment profile, it says so rather
-than claiming that the rig was applied.
+Calculators with equipment context render a compact **Input sources** row from
+the first paint. When a setup is restored, the row shows the rig name. Open it
+to see the full name and the fields inherited from equipment, or an explanation
+of which measurements the calculator needs separately. **My Equipment** stays
+beside the summary, including when Filter Compatibility locks inherited sensor
+dimensions. Mosaic Planning uses the same row for a Field of View handoff.
+
+## Stable layouts during restoration
+
+Compare rigs renders both saved-rig selectors above the bookmark inputs even
+while local storage is being checked. The selectors stay disabled when there are
+no choices. The bookmark inputs remain usable if storage cannot be read. My Rigs
+keeps its link to My Equipment in the header.
+
+The dashboard keeps four labelled metric positions and the planning shortcuts in
+place. Before a setup exists, each metric explains its effect. The planner
+renders its heading and section links before reading the saved observing plan.
+The offline download button stays disabled during device checks. The main area
+fills at least the first screen so the footer follows the workspace as it loads.
+
+The mobile regression in `tests/e2e/layout-stability.spec.ts` compares input
+coordinates in the server HTML and the interactive app at 390 × 844 CSS pixels,
+both with and without equipment. It blocks application scripts on a separate
+page to exercise the initial layout even when the browser cache is warm.
 
 ## Equipment configuration
 

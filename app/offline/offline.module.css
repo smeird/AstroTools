@@ -35,6 +35,10 @@
   font: inherit;
   font-weight: 600;
 }
+.actions button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
 .actions button:first-child {
   background: var(--accent);
   color: var(--surface);
@@ -43,4 +47,13 @@
 .panel progress {
   width: 100%;
   accent-color: var(--accent);
+}
+
+@media (max-width: 30rem) {
+  .actions button span {
+    display: none;
+  }
+  .panel [role="status"] p:first-of-type {
+    min-height: 2lh;
+  }
 }

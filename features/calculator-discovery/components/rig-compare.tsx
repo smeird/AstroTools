@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
-import { useHydrated } from "@/components/design-system/use-hydrated";
 import { useRigs } from "@/features/equipment-workspace/components/use-rigs";
 import { rigName } from "@/features/equipment-workspace/rig-library";
 import { normaliseEquipmentPageSearchParams } from "@/features/equipment-workspace/schemas/equipment-state";
@@ -75,8 +74,14 @@ function display(
 }
 
 export function RigCompare() {
-  const ready = useHydrated();
-  const { rigs, active, message } = useRigs();
+  const { rigs, active, message, ready } = useRigs();
+  // A failed storage read still leaves comparison by pasted links available.
+  const loading = !ready && !message;
+  const emptyLabel = loading
+    ? "Checking saved rigs…"
+    : message
+      ? "Rig library unavailable"
+      : "No saved rigs yet";
   const [left, setLeft] = useState<string>();
   const [right, setRight] = useState<string>();
   const [differences, setDifferences] = useState(false);
@@ -115,7 +120,6 @@ export function RigCompare() {
     .filter((row) => !differences || !a || !b || row.first !== row.second);
   return (
     <div className="rig-compare">
-      {message && <p role="status">{message}</p>}
       <div className={"rig-compare-inputs " + styles.picker}>
         {(
           [
@@ -126,26 +130,27 @@ export function RigCompare() {
           const selected = choices.find((item) => item.url === value);
           return (
             <div key={title}>
-              {!!choices.length && (
-                <label>
-                  {title} saved rig
-                  <select
-                    value={selected?.url ?? ""}
-                    onChange={(event) => update(event.target.value)}
-                  >
-                    <option value="">Paste a link below</option>
-                    {choices.map((item) => (
-                      <option key={item.url} value={item.url}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              <label>
+                {title} saved rig
+                <select
+                  disabled={!choices.length}
+                  value={selected?.url ?? ""}
+                  onChange={(event) => update(event.target.value)}
+                >
+                  <option value="">
+                    {choices.length ? "Paste a link below" : emptyLabel}
+                  </option>
+                  {choices.map((item) => (
+                    <option key={item.url} value={item.url}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 {title} equipment bookmark
                 <input
-                  disabled={!ready}
+                  disabled={loading}
                   onChange={(e) => update(e.target.value)}
                   placeholder={
                     selected
@@ -171,13 +176,20 @@ export function RigCompare() {
           );
         })}
       </div>
+      <p className={"form-hint " + styles.privacy}>
+        Comparison happens only in your browser. Pasted URLs are not uploaded or
+        stored.
+      </p>
+      {message && <p role="status">{message}</p>}
       {!a && !b ? (
-        <div className={styles.actions}>
-          <Link href="/equipment" prefetch={false}>
-            Set up equipment →
-          </Link>
-          <span>Name your setup and save a rig to compare it here.</span>
-        </div>
+        !loading && (
+          <div className={styles.actions}>
+            <Link href="/equipment" prefetch={false}>
+              Set up equipment →
+            </Link>
+            <span>Name your setup and save a rig to compare it here.</span>
+          </div>
+        )
       ) : (
         <>
           {a && b && (
@@ -230,10 +242,6 @@ export function RigCompare() {
           </div>
         </>
       )}
-      <p className="form-hint">
-        Comparison happens only in your browser. Pasted URLs are not uploaded or
-        stored.
-      </p>
     </div>
   );
 }

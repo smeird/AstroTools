@@ -159,6 +159,9 @@
 .picker label :is(select, input) {
   font-weight: 400;
 }
+.privacy {
+  margin: 0;
+}
 .picker span {
   color: var(--color-error-text);
 }

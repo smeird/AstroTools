@@ -78,6 +78,39 @@ describe("calculator explanation and equipment context", () => {
     );
   });
 
+  it("keeps the input source summary and equipment action available as a rig loads", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <EquipmentInheritanceNotice
+        appliedFields={["sensor width"]}
+        equipmentLabel={null}
+      />,
+    );
+    const summary = screen.getByText("Input sources").closest("summary");
+    const link = screen.getByRole("link", { name: "My Equipment" });
+    expect(link).toHaveAttribute("href", "/equipment");
+    expect(screen.queryByTestId("shared-equipment")).toBeNull();
+
+    rerender(
+      <EquipmentInheritanceNotice
+        appliedFields={["sensor width"]}
+        equipmentLabel="Long field telescope"
+        editEquipment
+      />,
+    );
+    expect(
+      screen.getByText("Saved rig · Long field telescope").closest("summary"),
+    ).toBe(summary);
+    expect(
+      screen.getByRole("link", { name: "Edit these values in My Equipment" }),
+    ).toBe(link);
+    const details = screen.getByText("Applied from equipment: sensor width.");
+    expect(details).not.toBeVisible();
+    await user.click(screen.getByText("Saved rig · Long field telescope"));
+    expect(details).toBeVisible();
+    expect(screen.getByTestId("shared-equipment")).toHaveAttribute("open");
+  });
+
   it("distinguishes inherited values from specialist-only measurements", () => {
     const { rerender } = render(
       <EquipmentInheritanceNotice

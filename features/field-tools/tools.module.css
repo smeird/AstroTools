@@ -167,6 +167,12 @@
   color: var(--signal);
 }
 
+/* A restored focal ratio can turn a two-line warning into a shorter verdict. */
+.warning[role="status"],
+.success[role="status"] {
+  min-block-size: 2lh;
+}
+
 .meter,
 .drop {
   padding: var(--space-3);

@@ -160,11 +160,27 @@ test("opt-in offline package loads uncached pages and excludes user URLs", async
     "Service worker emulation uses desktop Chromium",
   );
   test.setTimeout(90000);
+  await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/offline");
-  await page.getByRole("button", { name: "Download for offline use" }).click();
+  const install = page.getByRole("heading", { name: "Install Astrotools" });
+  const download = page.getByRole("button", {
+    name: "Download for offline use",
+  });
+  await expect(download).toBeEnabled();
+  const initialY = await install.evaluate(
+    (heading) => heading.getBoundingClientRect().top,
+  );
+  await download.click();
   await expect(
     page.getByRole("heading", { name: "Ready offline" }),
   ).toBeVisible({ timeout: 55000 });
+  await expect(
+    page.getByRole("button", { name: "Refresh download" }),
+  ).toBeVisible();
+  expect(
+    await install.evaluate((heading) => heading.getBoundingClientRect().top),
+  ).toBeCloseTo(initialY, 0);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/equipment?v=1&n=PrivateName");
   await expect(page.getByLabel("Rig name")).toHaveValue("PrivateName");
   expect(

@@ -280,7 +280,7 @@ function Shortcuts() {
         </Link>
       </div>
       {items.length ? (
-        <ul className={styles.grid}>
+        <ul className={styles.grid} key={current}>
           {items.map((slug) => {
             const item = calculatorBySlug(slug);
             if (!item) return null;
@@ -346,6 +346,7 @@ export function HomeInstrumentPanel() {
     });
   }, []);
 
+  const equipment = rig ? `${rig.telescope} · ${rig.camera}` : undefined;
   return (
     <div className={styles.panel}>
       <div className={styles.title}>
@@ -354,13 +355,12 @@ export function HomeInstrumentPanel() {
       </div>
       <section className={styles.banner} aria-labelledby="instrument-title">
         <div>
-          <h2 id="instrument-title">
+          <h2 id="instrument-title" title={rig?.name}>
             {rig?.name ?? "Set up your imaging rig"}
           </h2>
-          <p>
-            {rig
-              ? `${rig.telescope} · ${rig.camera}`
-              : "Add your telescope, camera and accessories once to reuse them across calculators."}
+          <p title={equipment}>
+            {equipment ??
+              "Add your equipment once and reuse it across calculators."}
           </p>
           <div className={styles.actions}>
             <Link prefetch={false} href={rig?.href ?? "/equipment"}>
@@ -374,26 +374,27 @@ export function HomeInstrumentPanel() {
           </div>
         </div>
       </section>
-      {rig && (
-        <dl className={styles.metrics}>
-          <div>
-            <dt>Effective focal length</dt>
-            <dd>{rig.focal}</dd>
-          </div>
-          <div>
-            <dt>Aperture</dt>
-            <dd>{rig.aperture}</dd>
-          </div>
-          <div>
-            <dt>Pixel scale</dt>
-            <dd>{rig.pixelScale}</dd>
-          </div>
-          <div>
-            <dt>Sky brightness</dt>
-            <dd>{rig.site}</dd>
-          </div>
-        </dl>
-      )}
+      <dl
+        className={styles.metrics}
+        aria-label={rig ? "Current setup" : "What each setting affects"}
+      >
+        <div>
+          <dt>Effective focal length</dt>
+          <dd>{rig?.focal ?? "Framing"}</dd>
+        </div>
+        <div>
+          <dt>Aperture</dt>
+          <dd>{rig?.aperture ?? "Light gathering"}</dd>
+        </div>
+        <div>
+          <dt>Pixel scale</dt>
+          <dd>{rig?.pixelScale ?? "Sampling"}</dd>
+        </div>
+        <div>
+          <dt>Sky brightness</dt>
+          <dd>{rig?.site ?? "Sky noise"}</dd>
+        </div>
+      </dl>
       <nav className={styles.plan} aria-label="Plan your session">
         <Link href="/compatibility" prefetch={false}>
           <UiIcon name="check" size={18} />
