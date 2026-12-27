@@ -5,7 +5,8 @@ test("dew calculator updates and is accessible", async ({ page }) => {
   await page.goto("/calculators/dew-heater");
   await expect(
     page.getByRole("heading", {
-      name: "Stay above the dew point without overheating.",
+      level: 1,
+      name: "Dew & Heater",
     }),
   ).toBeVisible();
   await page.getByLabel("Relative humidity").fill("95");

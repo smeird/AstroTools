@@ -1,8 +1,7 @@
 "use client";
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -112,21 +111,9 @@ export function ExposureSnrCalculator() {
   ];
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="exposure-snr" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Exposure &amp; Signal-to-Noise</p>
-        <h1>See what each exposure adds to the stack.</h1>
-        <p className={styles.lede}>
-          Combine the full imaging train with measured or estimated electron
-          rates to compare signal, sky, dark current and read noise.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="exposure-snr"
-        guidance="The saved optical train supplies image scale. Source, sky, dark-current and read-noise rates must describe the actual target, site and camera operating mode."
+        guidance="Use source and sky measurements for your target and site, and noise values for the chosen camera mode."
       />
       <CalculatorLineDiagram kind="exposure-snr" />
       <EquipmentInheritanceNotice
@@ -137,7 +124,7 @@ export function ExposureSnrCalculator() {
         ]}
         equipmentLabel={equipmentLabel}
       />
-      <div className={styles.workspace}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby="snr-inputs">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>
@@ -254,7 +241,7 @@ export function ExposureSnrCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

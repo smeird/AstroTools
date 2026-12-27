@@ -1,16 +1,6 @@
 import type { Metadata } from "next";
-import { SiteFooter } from "@/components/design-system/site-footer";
-import { SiteHeader } from "@/components/design-system/site-header";
-import { SkipLink } from "@/components/design-system/skip-link";
 import { CalculationsOverview } from "@/features/calculations-overview/components/calculations-overview";
 export const metadata: Metadata = { title: null };
 export default function CalculationsPage() {
-  return (
-    <>
-      <SkipLink />
-      <SiteHeader />
-      <CalculationsOverview />
-      <SiteFooter />
-    </>
-  );
+  return <CalculationsOverview />;
 }

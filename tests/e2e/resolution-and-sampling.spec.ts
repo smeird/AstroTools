@@ -8,7 +8,7 @@ test("resolution and sampling updates live and has no serious accessibility find
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Know what the aperture can resolve.",
+      name: "Resolution & Sampling",
     }),
   ).toBeVisible();
   await expect(page.getByText("0.692″")).toBeVisible();

@@ -73,9 +73,7 @@ export function FieldOfViewLab({
   shareNotice?: FieldOfViewShareNotice | null | undefined;
   restorePersistedState?: boolean;
 }) {
-  const [persistedStateLoaded, setPersistedStateLoaded] = useState(
-    !restorePersistedState,
-  );
+  const [persistedStateLoaded, setPersistedStateLoaded] = useState(false);
   const [state, dispatch] = useReducer(
     equipmentConfigurationReducer,
     initialConfiguration ?? createEquipmentConfiguration(catalogue),
@@ -451,6 +449,7 @@ export function FieldOfViewLab({
 
   return (
     <FieldOfViewShell
+      ready={persistedStateLoaded}
       optics={currentOptics(state, result)}
       controls={controls}
       equations={equations}

@@ -26,6 +26,9 @@ describe("calculator explanation and equipment context", () => {
     );
 
     expect(
+      screen.getByRole("heading", { level: 1, name: "Resolution & Sampling" }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("heading", { name: "What this calculator does" }),
     ).toBeInTheDocument();
     expect(
@@ -35,6 +38,41 @@ describe("calculator explanation and equipment context", () => {
     expect(
       screen.getByText("Use the effective imaging train."),
     ).toBeInTheDocument();
+  });
+
+  it("keeps the reference available without a second calculator directory", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorExplainer slug="field-of-view" />);
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    const summary = screen.getByText("About this calculation");
+    const formula = screen.getByText("θ = 2 atan(d ÷ 2f)");
+    expect(formula).not.toBeVisible();
+    await user.click(summary);
+    expect(formula).toBeVisible();
+    expect(screen.getByText("Exact geometry")).toBeVisible();
+    expect(screen.getByText("Focal length")).toBeVisible();
+    expect(screen.getByText("Manufacturer specification")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Mosaic Planning" }),
+    ).toHaveAttribute("href", "/calculators/mosaic-planning");
+  });
+
+  it("adds the current calculator to local favourites from its heading", async () => {
+    const user = userEvent.setup();
+    render(<CalculatorExplainer slug="field-of-view" />);
+    await user.click(
+      screen.getByRole("button", {
+        name: "Add Field of View to favourites",
+      }),
+    );
+    expect(
+      screen.getByRole("button", {
+        name: "Remove Field of View from favourites",
+      }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(localStorage.getItem("astrotools.favourite-calculators.v1")).toBe(
+      JSON.stringify(["field-of-view"]),
+    );
   });
 
   it("distinguishes inherited values from specialist-only measurements", () => {

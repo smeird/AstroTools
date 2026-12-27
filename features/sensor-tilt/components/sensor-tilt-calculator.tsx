@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -142,21 +141,9 @@ export function SensorTiltCalculator() {
 
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="sensor-tilt" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Sensor Tilt</p>
-        <h1>Turn focus differences into a correction.</h1>
-        <p className={styles.lede}>
-          Enter focus offsets measured across the sensor. The plane model shows
-          the tilt magnitude and the equivalent adjustment at your tilt plate.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="sensor-tilt"
-        guidance="The saved camera supplies the sensor dimensions. Focus offsets and adjuster spacing must come from your own focus analysis and tilt-plate geometry."
+        guidance="Use measured focus offsets and the physical spacing of your tilt plate’s adjusters."
       />
       <CalculatorLineDiagram kind="sensor-tilt" />
       <EquipmentInheritanceNotice
@@ -164,7 +151,7 @@ export function SensorTiltCalculator() {
         equipmentLabel={equipmentLabel}
       />
 
-      <div className={styles.workspace}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby="tilt-inputs-title">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Measurements</p>
@@ -381,7 +368,7 @@ export function SensorTiltCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

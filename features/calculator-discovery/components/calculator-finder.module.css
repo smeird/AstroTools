@@ -1,21 +1,33 @@
 .finder {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 1.5rem;
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.35fr);
+  gap: 1rem;
+  align-items: end;
 }
 .search {
   display: grid;
   gap: 0.5rem;
-  font-weight: 700;
+  font-size: 0.91rem;
+  font-weight: 550;
 }
-.search input {
-  min-height: 3.5rem;
+.search input,
+.search select {
+  min-width: 0;
+  width: 100%;
+  min-height: 3rem;
   padding: 0.8rem 1rem;
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid var(--color-border-control);
   border-radius: 0.5rem;
-  background: var(--color-surface);
+  background: var(--color-surface-input);
   color: var(--color-text);
   font: inherit;
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-weight: 400;
 }
 .questions {
   display: flex;
@@ -23,9 +35,12 @@
   gap: 0.5rem;
 }
 .questions button,
-.star {
+.empty button {
+  font: inherit;
+  font-size: 0.84rem;
+  min-height: 44px;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 999px;
+  border-radius: 0.6rem;
   background: var(--color-surface);
   color: var(--color-text);
   padding: 0.55rem 0.8rem;
@@ -56,10 +71,14 @@
   text-transform: uppercase;
 }
 .saved a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--color-accent);
   font-size: 0.82rem;
 }
 .group {
+  min-width: 0;
   display: grid;
   gap: 0.75rem;
 }
@@ -68,27 +87,41 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 0.75rem;
 }
 .card {
-  padding: 1rem;
+  padding: 1.15rem;
+  position: relative;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 0.55rem;
-  background: var(--color-surface);
+  border-radius: 0.8rem;
+  background: var(--color-surface-raised);
 }
 .card p {
+  line-height: 1.5;
+  font-size: 0.88rem;
   color: var(--color-text-soft);
 }
 .cardHeading {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.75rem;
   align-items: start;
 }
-.cardHeading h3,
-.cardHeading p {
+.cardHeading > svg:first-child {
+  color: var(--group-color);
+}
+.cardHeading button {
+  margin: -0.6rem -0.6rem 0 0;
+  z-index: 1;
+}
+.cardHeading h3 {
+  font-size: 1.05rem;
   margin: 0;
+}
+.cardHeading p {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
 }
 .cardHeading a {
   color: var(--color-text);
@@ -97,10 +130,17 @@
 .cardHeading a:hover {
   color: var(--color-accent);
 }
-.star {
-  font-size: 1.25rem;
-  line-height: 1;
-  padding: 0.35rem;
+.cardHeading a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.card:has(a:hover) {
+  border-color: var(--group-color);
+}
+.questions button:hover,
+.empty button:hover {
+  background: var(--accent-soft);
 }
 .card dl {
   display: grid;
@@ -133,6 +173,8 @@
   margin: 0 0 0.4rem;
 }
 .quantities a {
+  min-height: 44px;
+  align-items: center;
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
@@ -146,4 +188,22 @@
 .empty {
   padding: 2rem;
   border: 1px dashed var(--color-border-subtle);
+}
+
+.group h2,
+.quantities h2 {
+  font-size: 1.3rem;
+}
+
+.quantities a:hover {
+  color: var(--accent);
+}
+@media (max-width: 660px) {
+  .saved,
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .questions {
+    display: none;
+  }
 }

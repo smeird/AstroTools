@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 
-import { SiteFooter } from "@/components/design-system/site-footer";
-import { SiteHeader } from "@/components/design-system/site-header";
-import { SkipLink } from "@/components/design-system/skip-link";
 import { FieldOfViewLab } from "@/features/field-of-view/components/field-of-view-lab";
 import { FieldOfViewPageFrame } from "@/features/field-of-view/components/field-of-view-shell";
 import {
@@ -59,19 +56,14 @@ export function FieldOfViewPageView({
   restorePersistedState?: boolean;
 }) {
   return (
-    <>
-      <SkipLink />
-      <SiteHeader releaseLabel="Field Lab · Release 01" />
-      <FieldOfViewPageFrame>
-        <FieldOfViewLab
-          catalogue={catalogue}
-          initialConfiguration={initialConfiguration}
-          shareNotice={shareNotice}
-          restorePersistedState={restorePersistedState ?? false}
-        />
-      </FieldOfViewPageFrame>
-      <SiteFooter />
-    </>
+    <FieldOfViewPageFrame>
+      <FieldOfViewLab
+        catalogue={catalogue}
+        initialConfiguration={initialConfiguration}
+        shareNotice={shareNotice}
+        restorePersistedState={restorePersistedState ?? false}
+      />
+    </FieldOfViewPageFrame>
   );
 }
 

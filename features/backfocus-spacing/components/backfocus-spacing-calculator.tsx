@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useState } from "react";
 
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -110,21 +109,9 @@ export function BackfocusSpacingCalculator() {
 
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="backfocus-spacing" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Back-focus Spacing</p>
-        <h1>Build the imaging train to the right depth.</h1>
-        <p className={styles.lede}>
-          Add the optical thicknesses between the reference shoulder and sensor,
-          then account for the first-order focus shift introduced by a filter.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="backfocus-spacing"
-        guidance="Mechanical sensor depth, accessory thicknesses and the reducer or flattener's specified back-focus are not part of the optical equipment profile, so they must be measured or read from drawings."
+        guidance="Check the maker’s spacing diagrams for sensor depth, accessory thickness and specified back-focus."
       />
       <CalculatorLineDiagram kind="backfocus-spacing" />
       <EquipmentInheritanceNotice
@@ -132,7 +119,7 @@ export function BackfocusSpacingCalculator() {
         equipmentLabel={equipmentLabel}
       />
 
-      <div className={styles.workspace}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby="backfocus-inputs">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Mechanical stack</p>
@@ -283,7 +270,7 @@ export function BackfocusSpacingCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

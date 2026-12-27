@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -176,28 +175,16 @@ export function ModifierEffectsCalculator() {
     setValues((current) => ({ ...current, [field]: value }));
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="modifier-effects" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Focal Reducer &amp; Barlow Effects</p>
-        <h1>See exactly what the glass changes.</h1>
-        <p className={styles.lede}>
-          Compare a native optical system with one reducer, field flattener, or
-          Barlow factor. Every result updates locally as you change the factor.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="modifier-effects"
-        guidance="The saved train supplies the native telescope, current optical multiplier, camera geometry and binning. Change the multiplier to compare another reducer or Barlow without altering the equipment bookmark."
+        guidance="Change the multiplier to compare a reducer or Barlow. Your saved equipment stays unchanged."
       />
       <CalculatorLineDiagram kind="modifier-effects" />
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}
         equipmentLabel={equipmentLabel}
       />
-      <div className={styles.workspace}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section
           className={styles.panel}
           aria-labelledby="modifier-inputs-title"
@@ -402,7 +389,7 @@ export function ModifierEffectsCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

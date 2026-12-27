@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useHydrated } from "@/components/design-system/use-hydrated";
 const fields = [
   ["n", "Rig name"],
   ["tm", "Telescope"],
@@ -20,6 +21,7 @@ function values(value: string) {
   }
 }
 export function RigCompare() {
+  const ready = useHydrated();
   const [left, setLeft] = useState("");
   const [right, setRight] = useState("");
   const a = useMemo(() => values(left), [left]);
@@ -30,6 +32,7 @@ export function RigCompare() {
         <label>
           First equipment bookmark
           <input
+            disabled={!ready}
             onChange={(e) => setLeft(e.target.value)}
             placeholder="Paste an Astrotools equipment URL"
             value={left}
@@ -38,6 +41,7 @@ export function RigCompare() {
         <label>
           Second equipment bookmark
           <input
+            disabled={!ready}
             onChange={(e) => setRight(e.target.value)}
             placeholder="Paste another equipment URL"
             value={right}
