@@ -1,23 +1,32 @@
 # Data model
 
 - Status: Work Package 3 catalogue contract
-- Last reviewed: 23 December 2026
+- Last reviewed: 27 December 2026
 
-MySQL 8.4 LTS and Prisma store the curated equipment and target catalogue. The
+PostgreSQL and Prisma store the curated equipment and target catalogue. The
 schema follows the core tables in the implementation baseline: manufacturers,
 telescopes, cameras, optical modifiers, astronomical targets, and the catalogue
 change log. Account, saved-rig, short-link, audit, and feedback tables remain
 deferred until their capabilities are authorised.
 
+The
+[PostgreSQL baseline](../prisma/migrations/20260902180000_postgresql_catalogue_baseline/migration.sql)
+creates the schema and indexes. Catalogue expansions described below refer to
+seed changes on an existing schema. Check the applied migration history before
+deploying to an existing database.
+
 ## Numeric and identifier policy
 
-- Measurements use DECIMAL columns, never FLOAT.
-- Catalogue databases and tables use `utf8mb4_unicode_ci` consistently in local,
-  CI, and production templates so slug uniqueness and search behaviour do not
-  change between environments.
+- Measurements use exact `DECIMAL` columns. Change history stores before and
+  after snapshots as `JSONB`.
+- Seed validation restricts slugs to lowercase letters, digits and hyphens.
+  PostgreSQL enforces slug uniqueness within each catalogue table.
 - Application calculations convert database values at the service boundary and
   retain full JavaScript `Number` precision until presentation formatting.
-- Externally exposed records use stable UUIDs or ULIDs and unique slugs.
+- Externally exposed records use stable identifiers and unique slugs. Primary
+  keys, manufacturer references and the change log entity ID use PostgreSQL
+  `text`, matching the applied baseline. Prisma generates UUID strings by
+  default.
 - Canonical units are millimetres, micrometres, degrees, arcseconds, and
   dimensionless multipliers.
 - Sensor dimensions derived from resolution and pixel pitch are validated
@@ -235,16 +244,18 @@ after the catalogue loads.
 
 ## Database identities
 
-The long-running service uses a non-root runtime identity with only the access
-required by read-only catalogue routes: table-level SELECT on manufacturers,
-telescopes, cameras, optical modifiers, and astronomical targets. It cannot read
-the catalogue change log, Prisma migration history, or future tables by default.
-A distinct migration identity is made available as `MIGRATION_DATABASE_URL` only
-to the controlled production migration and seed step. CI uses an isolated
-`astrotools_test` database with a disposable migration owner and a separate
-table-scoped `astrotools_app` runtime identity; those literals are not
-production secrets.
+The long-running service uses a non-superuser runtime role with table-level
+SELECT on manufacturers, telescopes, cameras, optical modifiers and astronomical
+targets. It cannot read the catalogue change log, Prisma migration history or
+future tables by default. A separate owner runs migrations and seeding with
+`MIGRATION_DATABASE_URL`.
 
-See [ADR-002](adr/002-mysql-and-prisma.md),
+For local development `astrotools_dev` owns `astrotools_dev` and the separate
+`astrotools_shadow` database. The application uses `astrotools_dev_app`.
+Integration tests use `astrotools_test` with a dedicated
+`astrotools_test_migrate` owner and `astrotools_test_app` reader. Apply the
+runtime grants after migrations create the tables.
+
+See [ADR-002](adr/002-postgresql-and-prisma.md),
 [ADR-004](adr/004-production-profile-and-catalogue-governance.md), and the
-[MySQL operator notes](../ops/mysql/README.md).
+[PostgreSQL operator notes](../ops/postgresql/README.md).

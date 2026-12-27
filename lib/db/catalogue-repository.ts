@@ -93,8 +93,12 @@ function equipmentWhere(query: EquipmentListQuery) {
     ...(search
       ? {
           OR: [
-            { model: { contains: search } },
-            { manufacturer: { name: { contains: search } } },
+            { model: { contains: search, mode: "insensitive" as const } },
+            {
+              manufacturer: {
+                name: { contains: search, mode: "insensitive" as const },
+              },
+            },
           ],
         }
       : {}),
@@ -108,8 +112,10 @@ function targetWhere(query: CatalogueListQuery) {
     ...(search
       ? {
           OR: [
-            { commonName: { contains: search } },
-            { catalogueName: { contains: search } },
+            { commonName: { contains: search, mode: "insensitive" as const } },
+            {
+              catalogueName: { contains: search, mode: "insensitive" as const },
+            },
           ],
         }
       : {}),

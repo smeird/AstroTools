@@ -2,19 +2,19 @@
 
 - Status: accepted foundation
 - Date: 29 July 2026
-- Updated: 30 July 2026
+- Updated: 27 December 2026
 
 Astrotools is one strict TypeScript application using the Next.js App Router.
-Apache HTTP Server 2.4 terminates TLS and proxies trusted requests to a
-standalone Node.js 24 service bound to `127.0.0.1:3100`. MySQL 8.4 LTS stores
-curated equipment and target catalogue data on the same Ubuntu 24.04 LTS host,
-bound to `127.0.0.1`.
+nginx terminates TLS and proxies trusted requests to a standalone Node.js
+24.18.0 service bound to `127.0.0.1:3100`. PostgreSQL stores the curated
+equipment and target catalogue on the same Ubuntu 24.04 LTS host, bound to
+`127.0.0.1`.
 
 ```mermaid
 flowchart LR
-    U["Browser"] -->|"HTTPS"| A["Apache2"]
+    U["Browser"] -->|"HTTPS"| A["nginx"]
     A -->|"HTTP on 127.0.0.1"| N["Next.js service"]
-    N -->|"private connection"| M[("MySQL 8.4")]
+    N -->|"private connection"| M[("PostgreSQL")]
     N --> L["structured logs"]
     A --> W["access and security logs"]
     M --> B["encrypted backups"]
@@ -46,26 +46,28 @@ flowchart LR
   reducer's first render. It whitelists and bounds known values, supplements the
   active catalogue with at most one referenced telescope, one camera, and eight
   modifier detail reads, then performs every later interaction locally.
-- Apache owns public forwarding, request limits, static caching, and security
-  headers. Only forwarding headers from the loopback proxy are trusted.
+- nginx owns public forwarding, request limits, caching for successful static
+  assets and security headers. Only forwarding headers from the loopback proxy
+  are trusted.
 
 ## Runtime and persistence
 
-The production build uses Next.js standalone output. The accepted deployment
-model uses direct, versioned release directories; systemd will run the Node
-process as a dedicated unprivileged identity and load secrets from an external,
-root-controlled environment file. Prisma Migrate runs as a controlled release
-step with credentials distinct from the least-privilege runtime account.
+The production build uses Next.js standalone output in versioned release
+directories under `/var/www/AstroTools`. systemd runs Node as a dedicated
+unprivileged identity and loads secrets from an external, root-controlled
+environment file. Prisma Migrate runs as a controlled release step with
+credentials distinct from the read-only runtime role.
 
-MySQL measurements use DECIMAL rather than FLOAT. Catalogue records retain
-provenance, verification date, and inactive records needed by old shared URLs.
-Runtime scraping is prohibited.
+PostgreSQL stores measurements in `DECIMAL` columns. Catalogue records retain
+provenance, verification dates and inactive records needed by old shared URLs.
+Runtime scraping is prohibited. Development and CI use PostgreSQL 18.
 
-Apache will serve `astrotools.smeird.com` and Certbot will manage its Let's
-Encrypt certificate. Prometheus/Alertmanager-compatible monitoring and nightly,
-encrypted S3-compatible database backups with 30 daily restore points are the
-accepted operational targets. Their deployable configuration and runbooks are
-deliberately deferred to Work Package 9.
+nginx serves `astrotools.smeird.com`. The production profile specifies Certbot
+for certificate management, Prometheus/Alertmanager-compatible monitoring and
+nightly encrypted S3-compatible database backups with 30 daily restore points.
+See [ADR-004](adr/004-production-profile-and-catalogue-governance.md) for the
+accepted profile and the [operations runbook](operations.md) for release, backup
+and recovery procedures.
 
 ## Evolution
 

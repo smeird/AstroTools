@@ -6,7 +6,8 @@
 ## Context
 
 Field-of-view and sampling results must be reproducible in the browser, testable
-independently from React and MySQL, and invariant under display-unit changes.
+independently from React and the database, and invariant under display-unit
+changes.
 
 ## Decision
 

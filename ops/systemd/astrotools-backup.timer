@@ -1,5 +1,5 @@
 [Unit]
-Description=Nightly AstroTools encrypted MySQL backup
+Description=Nightly AstroTools encrypted PostgreSQL backup
 
 [Timer]
 OnCalendar=*-*-* 02:15:00 UTC

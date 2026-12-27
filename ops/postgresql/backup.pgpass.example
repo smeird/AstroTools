@@ -1,0 +1,2 @@
+# Copy to /etc/astrotools/backup.pgpass with mode 0600 for the backup user.
+127.0.0.1:5432:astrotools:astrotools_backup:CHANGE_ME_BACKUP

@@ -51,11 +51,11 @@ Evidence recorded on 30 July 2026:
   and derived focal-length modes, preset/manual transitions, textual
   customisation status, deterministic restore behaviour, unavailable-catalogue
   fallback, modifier limits, and read-only calculated inputs.
-- Playwright exercises the real seeded MySQL catalogue rather than browser
-  fixtures. It covers searchable equipment and target selection, an ordered
-  reducer, complete manual override and restore journeys, binning, seeing, and
-  proof that those interactions issue no XHR or Fetch requests. All 60 checks
-  pass across Chromium, Firefox, WebKit, Pixel 7, and iPhone 15 profiles.
+- Playwright used the seeded catalogue available at the time. Checks covered
+  searchable equipment and target selection, an ordered reducer, complete manual
+  override and restore journeys, binning, seeing, and proof that those
+  interactions issue no XHR or Fetch requests. All 60 checks passed across
+  Chromium, Firefox, WebKit, Pixel 7, and iPhone 15 profiles.
 - Axe scans the configured page, an expanded combobox, a manual modifier, and an
   invalid numeric state. Serious and critical findings are release-blocking.
 - Keyboard checks verify key milestones in the prescribed control hierarchy and
@@ -64,7 +64,7 @@ Evidence recorded on 30 July 2026:
   control. The 44 by 44 CSS-pixel target, visible-focus, reduced-motion, 320
   CSS-pixel, and 200% content-zoom checks remain part of every supported browser
   profile.
-- The in-app browser was used to inspect the server-rendered MySQL preset state,
+- The in-app browser was used to inspect the server-rendered preset state,
   search and select a telescope, review the desktop composition, and operate a
   typed manual Barlow at a 375 CSS-pixel mobile viewport. The mobile document
   reported no horizontal overflow.

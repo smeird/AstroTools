@@ -24,12 +24,12 @@ Structure implementation work as:
 - `lib/calculations/`: pure domain calculations; no React, DOM, database, or
   framework imports.
 - `lib/db/`, `lib/observability/`, `lib/security/`: infrastructure boundaries.
-- `prisma/`: MySQL schema, migrations, and idempotent catalogue seed.
+- `prisma/`: PostgreSQL schema, migrations, and idempotent catalogue seed.
 - `tests/`: fixtures plus integration and Playwright end-to-end tests.
 - `docs/adr/`: accepted architecture decisions. Update an ADR when its decision
   changes.
-- `ops/`: Apache, systemd, and MySQL deployment examples; deployment itself
-  always requires operational approval.
+- `ops/`: nginx, systemd and PostgreSQL deployment examples. Deployment always
+  requires operational approval.
 
 ## Commands
 
@@ -49,33 +49,39 @@ npm run build
 ```
 
 Development and standalone production previews bind to `127.0.0.1:3100` by
-default. Keep Playwright and the future Apache proxy target aligned with this
-port.
+default. Keep Playwright and the nginx proxy target aligned with this port.
 
 Work Package 3 supplies the catalogue schema, reviewed migration,
 provenance-rich seed, and read-only services. Work Package 4 consumes those
 services during server rendering and keeps all ordinary equipment interaction
-local to the browser. Run database commands against MySQL 8.4 LTS with a
-non-root identity:
+local to the browser.
+
+Use PostgreSQL 18 for development and CI. As a local cluster administrator,
+provision isolated development and test roles with
+`ops/postgresql/development.sql.template` as described in the
+[database setup notes](ops/postgresql/README.md). The setup script in those
+notes populates `.env` and `.env.integration` from the example files. Keep both
+generated files permission-restricted and gitignored. Use loopback
+`postgresql://` URLs with separate non-superuser roles for runtime and
+migrations. Never use production credentials for development or testing.
+
+Apply the committed migrations to `astrotools_dev` and `astrotools_test` and
+seed development with the following commands.
 
 ```bash
 npm run db:generate
-npm run db:migrate:dev
 npm run db:migrate:deploy
 npm run db:seed
+npm run db:migrate:test:deploy
 ```
 
-Create `.env` from `.env.example` and replace the placeholder database password
-before running any database command. Provision the isolated development and test
-identities from `ops/mysql/development.sql.template`; `db:migrate:dev` also
-requires the separate `astrotools_shadow` database. Keep integration credentials
-in a permission-restricted, gitignored `.env.integration`; integration tests
-must use the `astrotools_test` database. Apply the matching table-specific
-runtime grant template only after migrations create the catalogue tables. Never
-use production credentials for development migration or seed commands.
+After both databases have catalogue tables, apply
+`ops/postgresql/development-read-grants.sql.template` as the local cluster
+administrator. Integration tests must use `astrotools_test`.
 
-`db:migrate:dev` is development-only. Production releases may run only
-`db:migrate:deploy` with controlled migration credentials.
+Use `npm run db:migrate:dev` only to develop migrations with the separate
+`astrotools_shadow` database. Production releases may apply migrations only with
+`npm run db:migrate:deploy` and controlled migration credentials.
 
 ## Engineering constraints
 
@@ -101,17 +107,18 @@ use production credentials for development migration or seed commands.
   cross-major-force a tooling advisory.
 - Treat npm's `allowScripts` manifest field as a reviewed advisory inventory,
   not as an execution sandbox.
-- MySQL uses DECIMAL for catalogue measurements, InnoDB, provenance on every
-  record, and a least-privilege non-root application identity.
-- The accepted production profile is Ubuntu 24.04 LTS, MySQL 8.4 LTS on
-  `127.0.0.1`, and Node on `127.0.0.1:3100` under systemd. Work Package 9
-  supplies reviewed Apache/systemd/release examples; production installation
-  still requires operational approval.
+- PostgreSQL uses DECIMAL for catalogue measurements. Keep provenance on every
+  record and grant the runtime role SELECT only on the five public catalogue
+  tables.
+- The accepted production profile is Ubuntu 24.04 LTS, PostgreSQL on `127.0.0.1`
+  and Node on `127.0.0.1:3100` under systemd. See
+  [ADR-004](docs/adr/004-production-profile-and-catalogue-governance.md) and the
+  [operations runbook](docs/operations.md).
 - Catalogue administration is repository-driven. Target imagery requires
   recorded public-domain or Creative Commons evidence, or an internally created
   representation. Do not add an administration UI or analytics.
-- Apache2 is the sole public endpoint. Node listens on loopback and trusts
-  forwarding information only from local Apache.
+- nginx is the sole public endpoint. Node listens on loopback and trusts
+  forwarding information only from local nginx.
 - Add shared abstractions only when the first real calculator demonstrates the
   need.
 
@@ -133,6 +140,6 @@ Changes to that production profile require an ADR update.
 After a work package satisfies its definition of done, commit it on its
 `agent/*` branch, push it, merge it into `main`, and provide the user with the
 exact CLI commands appropriate to deploy that merged state. Never merge known
-failing work. Clearly distinguish a local or loopback preview from the complete
-Apache2 production deployment, which is not available until its operational
-package and approvals exist.
+failing work. Clearly distinguish a loopback preview from the production site
+served through nginx. Production releases and infrastructure changes require
+explicit operational approval.

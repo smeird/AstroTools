@@ -1,0 +1,18 @@
+-- Run as the administrator on the intended database after migration or restore.
+-- Keep the runtime allowlist explicit. The backup role must also dump the audit
+-- and migration history, including new tables created by the migration owner.
+\set ON_ERROR_STOP on
+BEGIN;
+REVOKE ALL ON SCHEMA public FROM PUBLIC, astrotools_app, astrotools_backup;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC, astrotools_app, astrotools_backup;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC, astrotools_app, astrotools_backup;
+GRANT USAGE ON SCHEMA public TO astrotools_app, astrotools_backup;
+GRANT SELECT ON public.manufacturers, public.telescopes, public.cameras,
+  public.optical_modifiers, public.astronomical_targets TO astrotools_app;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO astrotools_backup;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO astrotools_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE astrotools_migrate IN SCHEMA public
+  GRANT SELECT ON TABLES TO astrotools_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE astrotools_migrate IN SCHEMA public
+  GRANT SELECT ON SEQUENCES TO astrotools_backup;
+COMMIT;

@@ -28,8 +28,12 @@ describe("Prisma catalogue repository", () => {
           active: true,
           manufacturer: { slug: "william-optics" },
           OR: [
-            { model: { contains: "RedCat" } },
-            { manufacturer: { name: { contains: "RedCat" } } },
+            { model: { contains: "RedCat", mode: "insensitive" } },
+            {
+              manufacturer: {
+                name: { contains: "RedCat", mode: "insensitive" },
+              },
+            },
           ],
         },
       }),
@@ -39,8 +43,10 @@ describe("Prisma catalogue repository", () => {
         active: true,
         manufacturer: { slug: "william-optics" },
         OR: [
-          { model: { contains: "RedCat" } },
-          { manufacturer: { name: { contains: "RedCat" } } },
+          { model: { contains: "RedCat", mode: "insensitive" } },
+          {
+            manufacturer: { name: { contains: "RedCat", mode: "insensitive" } },
+          },
         ],
       },
     });
@@ -96,8 +102,8 @@ describe("Prisma catalogue repository", () => {
       expect.objectContaining({
         where: {
           OR: [
-            { commonName: { contains: "Andromeda" } },
-            { catalogueName: { contains: "Andromeda" } },
+            { commonName: { contains: "Andromeda", mode: "insensitive" } },
+            { catalogueName: { contains: "Andromeda", mode: "insensitive" } },
           ],
         },
         orderBy: [{ commonName: "asc" }, { slug: "asc" }],
@@ -105,7 +111,7 @@ describe("Prisma catalogue repository", () => {
     );
   });
 
-  it("treats MySQL LIKE wildcard characters as literal search text", async () => {
+  it("treats PostgreSQL ILIKE wildcard characters as literal search text", async () => {
     const telescopeFindMany = vi.fn().mockResolvedValue([]);
     const telescopeCount = vi.fn().mockResolvedValue(0);
     const targetFindMany = vi.fn().mockResolvedValue([]);
@@ -130,8 +136,12 @@ describe("Prisma catalogue repository", () => {
       expect.objectContaining({
         where: expect.objectContaining({
           OR: [
-            { model: { contains: "\\%\\_\\\\" } },
-            { manufacturer: { name: { contains: "\\%\\_\\\\" } } },
+            { model: { contains: "\\%\\_\\\\", mode: "insensitive" } },
+            {
+              manufacturer: {
+                name: { contains: "\\%\\_\\\\", mode: "insensitive" },
+              },
+            },
           ],
         }),
       }),
@@ -140,8 +150,8 @@ describe("Prisma catalogue repository", () => {
       expect.objectContaining({
         where: {
           OR: [
-            { commonName: { contains: "\\%\\_\\\\" } },
-            { catalogueName: { contains: "\\%\\_\\\\" } },
+            { commonName: { contains: "\\%\\_\\\\", mode: "insensitive" } },
+            { catalogueName: { contains: "\\%\\_\\\\", mode: "insensitive" } },
           ],
         },
       }),

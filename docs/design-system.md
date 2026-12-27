@@ -193,7 +193,7 @@ Telescope and camera state each retain an immutable snapshot of the most
 recently selected preset. Moving to manual mode preserves every current value,
 customised presets are marked in text, and Restore returns to that snapshot
 rather than an unrelated default rig. The same inputs remain usable when the
-server reports that MySQL is unavailable.
+server reports that the catalogue is unavailable.
 
 Modifier presets may be added in optical-path order and visibly expose their
 multiplier and compatibility notes. Manual modifiers cover reducers, flatteners,

@@ -1,0 +1,2 @@
+# On the recovery host, use the actual empty target and its owner. Mode 0600.
+127.0.0.1:5432:astrotools_restore:astrotools_migrate:CHANGE_ME_MIGRATION

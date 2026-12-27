@@ -1,25 +1,23 @@
 # Security foundation
 
 - Status: Work Package 8 hardening baseline
-- Last reviewed: 30 July 2026
+- Last reviewed: 27 December 2026
 - Owner: Astrotools maintainers
 
-Release 1 must not collect personal data or require accounts. Apache2 remains
-the only public endpoint; application and database hardening is delivered in
-later work packages under the canonical implementation plan. Next.js telemetry
-is disabled in the documented development and CI build commands; no application
-analytics are included.
+Release 1 must not collect personal data or require accounts. nginx is the only
+public endpoint. Next.js telemetry is disabled in the documented development and
+CI build commands. No application analytics are included.
 
 ## Application boundary
 
-The application sets a defence-in-depth response-header baseline in Next.js and
-Apache repeats public-edge headers in Work Package 9. It includes `nosniff`,
-same-origin framing, restrictive referrer and permissions policies, and a
-Content Security Policy with no `unsafe-eval`. Inline framework bootstrap/style
-support remains explicitly limited to same-origin pages; a nonce-based CSP and
-HTTPS-only `upgrade-insecure-requests` policy belong at the Apache TLS boundary,
-not the loopback Node response, and are deferred until that delivery model is
-exercised together.
+Next.js sets a response-header baseline for direct loopback access. The
+[nginx configuration](../ops/nginx/astrotools.conf) replaces upstream headers
+with a single HTTPS policy covering HSTS, `nosniff`, same-origin framing,
+restrictive referrer and permissions policies, and a Content Security Policy
+without `unsafe-eval`. The policy allows inline framework bootstrap scripts and
+styles. nginx sends a fixed host to the loopback upstream and replaces
+client-supplied forwarding information. Its access log format omits query
+strings, client IPs, user agents and referrers.
 
 Route and global error boundaries present safe recovery language without stack
 traces, SQL details, connection strings, or request values. Operational events
@@ -29,53 +27,45 @@ headers, raw query strings, and database URLs are never accepted by logging.
 
 ## Catalogue and database controls
 
-MySQL 8.4 LTS runs on the Ubuntu 24.04 application host and binds to
-`127.0.0.1`. The application must not connect as MySQL root. Its runtime
-identity receives only the permissions needed for read-only catalogue access; a
-separate migration identity is injected as `MIGRATION_DATABASE_URL` only during
-a controlled release. Connection URLs and backup credentials remain outside the
-repository in root-controlled environment files or an approved secret store.
-Runtime SELECT grants enumerate the five API-readable catalogue tables rather
-than using a database wildcard, so change history, migration metadata, and
-future tables are denied by default.
+PostgreSQL runs on the Ubuntu 24.04 application host, bound to `127.0.0.1`. The
+service uses a non-superuser runtime role without ownership of the schema or
+tables. Grant SELECT only on the five API-readable catalogue tables. Deny access
+to change history, migration metadata and future tables by default. Inject
+`MIGRATION_DATABASE_URL` only for controlled migrations and seeding. Keep
+production connection URLs and backup credentials outside the repository in
+root-controlled files or an approved secret store.
 
-CI uses separate literal, disposable migration and SELECT-only runtime
-credentials with an isolated MySQL service. The integration suite proves that
-the runtime identity cannot write. Those identities have no authority outside
-that ephemeral job and must never be reused in a deployed environment. Runtime
-configuration rejects root and non-loopback database connections. Catalogue
-input is repository-reviewed, boundary-validated and queried through
-parameterised Prisma access. Runtime manufacturer or asset scraping is
-prohibited.
+The application accepts only `postgresql://` URLs targeting loopback. It rejects
+`postgres` and `root` usernames, empty credentials, query parameters and URL
+fragments. Verify effective grants separately when provisioning roles. Any move
+to a remote database requires a revised production profile, a security review
+and verified TLS.
+
+CI uses disposable migration and runtime roles on an isolated PostgreSQL 18
+service. Integration tests check that the runtime role cannot write or read
+restricted tables. Catalogue input is repository-reviewed, boundary-validated
+and queried through parameterised Prisma access. Runtime manufacturer or asset
+scraping is prohibited.
 
 Versioned calculator URLs contain only whitelisted calculator state. Parsing
 uses strict decimal grammar, per-field ranges, scalar-duplicate rejection,
 bounded modifier repetition, known-value length limits, and a total query-size
-limit. Unknown parameters are ignored and never copied into a canonical link;
-raw invalid values are neither rendered nor logged. Sharing performs no write to
-MySQL and introduces no user, short-link, analytics, or personal-data table. The
-runtime identity's existing SELECT-only grants cover the bounded detail reads
-used to preserve inactive equipment in old URLs.
+limit. Unknown parameters are ignored and never copied into a canonical link.
+Raw invalid values are neither rendered nor logged. Sharing performs no write to
+PostgreSQL and introduces no user, short-link, analytics, or personal-data
+table. The runtime identity's existing SELECT-only grants cover the bounded
+detail reads used to preserve inactive equipment in old URLs.
 
-The runtime pool bounds connection acquisition, initial connection, and pool
-initialisation to two seconds. MySQL's session `max_execution_time` separately
-bounds read-only SELECT execution without treating healthy idle sockets as
-failed connections. The readiness endpoint also has its own two-second response
-deadline so a stalled driver promise cannot hold the health request open. These
-are deliberately distinct controls; the MariaDB connector's `socketTimeout` and
-`queryTimeout` options are not used because the former expires idle pooled
-connections and the latter is not supported against MySQL.
+The runtime `pg` pool uses a two-second connection timeout. PostgreSQL also
+enforces a two-second `statement_timeout` for runtime queries. The readiness
+endpoint has its own two-second response deadline, which does not by itself
+cancel a running query.
 
-MySQL 8.4's default `caching_sha2_password` authentication may require a server
-RSA key on a connection's first full authentication. The runtime connector may
-retrieve that public key only because database URLs are rejected unless they use
-the same-host loopback interface. If the accepted topology ever moves MySQL to a
-private remote host, TLS and an explicitly trusted key replace this exception.
-
-Nightly backups are encrypted before or during transfer to an S3-compatible
-destination and retain 30 daily restore points. Provider selection, key
-rotation, restore testing, and deployment are Work Package 9 concerns. No
-analytics or non-essential tracking is authorised.
+The backup target is 30 daily restore points in approved S3-compatible storage.
+Encrypt `pg_dump` archives before off-host transfer. Keep the backup role
+separate from the runtime and migration roles, restrict access to password files
+and test recovery with `pg_restore` in an isolated database. See the
+[operations runbook](operations.md) for approval and recovery procedures.
 
 ## Dependency audit policy
 
@@ -92,8 +82,9 @@ patched versions of parse5 and semver within their declared ranges.
   for the fix to `GHSA-r28c-9q8g-f849`. The framework now accepts patched Sharp
   versions directly. The integration suite exercises the image optimizer using
   the lockfile resolution.
-- Prisma 7.10.1 pins mysql2 3.24.4. Use 3.25.0 under this CLI version for
-  `GHSA-f763-mv98-7rv9`. The runtime continues to use the MariaDB adapter.
+- Prisma 7.10.1 pins a development-only database driver at 3.24.4. Keep the
+  scoped 3.25.0 override under this CLI version for `GHSA-f763-mv98-7rv9`. The
+  runtime uses `@prisma/adapter-pg` and `pg`.
 - Prisma config 7.10.1 pins Effect 3.20.0. Use 3.22.5 beneath that config
   version for the fix to `GHSA-7589-6fvf-x4pw`. Client generation, migration
   deployment and catalogue seeding exercise the updated configuration stack.

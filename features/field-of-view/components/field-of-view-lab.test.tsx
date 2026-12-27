@@ -924,7 +924,7 @@ describe("FieldOfViewLab", () => {
     );
   });
 
-  it("falls back explicitly to complete manual entry when MySQL is unavailable", () => {
+  it("falls back explicitly to complete manual entry when the catalogue database is unavailable", () => {
     render(<FieldOfViewLab catalogue={unavailableFieldOfViewCatalogue()} />);
 
     expect(

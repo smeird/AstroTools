@@ -1,7 +1,7 @@
 # Prometheus integration
 
 Install `astrotools.rules.yml` in the Prometheus rules directory after reviewing
-label names for the selected blackbox-exporter, node-exporter, and Apache metric
+label names for the selected blackbox-exporter, node-exporter, and nginx metric
 jobs. Configure blackbox probes for:
 
 - `https://astrotools.smeird.com/api/health/live`

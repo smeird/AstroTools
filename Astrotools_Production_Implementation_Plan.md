@@ -3,7 +3,7 @@ Astrotools Production Implementation Plan
 Status: Implementation baseline
 Prepared for: Codex
 Date: 29 July 2026
-Last updated: 1 August 2026
+Last updated: 27 December 2026
 Initial production release: Field of View and Image Sampling
 
 1. Purpose
@@ -22,8 +22,9 @@ Release 1 must help an astrophotographer answer four practical questions:
 4. Is the combination plausibly undersampled, appropriately sampled or
 oversampled for the stated seeing conditions?
 
-The application must be deployable behind Apache HTTP Server 2.4 and use MySQL
-for durable catalogue and configuration data.
+The application runs behind nginx and uses PostgreSQL for the durable equipment
+and target catalogue. Calculator configurations remain in URLs and local browser
+storage.
 
 The longer-term primary journey is equipment-first: a user enters their normal
 telescope, camera and optical train once, bookmarks a stable Astrotools URL, and
@@ -77,10 +78,10 @@ Release 1 includes:
 • A mathematically proportional frame and a separate display zoom.
 • Properly typeset symbolic and substituted equations.
 • Millimetre and inch display modes.
-• Equipment and target catalogues held in MySQL.
+• Equipment and target catalogues held in PostgreSQL.
 • Shareable configurations encoded in stable URLs.
 • Mobile, keyboard and screen-reader support.
-• Production deployment behind Apache2.
+• Production deployment behind nginx.
 • Automated unit, integration, accessibility and end-to-end tests.
 • Operational documentation, logging, monitoring and backups.
 
@@ -144,16 +145,16 @@ to scan before the user chooses a detailed tool.
 
 5.1 Architecture decision
 
-Use a single TypeScript application behind Apache2:
+Use a single TypeScript application behind nginx.
 
-• Public web server: Apache HTTP Server 2.4
+• Public web server: nginx
 • Application: current stable Next.js using the App Router
-• Runtime: Node.js 24 LTS
+• Runtime: Node.js 24.18.0
 • Language: TypeScript with strict type checking
 • UI: React
-• Database: MySQL 8.4 LTS using InnoDB
-• Data access and migrations: current stable Prisma ORM with the MySQL
-connector
+• Database: PostgreSQL
+• Data access and migrations: Prisma ORM 7 with the PostgreSQL connector,
+`@prisma/adapter-pg` and `pg`
 • Process supervision: systemd
 • Unit and component tests: Vitest and Testing Library
 • End-to-end tests: Playwright
@@ -166,9 +167,10 @@ created. Dependencies must not use floating version ranges in production.
 Node.js recommends Active LTS or Maintenance LTS releases for production, and
 Node.js 24 is LTS at the date of this plan:
 Node.js release schedule.
-MySQL describes 8.4 as an LTS series intended for stable behaviour and a longer
-support period:
-MySQL LTS model.
+
+Development and CI use PostgreSQL 18. Verify the production server version with
+the operator before selecting client and backup tooling. The accepted production
+profile is recorded in [ADR-004](docs/adr/004-production-profile-and-catalogue-governance.md).
 
 5.2 Why this architecture
 
@@ -177,20 +179,20 @@ MySQL LTS model.
 • Next.js can be self-hosted as a Node.js service, and its documentation
 recommends placing a reverse proxy in front of the application:
 Next.js self-hosting.
-• Apache remains the only internet-facing web server and owns TLS termination,
+• nginx is the only internet-facing web server and owns TLS termination,
 request controls, response headers and proxying.
-• Apache mod_proxy supports this reverse-proxy pattern:
-Apache mod_proxy.
-• Prisma provides typed MySQL access and managed migrations:
-Prisma MySQL connector.
+• [ADR-001](docs/adr/001-nextjs-behind-nginx.md) defines the reverse proxy
+and Next.js runtime.
+• Prisma provides typed PostgreSQL access and managed migrations as specified
+in [ADR-002](docs/adr/002-postgresql-and-prisma.md).
 
 5.3 Deployment topology
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|HTTPS| A[Apache2]
+    U[Browser] -->|HTTPS| A[nginx]
     A -->|HTTP on loopback| N[Next.js service]
-    N -->|Private connection| M[(MySQL 8.4)]
+    N -->|Private connection| M[(PostgreSQL)]
     N --> L[Structured logs]
     A --> W[Access and security logs]
     M --> B[Encrypted backups]
@@ -198,13 +200,13 @@ flowchart LR
 
 Rules:
 
-• Apache listens publicly on ports 80 and 443.
-• Port 80 performs a permanent redirect to HTTPS.
-• The Node service listens only on 127.0.0.1.
-• MySQL listens only on localhost or a private network interface.
-• ProxyRequests Off must be explicit.
-• Apache must pass the original host and trusted forwarding information.
-• The application must trust proxy headers only from the local Apache instance.
+• nginx listens publicly on ports 80 and 443.
+• Port 80 redirects to HTTPS except for certificate validation.
+• The Node service listens only on 127.0.0.1:3100.
+• PostgreSQL listens only on 127.0.0.1.
+• nginx uses a fixed loopback upstream and the configured server name.
+• nginx replaces untrusted forwarding information before proxying requests.
+• The application must trust proxy headers only from the local nginx instance.
 • The Node process runs as a dedicated, unprivileged service account.
 • Production secrets reside outside the repository in a root-controlled
 environment file or an approved secrets manager.
@@ -213,19 +215,18 @@ environment file or an approved secrets manager.
 
 Static React application plus a separate PHP API
 
-Technically valid and Apache-native, but rejected as the default because it
-introduces two application languages and duplicated validation, tooling and
-deployment conventions for no present product benefit.
+Rejected as the default because it introduces two application languages and
+duplicated validation, tooling and deployment conventions for no present
+product benefit.
 
 Exposing Next.js directly
 
-Rejected. Apache must remain the public web server and security boundary.
+Rejected. nginx must remain the public web server and security boundary.
 
 Continuing with Vinext and OpenAI Sites
 
-Rejected for the production target because the stated deployment environment is
-Apache2 with MySQL. The demonstrator remains a visual and interaction reference,
-not the production runtime baseline.
+The production environment uses Next.js, nginx and PostgreSQL. Retain the
+demonstrator as a visual and interaction reference only.
 
 6. Repository structure
 
@@ -279,11 +280,11 @@ stable Next.js version requires a convention change:
 │   ├── security.md
 │   └── operations.md
 ├── ops/
-│   ├── apache/
+│   ├── nginx/
 │   │   └── astrotools.conf
 │   ├── systemd/
 │   │   └── astrotools.service
-│   └── mysql/
+│   └── postgresql/
 └── scripts/
 ```
 
@@ -424,8 +425,7 @@ conditions.
 • Use full JavaScript Number precision during calculation.
 • Round only when formatting for display.
 • Never feed rounded display values back into calculations.
-• MySQL catalogue values use suitable DECIMAL columns rather than approximate
-FLOAT columns.
+• PostgreSQL stores catalogue measurements in exact DECIMAL columns.
 • Every equation must have golden test cases independently verified against a
 trusted reference calculation.
 • Include dimensional consistency tests proving that switching between
@@ -726,7 +726,7 @@ Rules:
 • Use stable error codes and safe public messages.
 • Do not expose stack traces, SQL errors or environment details.
 • The readiness check verifies the application and a bounded database query.
-• The liveness check must not depend on MySQL.
+• The liveness check must not depend on PostgreSQL.
 
 The mathematical engine remains a shared pure TypeScript library and runs in
 the browser. Do not make ordinary slider movement dependent on API latency.
@@ -738,9 +738,9 @@ the browser. Do not make ordinary slider movement dependent on API latency.
 • Enforce strict TypeScript.
 • Validate all untrusted input at the boundary.
 • Use parameterised data access through Prisma.
-• Use a dedicated, least-privilege MySQL application account.
-• Separate migration credentials from runtime credentials where practicable.
-• Set secure response headers through Apache and verify them in integration
+• Use a dedicated, least-privilege PostgreSQL application account.
+• Separate migration credentials from runtime credentials.
+• Set secure response headers through nginx and verify them in integration
 tests.
 • Use a Content Security Policy that does not require unsafe-eval.
 • Enable HSTS after HTTPS is proven.
@@ -755,9 +755,10 @@ protected.
 
 11.2 Database security
 
-• MySQL must not be internet-facing.
-• Use TLS if MySQL crosses a host boundary.
-• Do not use the MySQL root account from the application.
+• Keep PostgreSQL private on loopback. Any move to a remote host requires an
+updated production decision and verified TLS.
+• Use a non-superuser runtime role with SELECT on the five public catalogue
+tables only. Keep the database owner and backup role separate.
 • Backups must be encrypted and restoration-tested.
 • Apply migrations through CI/CD or a controlled release step.
 • Never run destructive development migration commands in production.
@@ -772,19 +773,17 @@ data. If analytics are used:
 • Do not load third-party advertising or tracking scripts.
 • Honour relevant consent requirements before non-essential storage.
 
-12. Apache2 production configuration requirements
+12. nginx production configuration requirements
 
-Codex must provide a version-controlled example virtual-host configuration under
-ops/apache/, but must not embed real secrets or certificate paths.
+Maintain the version-controlled example server blocks in
+`ops/nginx/astrotools.conf` without real secrets or certificate paths.
 
 The configuration must cover:
 
-• HTTP to HTTPS redirect
-• TLS virtual host
-• ProxyRequests Off
-• ProxyPreserveHost On
-• ProxyPass and ProxyPassReverse to the loopback Node service
-• Correct forwarding headers
+• Permanent HTTP to HTTPS redirect except for certificate validation
+• TLS server block
+• A fixed `proxy_pass http://127.0.0.1:3100` upstream
+• A trusted `Host` value and replacement of client-supplied forwarding headers
 • Connection and response timeouts
 • Request body-size limits
 • Compression
@@ -797,10 +796,10 @@ The configuration must cover:
 Codex must validate configuration syntax with:
 
 ```bash
-apachectl configtest
+nginx -t
 ```
 
-Apache configuration deployment requires an explicit operational approval
+nginx configuration deployment requires an explicit operational approval
 outside ordinary application CI.
 
 13. Runtime and operations
@@ -823,12 +822,13 @@ Provide a hardened service unit that:
 1. Build an immutable application artefact in CI.
 2. Run unit, integration, accessibility and end-to-end checks.
 3. Back up the database before a schema migration.
-4. Deploy application files to a versioned release directory.
-5. Run production migrations using controlled credentials.
+4. Deploy application files to a versioned directory under `/var/www/AstroTools`.
+5. Check migration history, apply reviewed migrations and seed with controlled
+credentials. Verify table-level runtime grants before switching releases.
 6. Update the current symlink atomically.
 7. Restart the systemd service.
 8. Wait for readiness.
-9. Perform smoke tests through Apache over HTTPS.
+9. Perform smoke tests through nginx over HTTPS.
 10. Retain the prior release for application rollback.
 
 Database rollback must be designed per migration. Do not assume that reversing
@@ -860,7 +860,7 @@ Minimum alerts:
 • Readiness failure
 • Sustained 5xx rate
 • Disk-space threshold
-• MySQL backup failure
+• PostgreSQL backup failure
 • Certificate-expiry threshold
 • Repeated service restarts
 
@@ -898,14 +898,14 @@ Use table-driven tests with independently calculated expected results.
 
 Cover:
 
-• MySQL migrations from an empty database
+• PostgreSQL migrations from an empty database
 • Idempotent seed data
 • Catalogue filtering and pagination
 • API validation and errors
 • Readiness and liveness
 • Server rendering with catalogue data
 • Cache invalidation
-• Security headers through the Apache test configuration where CI permits
+• Security headers through the nginx test configuration where CI permits
 
 14.3 End-to-end tests
 
@@ -967,8 +967,8 @@ Deliverables
 • Repository structure
 • Dependency lockfile
 • README.md
-• ADR-001: Next.js behind Apache2
-• ADR-002: MySQL 8.4 and Prisma
+• ADR-001: Next.js behind nginx
+• ADR-002: PostgreSQL and Prisma
 • ADR-003: canonical units and pure calculation engine
 • CI skeleton
 
@@ -1015,7 +1015,7 @@ Done when
 • Every control is keyboard-operable and labelled.
 • Automated accessibility tests have no serious or critical findings.
 
-Work package 3: MySQL catalogue
+Work package 3: PostgreSQL catalogue
 
 Deliverables
 
@@ -1024,14 +1024,14 @@ Deliverables
 • Initial telescope, camera, modifier and target records
 • Read-only catalogue services and routes
 • Data provenance fields
-• Integration tests against MySQL
+• Integration tests against PostgreSQL
 
 Done when
 
-• A clean MySQL database can migrate and seed unattended.
+• A clean PostgreSQL database can migrate and seed unattended.
 • Re-running the seed is safe.
 • Every seed record has a source and verification date.
-• The application uses a non-root database identity.
+• The application uses a read-only, non-superuser database role.
 
 Work package 4: Equipment configuration
 
@@ -1121,11 +1121,11 @@ Done when
 • Production errors disclose no secrets or internal stack traces.
 • The threat model has no unresolved high-severity item.
 
-Work package 9: Apache2 and MySQL deployment
+Work package 9: nginx and PostgreSQL deployment
 
 Deliverables
 
-• Example Apache virtual host
+• Example nginx server blocks
 • Hardened systemd unit
 • Environment template
 • Migration and release scripts
@@ -1135,8 +1135,8 @@ Deliverables
 
 Done when
 
-• apachectl configtest succeeds.
-• The application is reachable only through Apache in the test environment.
+• `nginx -t` succeeds.
+• The application is reachable only through nginx in the test environment.
 • The Node port is not publicly accessible.
 • An empty environment can be built, migrated, seeded and smoke-tested from
 documentation.
@@ -1801,8 +1801,8 @@ The release is acceptable only when all statements are true:
 13. The primary journey is fully keyboard-operable.
 14. WCAG 2.2 AA evidence is complete.
 15. Supported browsers pass the end-to-end suite.
-16. Apache2 is the only public application endpoint.
-17. MySQL is private, backed up and accessed through least privilege.
+16. nginx is the only public application endpoint.
+17. PostgreSQL is private, backed up and accessed through least privilege.
 18. Health, logging and operational runbooks are in place.
 19. CI passes type checking, linting, unit, integration and end-to-end tests.
 20. The production deployment and rollback procedures have been exercised.
@@ -1842,19 +1842,22 @@ Database commands must distinguish development from production:
 
 ```bash
 npm run db:migrate:dev
+npm run db:migrate:test:deploy
 npm run db:migrate:deploy
 npm run db:seed
 ```
 
-Production deployment must never invoke an interactive development migration.
+Use `db:migrate:dev` only to author migrations in development. The isolated
+integration database uses `db:migrate:test:deploy`. Production applies reviewed
+migrations with `db:migrate:deploy` and never runs interactive migrations.
 
 19. Decisions required before Work Package 3
 
-The following decisions can be deferred until the calculation engine and shell
-exist, but must be resolved before catalogue implementation:
+The following decisions are recorded in
+[ADR-004](docs/adr/004-production-profile-and-catalogue-governance.md).
 
 1. Production Linux distribution and version
-2. Whether MySQL runs locally or on a separate private host
+2. Whether PostgreSQL runs locally or on a separate private host
 3. Final domain and certificate-management method
 4. Deployment mechanism: direct release directories, container or existing
 organisational standard
@@ -1865,9 +1868,9 @@ organisational standard
 requires a protected user interface
 9. Whether anonymous usage analytics are required
 
-Default assumptions are: a supported Debian or Ubuntu server, Node managed as a
-systemd service, MySQL 8.4 LTS on a private interface, repository-managed
-catalogue data, no admin interface and no non-essential analytics.
+The accepted profile uses Ubuntu 24.04 LTS, nginx, Node under systemd,
+PostgreSQL on loopback, repository-managed catalogue data, no administration
+interface and no non-essential analytics. Production changes require approval.
 
 20. First prompt to give Codex
 
@@ -1877,8 +1880,8 @@ Use the following prompt from the root of a new or prepared Git repository:
 > First inspect the repository and report any conflict between the plan and the
 > existing source. Create a concise root `AGENTS.md`, architecture decision
 > records, the agreed Next.js and TypeScript foundation, quality commands and
-> CI skeleton. Use Apache2 as the future public reverse proxy and MySQL 8.4 as
-> the future database, but do not implement catalogue tables yet. Do not copy
+> CI skeleton. Use nginx as the public reverse proxy and PostgreSQL as the
+> database, but do not implement catalogue tables yet. Do not copy
 > Vinext or hosting-specific code into the production architecture. Preserve
 > useful visual assets only where their provenance and licence are clear. Done
 > means a clean checkout can install, type-check, lint, test and build using the

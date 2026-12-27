@@ -34,27 +34,30 @@ export function validateIntegrationDatabaseUrl(
   const isLoopback = ["127.0.0.1", "localhost", "::1", "[::1]"].includes(
     parsedUrl.hostname,
   );
-  if (parsedUrl.protocol !== "mysql:") {
-    throw new Error("Integration DATABASE_URL must use the mysql protocol.");
+  if (parsedUrl.protocol !== "postgresql:") {
+    throw new Error(
+      "Integration DATABASE_URL must use the postgresql protocol.",
+    );
   }
 
   if (
     databaseUser.length === 0 ||
     parsedUrl.password.length === 0 ||
-    databaseUser.toLowerCase() === "root"
+    ["root", "postgres"].includes(databaseUser.toLowerCase())
   ) {
     throw new Error(
-      "Integration DATABASE_URL must use an explicit non-root identity with a password.",
+      "Integration DATABASE_URL must use an explicit non-administrative identity with a password.",
     );
   }
 
-  if (
-    databaseName.includes("/") ||
-    !/(^|[_-])test($|[_-])/i.test(databaseName)
-  ) {
+  if (parsedUrl.search || parsedUrl.hash) {
     throw new Error(
-      "Refusing to run integration tests: the database name must contain a distinct 'test' segment.",
+      "Integration URLs cannot include query parameters or fragments.",
     );
+  }
+
+  if (databaseName !== "astrotools_test") {
+    throw new Error("Integration tests require the astrotools_test database.");
   }
 
   if (!isLoopback) {
@@ -93,7 +96,7 @@ export function parseIntegrationRunnerMode(
 
 function databaseTarget(databaseUrl: string): string {
   const parsedUrl = new URL(databaseUrl);
-  const port = parsedUrl.port || "3306";
+  const port = parsedUrl.port || "5432";
   return `${parsedUrl.hostname.toLowerCase()}:${port}/${decodeURIComponent(
     parsedUrl.pathname.slice(1),
   )}`;
@@ -177,6 +180,21 @@ function main() {
     return;
   }
 
+  run(
+    "npm",
+    [
+      "exec",
+      "--",
+      "prisma",
+      "migrate",
+      "diff",
+      "--from-config-datasource",
+      "--to-schema",
+      "prisma/schema.prisma",
+      "--exit-code",
+    ],
+    testEnvironment,
+  );
   run("npm", ["run", "db:seed"], testEnvironment);
   run("npm", ["run", "db:seed"], testEnvironment);
   run(
