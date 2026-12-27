@@ -101,6 +101,18 @@ const format = (n: number, d = 2) =>
     minimumFractionDigits: d,
     maximumFractionDigits: d,
   });
+
+function arcminutes(horizontalDeg: number, verticalDeg: number) {
+  return (
+    <>
+      <bdi
+        className={styles.horizontal}
+      >{`${format(horizontalDeg * 60, 1)}′`}</bdi>
+      {` × ${format(verticalDeg * 60, 1)}′`}
+    </>
+  );
+}
+
 export function MosaicPlanningCalculator() {
   const [values, setValues] = useState(defaults);
   const [framing, setFraming] = useState<number | null>(null);
@@ -257,15 +269,19 @@ export function MosaicPlanningCalculator() {
                 <div className={layout.resultCard}>
                   <dt>Adjacent overlap</dt>
                   <dd>
-                    {format(result.horizontalOverlapDeg * 60, 1)}′ ×{" "}
-                    {format(result.verticalOverlapDeg * 60, 1)}′
+                    {arcminutes(
+                      result.horizontalOverlapDeg,
+                      result.verticalOverlapDeg,
+                    )}
                   </dd>
                 </div>
                 <div className={layout.resultCard}>
                   <dt>Edge margin</dt>
                   <dd>
-                    {format(result.horizontalMarginDeg * 60, 1)}′ ×{" "}
-                    {format(result.verticalMarginDeg * 60, 1)}′
+                    {arcminutes(
+                      result.horizontalMarginDeg,
+                      result.verticalMarginDeg,
+                    )}
                   </dd>
                 </div>
               </dl>

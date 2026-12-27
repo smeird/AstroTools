@@ -2,3 +2,10 @@
 .inputs > :first-child {
   grid-column: 1 / -1;
 }
+
+/* Keep the second axis aligned for one- and two-digit arcminute readings. */
+.horizontal {
+  display: inline-block;
+  min-inline-size: 4ch;
+  max-inline-size: 100%;
+}

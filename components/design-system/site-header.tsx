@@ -192,7 +192,12 @@ export function SiteHeader() {
   const ready = useHydrated();
   const pathname = usePathname();
   const active = calculatorBySlug(pathname?.split("/calculators/")[1] ?? "");
-  const [collapsed, setCollapsed] = useState(false);
+  // The head script applies the saved width before the first paint.
+  const [collapsed, setCollapsed] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      document.documentElement.hasAttribute("data-compact-sidebar"),
+  );
   const tablet = useSyncExternalStore(
     subscribeToWidth,
     () => matchMedia(tabletQuery).matches,
@@ -201,17 +206,14 @@ export function SiteHeader() {
   const [drawerGroup, setDrawerGroup] = useState<CalculatorGroup | null>();
   const drawer = useRef<HTMLDialogElement>(null);
   const help = useRef<HTMLDialogElement>(null);
-  const compact = collapsed || tablet;
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(sidebarKey) === "true")
-        queueMicrotask(() => setCollapsed(true));
-    } catch {
-      /* Storage may be unavailable. */
-    }
-  }, []);
+  const compact = tablet || (ready && collapsed);
+
   function toggleSidebar() {
     if (tablet) return openMenu(active?.group);
+    document.documentElement.toggleAttribute(
+      "data-compact-sidebar",
+      !collapsed,
+    );
     setCollapsed(!collapsed);
     try {
       localStorage.setItem(sidebarKey, String(!collapsed));
@@ -231,7 +233,7 @@ export function SiteHeader() {
   const closeMenu = () => drawer.current?.close();
   const toggleLabel = compact ? "Expand sidebar" : "Collapse sidebar";
   return (
-    <header className={styles.header} data-compact={compact}>
+    <header className={styles.header}>
       <div className={styles.sidebar}>
         <Brand />
         <button

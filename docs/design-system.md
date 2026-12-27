@@ -213,6 +213,23 @@ renders its heading and section links before reading the saved observing plan.
 The offline download button stays disabled during device checks. The main area
 fills at least the first screen so the footer follows the workspace as it loads.
 
+The sidebar reserves its initial width before the workspace renders. CSS selects
+the icon rail at 961–1199 pixels. On larger screens the head script restores the
+saved compact preference before the first paint. The sidebar contents follow the
+available width, keeping the input and result columns in place when the
+navigation becomes interactive.
+
+Mosaic Planning reserves room for the first arcminute reading in each pair.
+Filter Compatibility reserves space for millimetre values in the cards, meter
+and breakdown. Longer readings can expand or wrap. Measurement precision and the
+saved setup format are unchanged.
+
+Desktop checks in `tests/e2e/layout-stability.spec.ts` hold the application
+scripts until after the first paint. They compare the positions of the
+multiplication signs and units after restoring equipment, including with
+automatic and saved compact navigation. Chromium also checks for layout shift
+entries during the load.
+
 The mobile regression in `tests/e2e/layout-stability.spec.ts` compares input
 coordinates in the server HTML and the interactive app at 390 × 844 CSS pixels,
 both with and without equipment. It blocks application scripts on a separate

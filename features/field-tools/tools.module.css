@@ -170,6 +170,7 @@
 /* A restored focal ratio can turn a two-line warning into a shorter verdict. */
 .warning[role="status"],
 .success[role="status"] {
+  line-height: 1.5rem;
   min-block-size: 2lh;
 }
 
@@ -189,6 +190,14 @@
   font-size: 0.9rem;
   margin-bottom: 0.5rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* Reserve two digits on either side of the decimal while the rig loads. */
+.millimetres {
+  display: inline-block;
+  min-inline-size: 4.6ch;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 
 .track {

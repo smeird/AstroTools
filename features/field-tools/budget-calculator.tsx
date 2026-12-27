@@ -107,6 +107,16 @@ function Equation({ kind }: { kind: FieldTool }) {
   );
 }
 
+function reading(value: string, unit: string) {
+  if (!unit) return value;
+  if (unit !== "mm") return `${value} ${unit}`;
+  return (
+    <>
+      <bdi className={styles.millimetres}>{value}</bdi> mm
+    </>
+  );
+}
+
 function Summary({
   kind,
   result,
@@ -129,9 +139,7 @@ function Summary({
         {readings.slice(0, 2).map(({ label, value, unit }) => (
           <div className={layout.resultCard} key={label}>
             <dt>{label}</dt>
-            <dd>
-              {value} {unit}
-            </dd>
+            <dd>{reading(value, unit)}</dd>
           </div>
         ))}
       </dl>
@@ -146,9 +154,7 @@ function Summary({
           <div key={labels[index]}>
             <div className={styles.trackHeader}>
               <span>{labels[index]}</span>
-              <b>
-                {fmt(value)} {result.unit}
-              </b>
+              <b>{reading(fmt(value), result.unit)}</b>
             </div>
             <div className={styles.track}>
               <span
@@ -170,9 +176,7 @@ function Summary({
           {readings.slice(2).map(({ label, value, unit }) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>
-                {value} {unit}
-              </dd>
+              <dd>{reading(value, unit)}</dd>
             </div>
           ))}
         </dl>
@@ -351,10 +355,7 @@ export function BudgetCalculator({ kind }: { kind: FieldTool }) {
                   "."
                 : saved
                   ? "Changes are unsaved."
-                  : "Check the example inputs before saving. " +
-                    (!train
-                      ? "Set up My Equipment first to associate them with a rig."
-                      : ""))}
+                  : "Check the example inputs before saving. Each rig in My Equipment has its own measurements.")}
           </p>
           <Link className={styles.link} href="/compatibility" prefetch={false}>
             Check equipment compatibility →
