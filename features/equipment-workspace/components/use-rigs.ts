@@ -1,13 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
+import { readRigs, rigError, RIGS_KEY, type SavedRig } from "../rig-library";
 import {
-  decodeRig,
-  readRigs,
-  rigError,
-  RIGS_KEY,
-  type SavedRig,
-} from "../rig-library";
-import { EQUIPMENT_PERSISTENCE_KEY } from "../schemas/equipment-state";
+  EQUIPMENT_PERSISTENCE_KEY,
+  normaliseEquipmentPageSearchParams,
+} from "../schemas/equipment-state";
 export function useRigs() {
   const [rigs, setRigs] = useState<SavedRig[]>([]);
   const [active, setActive] = useState("");
@@ -17,10 +14,17 @@ export function useRigs() {
     function load() {
       try {
         setRigs(readRigs());
-        const stored = localStorage.getItem(EQUIPMENT_PERSISTENCE_KEY);
+        // The current setup can be unnamed even though saved copies require a name.
+        const stored = new URLSearchParams(
+          localStorage.getItem(EQUIPMENT_PERSISTENCE_KEY) ?? "",
+        );
+        const params = normaliseEquipmentPageSearchParams({
+          ...Object.fromEntries(stored),
+          m: stored.getAll("m"),
+        });
         setActive(
-          stored && new URLSearchParams(stored).get("n")
-            ? decodeRig(stored).toString()
+          params.get("v") === "1" && params.has("t") && params.has("c")
+            ? params.toString()
             : "",
         );
         setReady(true);

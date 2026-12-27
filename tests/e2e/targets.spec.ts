@@ -48,10 +48,19 @@ test("custom sky coordinates work on narrow screens with no account", async ({
   await page.getByLabel("Declination (°)").fill("-21.2");
   await page.getByLabel("Width (°)").fill("2");
   await page.getByLabel("Height (°)").fill("0.5");
+  await page.goto("/targets#target=m42-orion-nebula");
+  await expect(
+    page.getByRole("heading", { name: /M42 · Orion Nebula/ }),
+  ).toBeInViewport();
+  await page.goBack();
+  await expect(page.getByLabel("Width (°)")).toHaveValue("2");
   await page.getByRole("button", { name: "Preview field" }).click();
   await expect(
     page.getByRole("heading", { name: /Custom field/ }),
-  ).toBeVisible();
+  ).toBeInViewport();
+  await page.getByRole("button", { name: "Edit custom field" }).click();
+  await expect(page.getByLabel("Right ascension (°)")).toBeFocused();
+  await page.getByRole("button", { name: "Preview field" }).click();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -77,4 +86,51 @@ test("custom sky coordinates work on narrow screens with no account", async ({
     "height",
     "0.5",
   );
+});
+
+test("catalogue links open the matching preview and support browser history", async ({
+  page,
+}) => {
+  await page.goto("/targets#target=m42-orion-nebula");
+  const preview = page.getByRole("region", { name: "Target preview" });
+  const orion = preview.getByRole("heading", { name: /M42 · Orion Nebula/ });
+  const andromeda = preview.getByRole("heading", { name: /M31 · Andromeda/ });
+  await expect(preview).toBeFocused();
+  await expect(orion).toBeInViewport();
+  await expect(
+    preview.getByRole("link", { name: "Frame target" }),
+  ).toHaveAttribute(
+    "href",
+    "/calculators/field-of-view#target=m42-orion-nebula",
+  );
+  await page.goto("/targets#target=m31-andromeda-galaxy");
+  await expect(andromeda).toBeInViewport();
+  await page.goBack();
+  await expect(orion).toBeInViewport();
+  await page.goForward();
+  await expect(andromeda).toBeInViewport();
+});
+
+test("narrow screens can return to the selected row and open a new result by keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto("/targets#target=m42-orion-nebula");
+  const preview = page.getByRole("region", { name: "Target preview" });
+  await expect(preview).toBeFocused();
+  await page.getByRole("button", { name: "Back to results" }).click();
+  const result = page.getByRole("button", {
+    name: /M42 · Orion Nebula/,
+    pressed: true,
+  });
+  await expect(result).toBeFocused();
+  await expect(result).toBeInViewport({ ratio: 0.95 });
+  const search = page.getByRole("searchbox", { name: "Search targets" });
+  await search.fill("M45");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/targets$/);
+  await expect(preview).toBeFocused();
+  await expect(
+    preview.getByRole("heading", { name: /M45 · Pleiades/ }),
+  ).toBeInViewport();
 });

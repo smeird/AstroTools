@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { CalculatorIcon } from "@/components/design-system/calculator-icon";
+import { useEffect, useState } from "react";
+import {
+  CalculatorIcon,
+  GroupIcon,
+} from "@/components/design-system/calculator-icon";
 import { FavouriteButton } from "@/components/design-system/favourite-button";
 import { useHydrated } from "@/components/design-system/use-hydrated";
 import { useCalculatorLibrary } from "../use-calculator-library";
@@ -14,45 +17,116 @@ import {
 } from "@/lib/calculator-registry";
 import styles from "./calculator-finder.module.css";
 
-const questions = [
-  "What is my pixel scale?",
-  "How long should each subframe be?",
-  "Will my target fit?",
-  "How much storage do I need?",
-];
+const quantities = calculatorRegistry
+  .flatMap((item) =>
+    item.outputs.map((output) => ({ ...output, calculator: item })),
+  )
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+const initial = { index: false, query: "", discipline: "" };
+
+function readFilters() {
+  const [view, params] = location.hash.slice(1).split("?");
+  const values = new URLSearchParams(view ? params : location.search);
+  return {
+    index: view === "quantities",
+    query: values.get("q")?.slice(0, 160) ?? "",
+    discipline:
+      calculatorGroups.find((group) => group === values.get("group")) ?? "",
+  };
+}
 
 export function CalculatorFinder() {
   const ready = useHydrated();
-  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState(initial);
+  const { index, query, discipline } = filters;
   const { favourites, recent, toggle } = useCalculatorLibrary();
-  const [discipline, setDiscipline] = useState("");
+
   useEffect(() => {
-    const initial = new URLSearchParams(location.search).get("q");
-    if (initial) queueMicrotask(() => setQuery(initial));
+    const restore = () => setFilters(readFilters());
+    queueMicrotask(restore);
+    window.addEventListener("hashchange", restore);
+    window.addEventListener("popstate", restore);
+    return () => {
+      window.removeEventListener("hashchange", restore);
+      window.removeEventListener("popstate", restore);
+    };
   }, []);
-  const results = useMemo(
-    () =>
-      searchCalculators(query).filter(
-        (item) => !discipline || item.group === discipline,
-      ),
-    [query, discipline],
-  );
+
+  function change(update: Partial<typeof initial>) {
+    const next = { ...filters, ...update };
+    setFilters(next);
+    // Keep search terms out of requests and avoid a Back step for every character.
+    const params = new URLSearchParams();
+    if (next.query) params.set("q", next.query);
+    if (next.discipline) params.set("group", next.discipline);
+    const view = next.index ? "quantities" : "calculators";
+    const url = new URL(location.href);
+    url.searchParams.delete("q");
+    url.hash = params.size ? view + "?" + params : next.index ? view : "";
+    history.replaceState(history.state, "", url);
+  }
+
+  const matchesGroup = (item: { group: string }) =>
+    !discipline || item.group === discipline;
+  const results = searchCalculators(query).filter(matchesGroup);
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  const outputs = index
+    ? quantities.filter(({ calculator, name, symbol, unit }) => {
+        const text = [name, symbol, unit, calculator.name]
+          .join(" ")
+          .toLowerCase();
+        return (
+          matchesGroup(calculator) && terms.every((term) => text.includes(term))
+        );
+      })
+    : [];
   const sections = query.trim()
     ? [{ title: "Search results", entries: results }]
     : calculatorGroups.map((group) => ({
         title: group,
         entries: results.filter((item) => item.group === group),
       }));
+  const count = index ? outputs.length : results.length;
+  const filtered = Boolean(query || discipline);
+
   return (
-    <div className={styles.finder}>
+    <div className={styles.finder} id="quantities" tabIndex={-1}>
+      <div className={styles.views} role="group" aria-label="Browse by">
+        <button
+          type="button"
+          disabled={!ready}
+          aria-pressed={!index}
+          onClick={() => change({ index: false })}
+        >
+          Calculators
+        </button>
+        <button
+          type="button"
+          disabled={!ready}
+          aria-pressed={index}
+          onClick={() => change({ index: true })}
+        >
+          Quantity index
+        </button>
+      </div>
       <div className={styles.controls}>
         <label className={styles.search}>
-          <span>Search calculations, quantities or questions</span>
+          <span>
+            {index
+              ? "Search outputs, symbols and units"
+              : "Search calculations, quantities or questions"}
+          </span>
           <input
             disabled={!ready}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Try ‘pixel scale’, ‘dew’, or ‘how long should my subs be?’"
+            onChange={(event) => change({ query: event.target.value })}
+            placeholder={
+              index
+                ? "Try FWHM or mm"
+                : "Try ‘pixel scale’ or ‘will my target fit?’"
+            }
             type="search"
+            maxLength={160}
             value={query}
           />
         </label>
@@ -61,7 +135,7 @@ export function CalculatorFinder() {
           <select
             disabled={!ready}
             value={discipline}
-            onChange={(e) => setDiscipline(e.target.value)}
+            onChange={(event) => change({ discipline: event.target.value })}
           >
             <option value="">All disciplines</option>
             {calculatorGroups.map((group) => (
@@ -70,68 +144,110 @@ export function CalculatorFinder() {
           </select>
         </label>
       </div>
-      <div className={styles.questions} aria-label="Common questions">
-        {questions.map((question) => (
+      <div className={styles.summary}>
+        <p role="status">
+          {count}{" "}
+          {index
+            ? count === 1
+              ? "quantity"
+              : "quantities"
+            : count === 1
+              ? "calculator"
+              : "calculators"}{" "}
+          found
+        </p>
+        {filtered && (
           <button
-            key={question}
-            disabled={!ready}
-            onClick={() => {
-              setDiscipline("");
-              setQuery(question);
-            }}
             type="button"
+            onClick={() => change({ query: "", discipline: "" })}
           >
-            {question}
+            Clear filters
           </button>
-        ))}
+        )}
+        {!index && (favourites.length > 0 || recent.length > 0) && (
+          <nav
+            className={styles.saved}
+            aria-label="Saved and recent calculators"
+          >
+            <details>
+              <summary>
+                Favourites ({favourites.length}) &amp; recent ({recent.length})
+              </summary>
+              {Object.entries({ Favourites: favourites, Recent: recent }).map(
+                ([label, slugs]) =>
+                  slugs.length > 0 && (
+                    <div key={label}>
+                      <strong>{label}</strong>
+                      {slugs.map((slug) => (
+                        <Link
+                          prefetch={false}
+                          href={"/calculators/" + slug}
+                          key={slug}
+                        >
+                          {calculatorBySlug(slug)?.name}
+                        </Link>
+                      ))}
+                    </div>
+                  ),
+              )}
+            </details>
+          </nav>
+        )}
       </div>
-      {(favourites.length > 0 || recent.length > 0) && (
-        <nav className={styles.saved} aria-label="Saved and recent calculators">
-          {Object.entries({ Favourites: favourites, Recent: recent }).map(
-            ([label, slugs]) =>
-              slugs.length > 0 && (
-                <div key={label}>
-                  <strong>{label}</strong>
-                  {slugs.map((slug) => (
-                    <Link
-                      prefetch={false}
-                      href={`/calculators/${slug}`}
-                      key={slug}
-                    >
-                      {calculatorBySlug(slug)?.name}
-                    </Link>
-                  ))}
-                </div>
-              ),
-          )}
-        </nav>
-      )}
-      <p className={styles.count} aria-live="polite">
-        {results.length} {results.length === 1 ? "calculator" : "calculators"}{" "}
-        found
-        {favourites.length
-          ? ` · ${favourites.length} saved favourite${favourites.length === 1 ? "" : "s"}`
-          : ""}
-      </p>
-      {sections.map(({ title, entries }) => {
-        if (!entries.length) return null;
-        return (
-          <section className={styles.group} key={title}>
-            <h2>{title}</h2>
-            <div className={styles.grid}>
-              {entries.map((item) => (
-                <article
-                  className={styles.card}
-                  data-group={item.group}
-                  key={item.slug}
-                >
-                  <div className={styles.cardHeading}>
-                    <CalculatorIcon slug={item.slug} size={22} />
+      {!count ? (
+        <div className={styles.empty}>
+          <h2>No matches</h2>
+          <p>
+            {index
+              ? "Try an output name or unit, or switch to Calculators to search questions."
+              : "Try a shorter question or choose another discipline."}
+          </p>
+        </div>
+      ) : index ? (
+        <ul aria-label="Quantity index" className={styles.quantities}>
+          {outputs.map((entry) => (
+            <li key={entry.calculator.slug + "-" + entry.name}>
+              <Link
+                prefetch={false}
+                href={"/calculators/" + entry.calculator.slug}
+              >
+                <span>
+                  {entry.name}
+                  {entry.symbol ? " (" + entry.symbol + ")" : ""}
+                  {entry.unit ? " · " + entry.unit : ""}
+                </span>
+                <small>{entry.calculator.name}</small>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        sections.map(({ title, entries }) => {
+          const first = entries[0];
+          if (!first) return null;
+          return (
+            <section
+              className={styles.group}
+              data-group={query.trim() ? undefined : first.group}
+              key={title}
+            >
+              <h2>
+                {!query.trim() && <GroupIcon group={first.group} />}
+                {title}
+              </h2>
+              <div className={styles.grid}>
+                {entries.map((item) => (
+                  <article
+                    className={styles.card}
+                    data-group={item.group}
+                    key={item.slug}
+                  >
+                    <CalculatorIcon slug={item.slug} size={21} />
                     <div>
                       <h3>
                         <Link
                           prefetch={false}
-                          href={`/calculators/${item.slug}`}
+                          href={"/calculators/" + item.slug}
                         >
                           {item.name}
                         </Link>
@@ -143,72 +259,13 @@ export function CalculatorFinder() {
                       saved={favourites.includes(item.slug)}
                       onToggle={toggle}
                     />
-                  </div>
-                  <p>{item.summary}</p>
-                  <dl>
-                    <div>
-                      <dt>Key result</dt>
-                      <dd>
-                        {item.outputs.map((output) => output.name).join(" · ")}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Model</dt>
-                      <dd>{item.confidence}</dd>
-                    </div>
-                  </dl>
-                </article>
-              ))}
-            </div>
-          </section>
-        );
-      })}
-      {!results.length && (
-        <div className={styles.empty}>
-          <h2>No matches</h2>
-          <p>
-            Try a quantity, unit, piece of equipment or the result you want to
-            find.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setDiscipline("");
-              setQuery("");
-            }}
-          >
-            Clear filters
-          </button>
-        </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })
       )}
-      <section className={styles.quantities} id="quantities">
-        <h2>Quantity index</h2>
-        <p>
-          Jump from the name used in a manual or imaging application to the
-          calculator that produces it.
-        </p>
-        <ul>
-          {calculatorRegistry
-            .flatMap((item) =>
-              item.outputs.map((output) => ({ ...output, calculator: item })),
-            )
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((entry) => (
-              <li key={`${entry.calculator.slug}-${entry.name}`}>
-                <Link
-                  prefetch={false}
-                  href={`/calculators/${entry.calculator.slug}`}
-                >
-                  <span>
-                    {entry.name}
-                    {entry.symbol ? ` (${entry.symbol})` : ""}
-                  </span>
-                  <small>{entry.calculator.name}</small>
-                </Link>
-              </li>
-            ))}
-        </ul>
-      </section>
     </div>
   );
 }

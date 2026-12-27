@@ -17,6 +17,7 @@
   margin: 0;
 }
 .heading p {
+  max-width: 56ch;
   margin: var(--space-1) 0 0;
   color: var(--color-text-soft);
   line-height: 1.5;
@@ -64,6 +65,7 @@
   margin: 0;
   padding: 0;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: start;
   gap: 0.4rem var(--space-3);
   border: 0;
 }
@@ -76,7 +78,18 @@
   clip-path: inset(50%);
 }
 .siteFields small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.45rem;
   grid-column: 1 / -1;
+}
+.siteFields a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min-size);
+  color: var(--accent);
+  text-underline-offset: 0.18rem;
 }
 .inputWithUnit {
   display: grid;
@@ -158,16 +171,27 @@
   margin: 0;
   font-family: var(--font-mono);
 }
-.calculationsLink {
+.next,
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.95rem;
+  font-size: 0.88rem;
+}
+.jumps {
+  display: none;
+}
+.next a,
+.jumps a {
   display: inline-flex;
   min-height: var(--control-min-size);
-  margin-top: var(--space-3);
   align-items: center;
   color: var(--color-accent);
   font-weight: 600;
   text-decoration: none;
 }
-.calculationsLink:hover {
+.next a:hover,
+.jumps a:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -187,12 +211,39 @@
   }
   .trainSummary {
     position: static;
-    grid-row: 1;
+  }
+  .jumps {
+    display: flex;
+  }
+  .jumps:last-child {
+    margin-top: 1rem;
+  }
+  .heading {
+    margin-bottom: 0.2rem;
   }
 }
 @container (max-width: 32rem) {
   .siteFields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .inputWithUnit {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .profile {
+    gap: 0.8rem;
+  }
+  .siteFields small {
+    line-height: 1.5;
+  }
+  .siteFields label {
+    font-size: 0.9rem;
+  }
+  .siteFields :is(input, select) {
+    font-size: 1rem;
+    padding-inline: 0.5rem;
+  }
+  .inputWithUnit > span {
+    font-size: 0.75rem;
   }
 }
 @container (max-width: 23rem) {
@@ -204,5 +255,14 @@
 @media (max-width: 600px) {
   .page {
     padding: var(--space-4) 1rem;
+  }
+}
+
+@container (max-width: 21rem) {
+  .siteFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inputWithUnit {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 }

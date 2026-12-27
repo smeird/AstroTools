@@ -9,11 +9,9 @@ export const metadata: Metadata = {
 export default function FindPage() {
   return (
     <main id="main-content" tabIndex={-1} style={{ maxWidth: "96rem" }}>
-      <h1>All calculators</h1>
-      <p className="lede">
-        Search for a tool, filter by discipline or jump to the{" "}
-        <a href="#quantities">quantity index</a>.
-      </p>
+      <h1 id="calculators" tabIndex={-1}>
+        All calculators
+      </h1>
       <CalculatorFinder />
     </main>
   );

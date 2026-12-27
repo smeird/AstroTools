@@ -7,16 +7,25 @@ uses Greenwich as an example location. Set the site and its time zone before
 relying on a window. The date is the local evening that begins the plan. Select
 **Tonight** after a time zone change to use the new site's current date.
 
+The Night planning links move focus between sections and keep edits in place.
+They stay in view on longer screens and scroll with the page when height or
+width is limited.
+
+- **Visibility** (`#tonight`) brings together the target, evening date and site.
+  Select **Edit site** or **Site and horizon** to adjust the location. Check the
+  visibility chart and usable windows before choosing **Plan exposures**.
 - **Sites** (`#sites`) saves latitude, longitude, time zone, eight horizon
   elevations and a moonless sky reading. North and east are positive. Use the
   name of a saved site to update its values. The most recently saved site is the
   initial selection.
 - **Moon & sky** (`#sky`) estimates sky-limited integration at an instant inside
   an imaging window. The initial time is the highest usable target altitude.
-- **Plan exposures** (`#session`) uses the active rig's native sensor resolution
-  and binning. When only physical size and pixel pitch are available, the
-  planner estimates native resolution. Check the dimensions against the camera
+- **Exposures** (`#session`) uses the active rig's native sensor resolution and
+  binning. When only physical size and pixel pitch are available, the planner
+  estimates native resolution. Check the dimensions against the camera
   specification. No rig selected means an example camera.
+- **Save & export** (`#exports`) lets you name and save this session in the
+  browser, download CSV, print or save a PDF, or export a queue for Ekos.
 - **Saved sessions** (`#sessions`) keeps independent snapshots of night, target,
   site, horizon, thresholds, camera dimensions, binning and capture queue.
   Opening a snapshot restores its settings. Applying the current rig explicitly

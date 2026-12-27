@@ -1,5 +1,6 @@
 "use client";
 
+import { EquipmentPages } from "./equipment-pages";
 import Link from "next/link";
 import { publishEquipment } from "../publish-equipment";
 import {
@@ -18,6 +19,7 @@ import {
   useLayoutEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
 } from "react";
 
@@ -75,6 +77,7 @@ export function EquipmentWorkspace({
     equipmentConfigurationReducer,
     initialConfiguration,
   );
+  const nameInput = useRef<HTMLInputElement>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [replacement, setReplacement] = useState<SavedRig>();
   const [rigName, setRigName] = useState(initialRigName);
@@ -137,6 +140,11 @@ export function EquipmentWorkspace({
   }, [persistedStateLoaded, rigName, site, state]);
 
   function saveRig() {
+    if (!rigName.trim()) {
+      nameInput.current?.focus();
+      setCopyStatus("Enter a name to save this setup in My Rigs.");
+      return;
+    }
     const equipment = serializeEquipmentState(state, rigName, site);
     const train = imagingTrainFromConfiguration(state, rigName, site);
     if (!equipment || !train) {
@@ -195,11 +203,14 @@ export function EquipmentWorkspace({
   const sharedNotice = noticeText(shareNotice);
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
+      <EquipmentPages current="/equipment" />
       <header className={styles.intro}>
         <div className={styles.heading}>
           <div>
             <h1>My Equipment</h1>
-            <p>Set up your imaging rig once and reuse it across calculators.</p>
+            <p>
+              Changes apply across calculators. Save a named copy in My Rigs.
+            </p>
           </div>
           <div className={library.actions}>
             <button
@@ -221,9 +232,6 @@ export function EquipmentWorkspace({
                 Cancel
               </button>
             )}
-            <Link prefetch={false} href="/rigs">
-              View saved rigs
-            </Link>
             <button
               className={styles.copyButton}
               disabled={!persistedStateLoaded}
@@ -237,11 +245,16 @@ export function EquipmentWorkspace({
         <p className={styles.copyStatus} aria-live="polite">
           {copyStatus}
         </p>
+        <div className={styles.jumps}>
+          <a href="#equipment-inputs">Jump to inputs ↓</a>
+          <a href="#setup-check">Setup check ↓</a>
+        </div>
         <div className={styles.profile}>
           <label>
             <span>Rig name</span>
             <input
               disabled={!persistedStateLoaded}
+              ref={nameInput}
               maxLength={80}
               onChange={(event) => {
                 setRigName(event.target.value);
@@ -253,7 +266,7 @@ export function EquipmentWorkspace({
               value={rigName}
             />
             <small>
-              The name is included in the shared URL and bookmark title.
+              The name appears in the equipment link and bookmark title.
             </small>
           </label>
           <fieldset
@@ -272,7 +285,7 @@ export function EquipmentWorkspace({
                   }))
                 }
               >
-                <option value="">Not specified</option>
+                <option value="">Not set</option>
                 {Array.from({ length: 9 }, (_, index) => index + 1).map(
                   (bortle) => (
                     <option value={bortle} key={bortle}>
@@ -303,7 +316,10 @@ export function EquipmentWorkspace({
               </span>
             </label>
             <small>
-              Site measurements are optional. Enter either or both if known.
+              Optional sky readings.{" "}
+              <Link href="/planner#sites" prefetch={false}>
+                Manage observing sites →
+              </Link>
             </small>
           </fieldset>
         </div>
@@ -316,6 +332,8 @@ export function EquipmentWorkspace({
 
       <div className={styles.workspace}>
         <fieldset
+          id="equipment-inputs"
+          tabIndex={-1}
           className={styles.configuration}
           disabled={!persistedStateLoaded}
           aria-label="Equipment configuration"
@@ -328,6 +346,8 @@ export function EquipmentWorkspace({
           />
         </fieldset>
         <aside
+          id="setup-check"
+          tabIndex={-1}
           className={styles.trainSummary}
           aria-labelledby="train-summary-title"
         >
@@ -357,13 +377,25 @@ export function EquipmentWorkspace({
           ) : (
             <p>Complete the equipment fields to verify the effective train.</p>
           )}
-          <ImagingTrainDiagram state={state} />
-          {persistedStateLoaded && (
-            <Link className={styles.calculationsLink} href="/calculations">
-              View all calculations →
-            </Link>
+          {persistedStateLoaded && result && (
+            <div className={styles.next}>
+              <Link href="/compatibility" prefetch={false}>
+                Check compatibility →
+              </Link>
+              <Link href="/targets" prefetch={false}>
+                Choose a target →
+              </Link>
+              <Link href="/calculations" prefetch={false}>
+                View all calculations →
+              </Link>
+            </div>
           )}
+          <ImagingTrainDiagram state={state} />
         </aside>
+      </div>
+      <div className={styles.jumps}>
+        <a href="#equipment-inputs">Back to inputs ↑</a>
+        <a href="#main-content">Back to top ↑</a>
       </div>
     </main>
   );

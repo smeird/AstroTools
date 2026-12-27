@@ -20,14 +20,18 @@ import styles from "./site-header.module.css";
 
 const workspaces = [
   ["/", "Dashboard", "dashboard"],
-  ["/planner", "Tonight’s Planner", "planner"],
-  ["/targets", "Target Catalogue", "targets"],
   ["/equipment", "My Equipment", "equipment"],
   ["/rigs", "My Rigs", "rigs"],
-  ["/compare", "Compare rigs", "compare"],
-  ["/compatibility", "Rig compatibility", "check"],
-  ["/calculations", "Calculation report", "report"],
+  ["/targets", "Target Catalogue", "targets"],
+  ["/planner", "Tonight’s Planner", "planner"],
 ] as const;
+
+const utilities = [
+  ["/calculations", "Calculation report", "Report", "report"],
+  ["/offline", "Offline access", "Offline", "offline"],
+] as const;
+
+const sidebarKey = "astrotools.sidebar.compact";
 
 function Navigation({
   pathname,
@@ -49,7 +53,7 @@ function Navigation({
   useEffect(() => {
     // Keep the open group reachable on short screens without scrolling the page.
     const tools = list.current;
-    const nav = tools?.closest("nav");
+    const nav = tools?.closest("[data-scroll]");
     if (!tools || !nav) return;
     const target = tools.querySelector('[aria-current="page"]') ?? tools;
     const overflow =
@@ -65,90 +69,99 @@ function Navigation({
   }, [expanded, compact]);
   return (
     <nav className={styles.navigation} aria-label="Workspace">
-      <div className={styles.section}>Workspace</div>
-      {workspaces.map(([url, label, icon]) => (
-        <Link
-          href={url}
-          key={url}
-          prefetch={false}
-          onNavigate={() => onNavigate?.()}
-          title={label}
-          aria-label={label}
-          aria-current={pathname === url ? "page" : undefined}
+      <div data-scroll className={styles.scroll}>
+        <div className={styles.section}>Workspace</div>
+        {workspaces.map(([url, label, icon]) => (
+          <Link
+            href={url}
+            key={url}
+            prefetch={false}
+            onNavigate={() => onNavigate?.()}
+            title={label}
+            aria-label={label}
+            data-active={
+              (pathname === "/compare" && url === "/rigs") ||
+              (pathname === "/compatibility" && url === "/equipment")
+            }
+            aria-current={pathname === url ? "page" : undefined}
+          >
+            <UiIcon name={icon} />
+            <span>{label}</span>
+          </Link>
+        ))}
+        <div className={styles.section}>Calculators</div>
+        <a
+          href={pathname === "/find" ? "#calculators" : "/find"}
+          onClick={() => onNavigate?.()}
+          title="All calculators"
+          aria-label="All calculators"
+          aria-current={pathname === "/find" ? "page" : undefined}
         >
-          <UiIcon name={icon} />
-          <span>{label}</span>
-        </Link>
-      ))}
-      <div className={styles.section}>Calculators</div>
-      <Link
-        href="/find"
-        prefetch={false}
-        onNavigate={() => onNavigate?.()}
-        title="All calculators"
-        aria-label="All calculators"
-        aria-current={pathname === "/find" ? "page" : undefined}
-      >
-        <UiIcon name="calculator" />
-        <span>All calculators</span>
-        <span className={styles.count}>{calculatorRegistry.length}</span>
-      </Link>
-      {calculatorGroups.map((group) => {
-        const open = !compact && group === expanded;
-        return (
-          <div key={group} className={styles.group}>
-            <button
-              type="button"
-              aria-expanded={open}
-              disabled={!ready}
-              title={group}
-              aria-label={group}
-              data-active={active?.group === group}
-              onClick={() => {
-                if (compact) onGroup?.(group);
-                else setExpanded(open ? undefined : group);
-              }}
-            >
-              <GroupIcon group={group} />
-              <span>{group}</span>
-              <UiIcon name="chevron" size={15} />
-            </button>
-            {open && (
-              <div className={styles.tools} ref={list}>
-                {calculatorRegistry
-                  .filter((item) => item.group === group)
-                  .map((item) => {
-                    const href = `/calculators/${item.slug}`;
-                    return (
-                      <Link
-                        key={item.slug}
-                        href={href}
-                        prefetch={false}
-                        onNavigate={() => onNavigate?.()}
-                        aria-current={href === pathname ? "page" : undefined}
-                      >
-                        <CalculatorIcon slug={item.slug} size={17} />
-                        {item.name}
-                      </Link>
-                    );
-                  })}
-              </div>
-            )}
-          </div>
-        );
-      })}
-      <div className={styles.section}>In the field</div>
-      <Link
-        href="/offline"
-        prefetch={false}
-        aria-current={pathname === "/offline" ? "page" : undefined}
-        title="Offline access"
-        aria-label="Offline access"
-        onNavigate={() => onNavigate?.()}
-      >
-        <UiIcon name="offline" />
-        <span>Offline access</span>
-      </Link>
+          <UiIcon name="calculator" />
+          <span>All calculators</span>
+          <span className={styles.count}>{calculatorRegistry.length}</span>
+        </a>
+        {calculatorGroups.map((group) => {
+          const open = !compact && group === expanded;
+          return (
+            <div key={group} data-group={group} className={styles.group}>
+              <button
+                type="button"
+                aria-expanded={open}
+                disabled={!ready}
+                title={group}
+                aria-label={group}
+                data-active={active?.group === group}
+                onClick={() => {
+                  if (compact) onGroup?.(group);
+                  else setExpanded(open ? undefined : group);
+                }}
+              >
+                <GroupIcon group={group} />
+                <span>{group}</span>
+                <UiIcon name="chevron" size={15} />
+              </button>
+              {open && (
+                <div className={styles.tools} ref={list}>
+                  {calculatorRegistry
+                    .filter((item) => item.group === group)
+                    .map((item) => {
+                      const href = `/calculators/${item.slug}`;
+                      return (
+                        <Link
+                          key={item.slug}
+                          href={href}
+                          prefetch={false}
+                          onNavigate={() => onNavigate?.()}
+                          aria-current={href === pathname ? "page" : undefined}
+                        >
+                          <CalculatorIcon slug={item.slug} size={17} />
+                          {item.name}
+                        </Link>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className={styles.utilities}>
+        {utilities.map(([url, label, short, icon]) => (
+          <Link
+            key={url}
+            href={url}
+            prefetch={false}
+            aria-current={pathname === url ? "page" : undefined}
+            title={label}
+            aria-label={label}
+            onNavigate={() => onNavigate?.()}
+          >
+            <UiIcon name={icon} size={18} />
+            <span>{short}</span>
+          </Link>
+        ))}
+      </div>
     </nav>
   );
 }
@@ -189,6 +202,23 @@ export function SiteHeader() {
   const drawer = useRef<HTMLDialogElement>(null);
   const help = useRef<HTMLDialogElement>(null);
   const compact = collapsed || tablet;
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(sidebarKey) === "true")
+        queueMicrotask(() => setCollapsed(true));
+    } catch {
+      /* Storage may be unavailable. */
+    }
+  }, []);
+  function toggleSidebar() {
+    if (tablet) return openMenu(active?.group);
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem(sidebarKey, String(!collapsed));
+    } catch {
+      /* Keep the selection for this session. */
+    }
+  }
 
   useEffect(() => {
     if (active) rememberCalculator(active.slug);
@@ -204,6 +234,16 @@ export function SiteHeader() {
     <header className={styles.header} data-compact={compact}>
       <div className={styles.sidebar}>
         <Brand />
+        <button
+          className={styles.collapse}
+          disabled={!ready}
+          type="button"
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          onClick={toggleSidebar}
+        >
+          <UiIcon name="sidebar" />
+        </button>
         <Navigation
           pathname={pathname}
           key={pathname}
@@ -211,19 +251,6 @@ export function SiteHeader() {
           initialGroup={active?.group}
           onGroup={openMenu}
         />
-        <button
-          className={styles.collapse}
-          disabled={!ready}
-          type="button"
-          aria-label={toggleLabel}
-          title={toggleLabel}
-          onClick={() =>
-            tablet ? openMenu(active?.group) : setCollapsed(!collapsed)
-          }
-        >
-          <UiIcon name="sidebar" />
-          <span>{toggleLabel}</span>
-        </button>
       </div>
 
       <div className={styles.toolbar}>
@@ -306,9 +333,9 @@ export function SiteHeader() {
         </div>
         <h3>Find a calculator</h3>
         <p>
-          Press <kbd>Ctrl K</kbd> or <kbd>⌘ K</kbd> and type a question or
-          quantity. Use the arrow keys and Enter to open a result. Escape closes
-          the panel.
+          Press <kbd>Ctrl K</kbd> or <kbd>⌘ K</kbd> and type a question,
+          quantity, page or target name. Try “M31” or “compare rigs”. Use the
+          arrow keys and Enter to open a result. Escape closes the panel.
         </p>
         <h3>Reuse your equipment</h3>
         <p>

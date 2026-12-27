@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { UiIcon } from "@/components/design-system/ui-icon";
 import {
@@ -75,6 +75,85 @@ function restore(): Startup {
   return { plan, train, library, warning };
 }
 
+// Some browsers include UTC in their supported time zone list.
+const zoneOptions = Array.from(new Set(zones));
+
+const destinations = [
+  ["tonight", "Visibility", "clock"],
+  ["sites", "Sites", "star"],
+  ["sky", "Moon & sky", "moon"],
+  ["session", "Exposures", "planner"],
+  ["exports", "Save & export", "report"],
+  ["sessions", "Saved sessions", "history"],
+] as const;
+
+function showSection(id: string) {
+  const section = document.getElementById(id);
+  section?.focus({ preventScroll: true });
+  section?.scrollIntoView({ block: "start" });
+}
+
+// Handle scroll locally so section changes do not rerender the sky model.
+function PlannerNavigation() {
+  const bar = useRef<HTMLElement>(null);
+  const [current, setCurrent] = useState("tonight");
+  useEffect(() => {
+    function update() {
+      // Date and target changes remount the sky panel. Read its current node.
+      const sections = destinations
+        .map(([id]) => document.getElementById(id))
+        .filter((section) => section !== null);
+      const cutoff =
+        Math.max(0, bar.current?.getBoundingClientRect().bottom ?? 0) + 24;
+      const visible = sections.filter((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.bottom > cutoff && rect.top < window.innerHeight;
+      });
+      // Sites and Moon share a row on wide screens. The final sections can
+      // also share a viewport where scrolling is limited by the document end.
+      const focused = visible.find((section) =>
+        section.contains(document.activeElement),
+      );
+      const linked = visible.find(
+        (section) => section.id === location.hash.slice(1),
+      );
+      const next = focused ?? linked ?? visible[0];
+      if (next) setCurrent(next.id);
+    }
+    function follow() {
+      const id = location.hash.slice(1);
+      if (destinations.some(([key]) => key === id)) showSection(id);
+      update();
+    }
+    const frame = requestAnimationFrame(follow);
+    window.addEventListener("hashchange", follow);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    document.addEventListener("focusin", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", follow);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      document.removeEventListener("focusin", update);
+    };
+  }, []);
+  return (
+    <nav ref={bar} aria-label="Night planning" className={styles.navigation}>
+      {destinations.map(([id, label, icon]) => (
+        <a
+          key={id}
+          href={"#" + id}
+          aria-current={current === id ? "location" : undefined}
+        >
+          <UiIcon name={icon} size={17} />
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 export function Planner() {
   const [initial, setInitial] = useState<Startup | null>(null);
   useEffect(() => {
@@ -83,24 +162,13 @@ export function Planner() {
   }, []);
   return (
     <main id="main-content" tabIndex={-1} className={styles.page}>
-      <header className={styles.head}>
-        <div>
-          <h1>Tonight’s planner</h1>
-          <p>Find the best dark hours, then build your capture queue.</p>
-        </div>
-        <nav aria-label="Night planning" className={styles.actions}>
-          <a href="#sites">Sites</a>
-          <a href="#sky">Moon &amp; sky</a>
-          <a href="#sessions">Saved sessions</a>
-          <a className={styles.primary} href="#session">
-            Plan exposures <UiIcon name="arrow" size={16} />
-          </a>
-        </nav>
-      </header>
       {initial ? (
         <Workspace initial={initial} />
       ) : (
-        <p role="status">Loading your observing plan…</p>
+        <>
+          <h1>Tonight’s planner</h1>
+          <p role="status">Loading your observing plan…</p>
+        </>
       )}
     </main>
   );
@@ -124,13 +192,6 @@ function Workspace({ initial }: { initial: Startup }) {
   const { raDeg, decDeg } = target;
   const date = plan.date;
   const time = nightClock(timeZone);
-
-  useEffect(() => {
-    const id = location.hash.slice(1);
-    if (["sites", "sky", "sessions", "session", "tonight"].includes(id)) {
-      document.getElementById(id)?.scrollIntoView?.();
-    }
-  }, []);
 
   const active = initial.train ? cameraSetup(initial.train) : null;
   // A temporary blank site label or sky reading should not move the sky
@@ -239,6 +300,22 @@ function Workspace({ initial }: { initial: Startup }) {
 
   return (
     <>
+      <header className={styles.head}>
+        <div>
+          <h1>Tonight’s planner</h1>
+          <p>Find dark hours, schedule exposures and export your session.</p>
+        </div>
+        <div className={styles.actions}>
+          <Link prefetch={false} href="/targets">
+            <UiIcon name="targets" size={16} />
+            Target catalogue
+          </Link>
+          <Link prefetch={false} href={frameUrl}>
+            Frame target <UiIcon name="arrow" size={16} />
+          </Link>
+        </div>
+      </header>
+      <PlannerNavigation />
       <div className={styles.workspace}>
         {initial.warning && (
           <p className={styles.error} role="status">
@@ -247,6 +324,7 @@ function Workspace({ initial }: { initial: Startup }) {
         )}
         <section
           id="tonight"
+          tabIndex={-1}
           className={styles.panel}
           aria-labelledby="night-heading"
         >
@@ -255,14 +333,9 @@ function Workspace({ initial }: { initial: Startup }) {
               <UiIcon name="clock" />
               Night visibility
             </h2>
-            <div className={styles.actions}>
-              <Link prefetch={false} href="/targets">
-                Target catalogue
-              </Link>
-              <Link prefetch={false} href={frameUrl}>
-                Frame target <UiIcon name="arrow" size={16} />
-              </Link>
-            </div>
+            <a className={styles.primary} href="#session">
+              Plan exposures <UiIcon name="arrow" size={16} />
+            </a>
           </div>
           <div className={styles.choices}>
             <TargetPicker
@@ -309,7 +382,7 @@ function Workspace({ initial }: { initial: Startup }) {
               </label>
             ) : (
               <a href="#sites" className={styles.siteLink}>
-                {site.name || "Edit site"} · Edit site{" "}
+                {site.name || "Unsaved site"} · Edit site{" "}
                 <UiIcon name="chevron" size={16} />
               </a>
             )}
@@ -365,14 +438,19 @@ function Workspace({ initial }: { initial: Startup }) {
           </div>
         </section>
         <div className={styles.columns}>
-          <section id="sites" className={styles.panel}>
-            <h2>
+          <section
+            id="sites"
+            tabIndex={-1}
+            aria-labelledby="sites-heading"
+            className={styles.panel}
+          >
+            <h2 id="sites-heading">
               <UiIcon name="star" />
               Observing sites
             </h2>
             <p>
-              Enter coordinates manually. Site details stay in this browser. The
-              latest saved site opens first.
+              Set the location for this plan. Your latest saved site opens
+              first. Coordinates stay in this browser.
             </p>
             <div className={styles.fields}>
               <label className={styles.field}>
@@ -390,7 +468,7 @@ function Workspace({ initial }: { initial: Startup }) {
                   value={timeZone}
                   onChange={(e) => editSite({ timeZone: e.target.value })}
                 >
-                  {zones.map((zone) => (
+                  {zoneOptions.map((zone) => (
                     <option key={zone}>{zone}</option>
                   ))}
                 </select>
@@ -456,6 +534,9 @@ function Workspace({ initial }: { initial: Startup }) {
                   Save as new site
                 </button>
               )}
+              <a href="#tonight">
+                View visibility <UiIcon name="arrow" size={16} />
+              </a>
             </div>
             {siteStatus && <p role="status">{siteStatus}</p>}
             {library.sites.map((s) => (
@@ -467,7 +548,10 @@ function Workspace({ initial }: { initial: Startup }) {
                 <div className={styles.actions}>
                   <button
                     aria-label={"Use " + s.name}
-                    onClick={() => editSite(s)}
+                    onClick={() => {
+                      editSite(s);
+                      setSiteStatus("Using " + s.name + " for this plan.");
+                    }}
                   >
                     Use
                   </button>
@@ -508,16 +592,32 @@ function Workspace({ initial }: { initial: Startup }) {
           notice={sessionStatus}
           existing={library.sessions.some((s) => s.name === proposed)}
         />
-        <section className={styles.panel} id="sessions">
-          <h2>
+        <section
+          className={styles.panel}
+          id="sessions"
+          tabIndex={-1}
+          aria-labelledby="sessions-heading"
+        >
+          <h2 id="sessions-heading">
             <UiIcon name="history" />
             Saved sessions
           </h2>
-          <p>
-            {library.sessions.length
-              ? "Open a saved snapshot to edit the plan. Change the name to save a separate copy."
-              : "Save a session above to keep its date, target, site, camera and queue in this browser."}
-          </p>
+          {library.sessions.length ? (
+            <p>
+              Open a session to edit it. Change its name to save a separate
+              copy.
+            </p>
+          ) : (
+            <div className={styles.record}>
+              <p>
+                No sessions saved yet. Keep the target, site, camera and filter
+                queue together in this browser.
+              </p>
+              <a href="#exports" className={styles.primary}>
+                Save this plan <UiIcon name="arrow" size={16} />
+              </a>
+            </div>
+          )}
           {libraryStatus && <p role="status">{libraryStatus}</p>}
           {library.sessions.map((snapshot) => (
             <div key={snapshot.name} className={styles.record}>
@@ -535,8 +635,9 @@ function Workspace({ initial }: { initial: Startup }) {
                     setPlan(snapshot);
                     setSiteStatus("");
                     setSessionStatus("");
-                    document.getElementById("main-content")?.focus();
-                    window.scrollTo({ top: 0 });
+                    if (window.location.hash === "#tonight")
+                      showSection("tonight");
+                    else window.location.hash = "tonight";
                   }}
                 >
                   Open

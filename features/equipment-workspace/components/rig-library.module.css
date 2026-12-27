@@ -22,6 +22,7 @@
   line-height: 1.55;
 }
 .page header p {
+  max-width: 65ch;
   margin-top: 0.4rem;
 }
 .page p[role="status"] {
@@ -29,7 +30,6 @@
   color: var(--color-signal);
 }
 .page button,
-.page a,
 .actions button,
 .actions a {
   min-height: 44px;
@@ -137,15 +137,71 @@
   font: inherit;
   color: var(--ink);
   padding: 0.5rem;
+}
+.grid input {
   margin-top: 0.35rem;
 }
-.picker {
+.picker > div {
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+}
+.picker label {
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 0.9rem;
+}
+.picker label :is(select, input) {
+  font-weight: 400;
+}
+.picker span {
+  color: var(--color-error-text);
+}
+.filter {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  min-height: 44px;
   gap: 0.6rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  margin-block: 1rem;
+  margin-block: -0.8rem;
+  cursor: pointer;
+}
+.filter input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+.comparison table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.comparison td {
+  font-variant-numeric: tabular-nums;
+}
+.grid article,
+.grid h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .comparison table :is(td, th) {
+    padding: 0.7rem 0.45rem;
+    font-size: 0.82rem;
+  }
 }
 .actions button:disabled {
   cursor: default;
   opacity: 0.65;
+}
+
+.page .unsaved {
+  padding: 0.8rem 1rem;
+  background: var(--accent-soft);
+  border-inline-start: 3px solid var(--accent);
+  margin-bottom: 1rem;
 }

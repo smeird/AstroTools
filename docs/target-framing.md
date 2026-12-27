@@ -111,6 +111,16 @@ names, constellation abbreviations and object types. The Sun and Moon remain
 available as illustrative size presets in Field of View. Their positions change,
 so they are excluded from this J2000 list.
 
+A link such as `/targets#target=m42-orion-nebula` opens the Orion Nebula preview
+and selects its row on the matching catalogue page. The browser handles this
+fragment locally and only known catalogue IDs open previews. Search text stays
+in the browser. Back and Forward move between linked previews. Changing the
+filters or selecting another result clears the old link.
+
+Press Enter in **Search targets** to focus the current preview. On narrow
+screens, selecting a row also jumps to its preview. **Back to results** returns
+focus to that row, while **Edit custom field** returns to the form.
+
 The landscape preview uses the browser's last active imaging train at 0° frame
 rotation. With no active train it labels a 600 mm example with a 23.5 × 15.7 mm
 sensor. The sensor and object share one angular scale. The dashed box represents
