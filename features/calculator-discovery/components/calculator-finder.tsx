@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CalculatorIcon } from "@/components/design-system/calculator-icon";
 import { FavouriteButton } from "@/components/design-system/favourite-button";
+import { useHydrated } from "@/components/design-system/use-hydrated";
 import { useCalculatorLibrary } from "../use-calculator-library";
 import {
   calculatorBySlug,
@@ -21,6 +22,7 @@ const questions = [
 ];
 
 export function CalculatorFinder() {
+  const ready = useHydrated();
   const [query, setQuery] = useState("");
   const { favourites, recent, toggle } = useCalculatorLibrary();
   const [discipline, setDiscipline] = useState("");
@@ -47,6 +49,7 @@ export function CalculatorFinder() {
         <label className={styles.search}>
           <span>Search calculations, quantities or questions</span>
           <input
+            disabled={!ready}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Try ‘pixel scale’, ‘dew’, or ‘how long should my subs be?’"
             type="search"
@@ -56,6 +59,7 @@ export function CalculatorFinder() {
         <label className={styles.search}>
           <span>Discipline</span>
           <select
+            disabled={!ready}
             value={discipline}
             onChange={(e) => setDiscipline(e.target.value)}
           >
@@ -70,6 +74,7 @@ export function CalculatorFinder() {
         {questions.map((question) => (
           <button
             key={question}
+            disabled={!ready}
             onClick={() => {
               setDiscipline("");
               setQuery(question);

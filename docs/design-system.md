@@ -94,8 +94,10 @@ Each calculator uses the same native fieldset for its inputs and results. The
 results remain readable during loading. Controls become editable after the
 browser has restored saved equipment and settings, so an early edit cannot be
 overwritten. The search button becomes available when its keyboard shortcut is
-registered. Advanced planning calculators can also run in memory when the
-browser blocks storage.
+registered. The equipment page restores its rig and canonical link before
+enabling edits or copying. The comparison fields accept pasted links once their
+input handlers are attached. Advanced planning calculators can also run in
+memory when the browser blocks storage.
 
 Field of View places its controls next to results when the available content
 width exceeds 54rem. At narrower widths the same DOM becomes a single column in

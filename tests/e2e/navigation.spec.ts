@@ -19,6 +19,14 @@ test("the initial page shows results before controls accept edits", async ({
     await expect(
       page.getByRole("button", { name: "Search calculators" }),
     ).toBeDisabled();
+    await page.goto("/compare");
+    await expect(page.getByLabel("First equipment bookmark")).toBeDisabled();
+    await expect(page.getByLabel("Second equipment bookmark")).toBeDisabled();
+    await page.goto("/equipment");
+    await expect(page.getByLabel("Rig name")).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Copy equipment URL" }),
+    ).toBeDisabled();
   } finally {
     await page.close();
   }

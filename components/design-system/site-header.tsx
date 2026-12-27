@@ -15,6 +15,7 @@ import { CalculatorIcon, GroupIcon } from "./calculator-icon";
 import { QuickSearch } from "./quick-search";
 import { UiIcon } from "./ui-icon";
 import { ViewModeToggle } from "./view-mode-toggle";
+import { useHydrated } from "./use-hydrated";
 import styles from "./site-header.module.css";
 
 const workspaces = [
@@ -39,6 +40,7 @@ function Navigation({
 }) {
   const active = calculatorBySlug(pathname.split("/calculators/")[1] ?? "");
   const [expanded, setExpanded] = useState(initialGroup ?? active?.group);
+  const ready = useHydrated();
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Keep the open group reachable on short screens without scrolling the page.
@@ -94,6 +96,7 @@ function Navigation({
             <button
               type="button"
               aria-expanded={open}
+              disabled={!ready}
               title={group}
               aria-label={group}
               data-active={active?.group === group}
@@ -157,6 +160,7 @@ function subscribeToWidth(update: () => void) {
 }
 
 export function SiteHeader() {
+  const ready = useHydrated();
   const pathname = usePathname();
   const active = calculatorBySlug(pathname?.split("/calculators/")[1] ?? "");
   const [collapsed, setCollapsed] = useState(false);
@@ -193,6 +197,7 @@ export function SiteHeader() {
         />
         <button
           className={styles.collapse}
+          disabled={!ready}
           type="button"
           aria-label={toggleLabel}
           title={toggleLabel}
@@ -208,6 +213,7 @@ export function SiteHeader() {
       <div className={styles.toolbar}>
         <button
           className={styles.menu}
+          disabled={!ready}
           type="button"
           aria-label="Open navigation"
           aria-haspopup="dialog"
@@ -223,6 +229,7 @@ export function SiteHeader() {
           <ViewModeToggle />
           <button
             aria-label="Help and shortcuts"
+            disabled={!ready}
             aria-haspopup="dialog"
             title="Help and shortcuts"
             type="button"

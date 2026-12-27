@@ -61,6 +61,7 @@ export function ViewModeToggle() {
       }
       className="view-mode-toggle"
       data-loaded={loaded ? "true" : "false"}
+      disabled={!loaded}
       onClick={toggle}
       type="button"
     >

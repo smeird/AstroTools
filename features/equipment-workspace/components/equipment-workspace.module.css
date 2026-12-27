@@ -122,6 +122,11 @@
   gap: var(--space-5);
   align-items: start;
 }
+.configuration {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
 .configuration,
 .trainSummary {
   min-width: 0;

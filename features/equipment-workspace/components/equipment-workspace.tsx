@@ -186,6 +186,7 @@ export function EquipmentWorkspace({
           </div>
           <button
             className={styles.copyButton}
+            disabled={!persistedStateLoaded}
             onClick={copyBookmark}
             type="button"
           >
@@ -199,6 +200,7 @@ export function EquipmentWorkspace({
           <label>
             <span>Rig name</span>
             <input
+              disabled={!persistedStateLoaded}
               maxLength={80}
               onChange={(event) => setRigName(event.target.value)}
               placeholder="e.g. Garden wide-field rig"
@@ -209,7 +211,10 @@ export function EquipmentWorkspace({
               The name is included in the shared URL and bookmark title.
             </small>
           </label>
-          <fieldset className={styles.siteFields}>
+          <fieldset
+            className={styles.siteFields}
+            disabled={!persistedStateLoaded}
+          >
             <legend>Observing site (optional)</legend>
             <label>
               <span>Bortle class</span>
@@ -265,14 +270,18 @@ export function EquipmentWorkspace({
       </header>
 
       <div className={styles.workspace}>
-        <div className={styles.configuration}>
+        <fieldset
+          className={styles.configuration}
+          disabled={!persistedStateLoaded}
+          aria-label="Equipment configuration"
+        >
           <EquipmentConfigurationPanel
             catalogue={catalogue}
             dispatch={dispatch}
             scope="equipment"
             state={state}
           />
-        </div>
+        </fieldset>
         <aside
           className={styles.trainSummary}
           aria-labelledby="train-summary-title"
