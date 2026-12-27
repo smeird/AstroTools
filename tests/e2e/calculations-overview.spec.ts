@@ -80,10 +80,7 @@ test("consolidated calculations expose every calculator or missing input", async
   page,
 }) => {
   await page.goto(equipment);
-  await expect(
-    page.getByRole("heading", { name: "Setup check" }),
-  ).toBeVisible();
-  await page.goto("/calculations");
+  await page.getByRole("link", { name: "View all calculations →" }).click();
   await expect(page.locator("section[id]")).toHaveCount(23);
   await expect(
     page.getByText(
@@ -101,10 +98,10 @@ test("academic calculations remain contained on mobile", async ({ page }) => {
     localStorage.setItem("astrotools.view-mode.v1", "academic"),
   );
   await page.goto(equipment);
+  await page.getByRole("link", { name: "View all calculations →" }).click();
   await expect(
-    page.getByRole("heading", { name: "Setup check" }),
+    page.getByRole("heading", { level: 1, name: "Garden Rig" }),
   ).toBeVisible();
-  await page.goto("/calculations");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

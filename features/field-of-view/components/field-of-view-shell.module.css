@@ -1,47 +1,5 @@
 .page {
-  width: min(100%, calc(var(--max-width) + 3rem));
-  min-height: calc(100vh - var(--site-header-height));
-  margin: 0 auto;
-  padding: clamp(2rem, 5vw, 4.5rem) 1.5rem 5rem;
-}
-
-.intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.65fr);
-  gap: var(--space-6);
-  align-items: end;
-  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
-}
-
-.breadcrumb {
-  display: inline-flex;
-  width: fit-content;
-  min-height: var(--control-min-size);
-  align-items: center;
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-meta);
-  letter-spacing: 0.08em;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3rem;
-  text-transform: uppercase;
-}
-
-.title {
-  max-width: 13ch;
-  margin: var(--space-3) 0 var(--space-4);
-  font-family: var(--font-heading);
-  font-size: clamp(2.8rem, 6vw, 5.5rem);
-  font-weight: 400;
-  letter-spacing: -0.055em;
-  line-height: 0.98;
-}
-
-.lede,
-.introNote {
-  margin: 0;
-  color: var(--color-text-soft);
-  line-height: 1.6;
+  container-type: inline-size;
 }
 
 .shareNotice {
@@ -69,22 +27,10 @@
   line-height: 1.5;
 }
 
-.lede {
-  max-width: 46rem;
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-}
-
-.introNote {
-  padding: var(--space-4);
-  border-left: 2px solid var(--color-signal);
-  background: linear-gradient(90deg, rgba(114, 229, 210, 0.08), transparent);
-  font-size: var(--font-size-small);
-}
-
 .workspace {
   display: grid;
   grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr);
-  gap: clamp(1.5rem, 3vw, 3.5rem);
+  gap: var(--space-5);
   align-items: start;
 }
 
@@ -93,6 +39,7 @@
 }
 
 .workspaceMain {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -126,23 +73,7 @@
   min-width: 0;
 }
 
-@media (min-width: 1500px) {
-  .page {
-    padding-top: var(--space-5);
-  }
-
-  .intro {
-    grid-template-columns: minmax(38rem, 1.35fr) minmax(22rem, 0.65fr);
-    gap: clamp(var(--space-6), 3vw, 4rem);
-    padding-bottom: var(--space-6);
-  }
-
-  .title {
-    max-width: none;
-    margin-bottom: var(--space-3);
-    font-size: clamp(3.25rem, 4vw, 4.75rem);
-  }
-
+@container (min-width: 96rem) {
   .workspaceMain {
     grid-template-columns: minmax(24rem, 0.7fr) minmax(42rem, 1.3fr);
     grid-template-areas:
@@ -153,13 +84,9 @@
   }
 }
 
-@media (max-width: 960px) {
-  .intro {
-    grid-template-columns: 1fr;
-  }
-
+@container (max-width: 54rem) {
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -167,9 +94,5 @@
   .page {
     padding-right: 1rem;
     padding-left: 1rem;
-  }
-
-  .title {
-    font-size: clamp(2.65rem, 14vw, 4rem);
   }
 }

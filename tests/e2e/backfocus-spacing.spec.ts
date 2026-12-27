@@ -8,7 +8,7 @@ test("back-focus spacing updates, persists, and renders structured maths", async
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Build the imaging train to the right depth.",
+      name: "Back-focus Spacing",
     }),
   ).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Add 0.17 mm");

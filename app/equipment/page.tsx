@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
-import { SiteFooter } from "@/components/design-system/site-footer";
-import { SiteHeader } from "@/components/design-system/site-header";
-import { SkipLink } from "@/components/design-system/skip-link";
 import { loadInitialCatalogue } from "@/app/calculators/field-of-view/page";
 import { EquipmentWorkspace } from "@/features/equipment-workspace/components/equipment-workspace";
 import {
@@ -73,18 +70,13 @@ export default async function EquipmentPage({
   const parsed = parseEquipmentState(normalized, catalogue);
 
   return (
-    <>
-      <SkipLink />
-      <SiteHeader releaseLabel="Equipment Workspace" />
-      <EquipmentWorkspace
-        catalogue={catalogue}
-        initialConfiguration={parsed.state}
-        initialRigName={parsed.rigName}
-        initialSite={parsed.site}
-        restorePersistedState={normalized.size === 0}
-        shareNotice={parsed.notice}
-      />
-      <SiteFooter />
-    </>
+    <EquipmentWorkspace
+      catalogue={catalogue}
+      initialConfiguration={parsed.state}
+      initialRigName={parsed.rigName}
+      initialSite={parsed.site}
+      restorePersistedState={normalized.size === 0}
+      shareNotice={parsed.notice}
+    />
   );
 }

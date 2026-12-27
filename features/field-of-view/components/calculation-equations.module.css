@@ -18,8 +18,8 @@
 .header h2 {
   margin: var(--space-2) 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.55rem, 3vw, 2rem);
-  font-weight: 400;
+  font-size: 1.25rem;
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 
@@ -87,7 +87,7 @@
   border: 0;
 }
 
-@media (min-width: 1500px) {
+@container (min-width: 62rem) {
   .grid {
     display: block;
     column-count: 2;
@@ -101,13 +101,13 @@
   }
 }
 
-@media (min-width: 2100px) {
+@container (min-width: 94rem) {
   .grid {
     column-count: 3;
   }
 }
 
-@media (max-width: 720px) {
+@container (max-width: 42rem) {
   .header {
     grid-template-columns: 1fr;
     align-items: start;

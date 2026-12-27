@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -101,21 +100,9 @@ export function PolarAlignmentDriftCalculator() {
 
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="polar-alignment-drift" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Drift &amp; Polar Alignment</p>
-        <h1>Turn measured drift into alignment error.</h1>
-        <p className={styles.lede}>
-          Measure signed north–south star movement over time. The configured
-          full imaging train converts detector pixels into sky angle.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="polar-alignment-drift"
-        guidance="The saved imaging scale converts measured detector drift into sky drift. Latitude, hour angle, duration and signed pixel movement remain observation-specific."
+        guidance="Enter the signed pixel movement, observation duration, latitude and star hour angle for this drift test."
       />
       <CalculatorLineDiagram kind="polar-alignment" />
       <EquipmentInheritanceNotice
@@ -126,7 +113,7 @@ export function PolarAlignmentDriftCalculator() {
         ]}
         equipmentLabel={equipmentLabel}
       />
-      <div className={styles.workspace}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby="drift-inputs">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>
@@ -290,7 +277,7 @@ export function PolarAlignmentDriftCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

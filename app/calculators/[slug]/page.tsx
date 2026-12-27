@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { SiteFooter } from "@/components/design-system/site-footer";
-import { SiteHeader } from "@/components/design-system/site-header";
-import { SkipLink } from "@/components/design-system/skip-link";
 import {
   advancedCalculatorDefinitions,
   type AdvancedCalculatorKind,
@@ -41,12 +38,5 @@ export default async function Page({
 }) {
   const { slug } = await params;
   if (!isAdvancedCalculatorKind(slug)) notFound();
-  return (
-    <>
-      <SkipLink />
-      <SiteHeader />
-      <AdvancedCalculator kind={slug} />
-      <SiteFooter />
-    </>
-  );
+  return <AdvancedCalculator kind={slug} />;
 }

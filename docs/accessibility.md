@@ -8,6 +8,16 @@ announcements, and non-visual equivalents for framing graphics.
 Automated checks complement, but do not replace, the manual keyboard and
 screen-reader evidence required by the implementation plan.
 
+## Workspace navigation checks
+
+The navigation suite in `tests/e2e/navigation.spec.ts` exercises all registered
+calculator links, the selected page, collapsed controls, drawer dismissal,
+keyboard search, empty results, focus restoration and both dashboard palettes.
+The mobile and desktop versions share link names and destinations. The skip link
+is the first keyboard stop and the calculator input shortcut targets a focusable
+workspace. The report print stylesheet removes the navigation and restores the
+full page width.
+
 ## Work Package 2 evidence
 
 Evidence recorded on 29 July 2026:

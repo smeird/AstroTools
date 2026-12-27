@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { startTransition, useEffect, useState } from "react";
 
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { advancedCalculatorDefinitions } from "@/features/advanced-planning/advanced-calculator-definitions";
 import {
   parseBackfocusSpacing,
@@ -654,25 +653,16 @@ export function CalculationsOverview() {
       setSections(restored ? buildSections(restored) : []);
     });
   }, []);
-  useEffect(() => {
-    document.title = train?.rigName
-      ? `${train.rigName} · Calculations · Astrotools`
-      : "All Calculations · Astrotools";
-  }, [train]);
+  const title = train?.rigName
+    ? `${train.rigName} · Calculations · Astrotools`
+    : "Calculation report · Astrotools";
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← Astrotools home
-      </Link>
-      <CalculatorNavigation active="calculations" />
+      <title>{title}</title>
       <header className={`${styles.intro} ${styles.screenOnly}`}>
         <div>
-          <p className="eyebrow">Consolidated calculations</p>
-          <h1>{train?.rigName || "One train. Every result."}</h1>
-          <p>
-            Presentation view explains the result set; Academic view compresses
-            it into a reference sheet. The numbers are identical in both.
-          </p>
+          {train?.rigName && <p className="eyebrow">Calculation report</p>}
+          <h1>{train?.rigName || "Calculation report"}</h1>
         </div>
         {train ? (
           <button
@@ -686,12 +676,12 @@ export function CalculationsOverview() {
       </header>
       {!train ? (
         <section className={`${styles.empty} ${styles.screenOnly}`}>
-          <h2>No equipment train is available</h2>
+          <h2>Set up your equipment</h2>
           <p>
-            Configure and save the imaging train first. No calculation defaults
-            have been invented.
+            Choose a telescope and camera to see your results together and
+            export a PDF.
           </p>
-          <Link href="/equipment">Specify equipment →</Link>
+          <Link href="/equipment">Set up equipment →</Link>
         </section>
       ) : (
         <>

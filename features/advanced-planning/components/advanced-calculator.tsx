@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, startTransition, useEffect, useMemo, useState } from "react";
+import { z } from "zod";
 
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { NumericInput } from "@/components/design-system/numeric-input";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
@@ -21,6 +21,12 @@ import {
   type AdvancedField,
 } from "../advanced-calculator-definitions";
 import styles from "./advanced-calculator.module.css";
+
+const savedSettings = z.object({
+  version: z.literal(1),
+  values: z.record(z.string(), z.string()),
+  train: z.string().optional(),
+});
 
 function sharedValue(
   field: AdvancedField,
@@ -145,18 +151,19 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
   useEffect(() => {
     let restored = defaults;
     let previousTrain = "";
+    let rawTrain = "";
     try {
-      const stored = JSON.parse(localStorage.getItem(persistenceKey) ?? "") as {
-        version?: number;
-        values?: Record<string, string>;
-        train?: string;
-      };
-      if (stored.version === 1 && stored.values)
+      rawTrain = localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "";
+      const raw = localStorage.getItem(persistenceKey);
+      if (raw) {
+        const stored = savedSettings.parse(JSON.parse(raw));
         restored = { ...defaults, ...stored.values };
-      previousTrain = stored.train ?? "";
-    } catch {}
+        previousTrain = stored.train ?? "";
+      }
+    } catch {
+      // Unavailable or invalid settings must not block editing.
+    }
 
-    const rawTrain = localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "";
     const train = rawTrain ? parseSharedImagingTrain(rawTrain) : null;
     let restoredRigLabel: string | null = null;
     if (train) {
@@ -181,14 +188,18 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
 
   useEffect(() => {
     if (!loaded) return;
-    localStorage.setItem(
-      persistenceKey,
-      JSON.stringify({
-        version: 1,
-        values,
-        train: localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "",
-      }),
-    );
+    try {
+      localStorage.setItem(
+        persistenceKey,
+        JSON.stringify({
+          version: 1,
+          values,
+          train: localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "",
+        }),
+      );
+    } catch {
+      // The calculator still works in memory when storage is blocked or full.
+    }
   }, [loaded, persistenceKey, values]);
 
   const results = useMemo(() => {
@@ -205,25 +216,13 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
 
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active={kind} />
-      <header className={styles.intro}>
-        <p className="eyebrow">{definition.eyebrow}</p>
-        <h1>{definition.title}</h1>
-        <p className={styles.lede}>{definition.lede}</p>
-      </header>
-      <CalculatorExplainer
-        slug={kind}
-        guidance={`Change a value and the result updates immediately. ${definition.note}`}
-      />
+      <CalculatorExplainer slug={kind} guidance={definition.note} />
       <CalculatorLineDiagram kind={kind} />
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}
         equipmentLabel={rigLabel}
       />
-      <div className={styles.workspace}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby={`${kind}-inputs`}>
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>
@@ -304,7 +303,7 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
           ) : null}
           <p className={styles.note}>{definition.note}</p>
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

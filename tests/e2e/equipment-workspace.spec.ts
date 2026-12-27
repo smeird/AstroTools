@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-navigation";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -13,7 +14,7 @@ test("a bookmarked manual setup reproduces equipment and opens consolidated calc
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "One setup. Complete equipment context.",
+      name: "My Equipment",
     }),
   ).toBeVisible();
   await expect(
@@ -60,7 +61,8 @@ test("a bookmarked manual setup reproduces equipment and opens consolidated calc
     page.getByRole("spinbutton", { name: "Pixel pitch" }),
   ).toHaveValue("3.76");
 
-  await page.getByRole("link", { name: "My Equipment" }).click();
+  const nav = await openWorkspace(page);
+  await nav.getByRole("link", { name: "My Equipment" }).click();
   await expect(
     page.getByRole("spinbutton", { name: "Native focal length" }),
   ).toHaveValue("600");

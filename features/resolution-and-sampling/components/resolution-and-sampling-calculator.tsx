@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -184,22 +183,9 @@ export function ResolutionAndSamplingCalculator() {
 
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="resolution-and-sampling" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Resolution and Sampling</p>
-        <h1>Know what the aperture can resolve.</h1>
-        <p className={styles.lede}>
-          Compare the telescope&apos;s diffraction limit with your camera
-          sampling and local seeing. Change any input to see the consequences
-          immediately.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="resolution-and-sampling"
-        guidance="Use the effective focal length after reducers or Barlows, the camera's native pixel pitch, the selected binning and a realistic local seeing estimate."
+        guidance="Use the focal length after any reducers or Barlows, native pixel pitch, current binning and local seeing."
       />
       <CalculatorLineDiagram kind="resolution-sampling" />
       <EquipmentInheritanceNotice
@@ -207,7 +193,10 @@ export function ResolutionAndSamplingCalculator() {
         equipmentLabel={equipmentLabel}
       />
 
-      <div className={styles.workspace}>
+      <CalculatorWorkspace
+        className={styles.workspace}
+        ready={persistedStateLoaded}
+      >
         <section className={styles.panel} aria-labelledby="inputs-title">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>
@@ -403,7 +392,7 @@ export function ResolutionAndSamplingCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

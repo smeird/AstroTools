@@ -1,7 +1,7 @@
 .panel {
   display: grid;
-  padding: var(--space-5);
-  gap: var(--space-5);
+  padding: var(--space-4);
+  gap: var(--space-4);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-panel);
   background: var(--color-surface-deep);
@@ -20,12 +20,12 @@
 .modifierHeader h4 {
   margin: 0;
   font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 
 .panelHeader h2 {
-  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-size: 1.25rem;
 }
 
 .panelHeader p,
@@ -77,7 +77,7 @@
 }
 
 .subsectionHeader h3 {
-  font-size: 1.35rem;
+  font-size: 1.125rem;
 }
 
 .step,
@@ -218,10 +218,6 @@
 }
 
 @media (max-width: 450px) {
-  .panel {
-    padding: var(--space-4);
-  }
-
   .buttonRow,
   .inputPair {
     grid-template-columns: 1fr;

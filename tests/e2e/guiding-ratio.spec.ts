@@ -8,7 +8,8 @@ test("guiding ratio updates immediately and renders accessible equations", async
 
   await expect(
     page.getByRole("heading", {
-      name: "Match the guider to the imaging train.",
+      level: 1,
+      name: "Guiding Ratio",
     }),
   ).toBeVisible();
   await expect(page.getByText("4.16 : 1")).toBeVisible();

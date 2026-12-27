@@ -1,3 +1,4 @@
+import { openWorkspace } from "./workspace-navigation";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -8,14 +9,14 @@ test("modifier effects update live and persist after reload", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "See exactly what the glass changes.",
+      name: "Reducer & Barlow",
     }),
   ).toBeVisible();
   await expect(page.getByText("700 mm", { exact: false })).toBeVisible();
 
   await page.getByRole("spinbutton", { name: "Modifier factor" }).fill("2");
   await expect(page.getByText("2,000 mm", { exact: false })).toBeVisible();
-  await page.getByText("Browse all 23 calculators").click();
+  await openWorkspace(page, "Optics & framing");
   await expect(
     page.getByRole("link", { name: "Reducer & Barlow" }),
   ).toHaveAttribute("aria-current", "page");

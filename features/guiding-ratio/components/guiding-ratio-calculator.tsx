@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -169,21 +168,9 @@ export function GuidingRatioCalculator() {
 
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="guiding-ratio" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Guiding Ratio</p>
-        <h1>Match the guider to the imaging train.</h1>
-        <p className={styles.lede}>
-          Compare the angular scale of the main camera with the guide camera and
-          see the centroid precision needed to hold an imaging pixel.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="guiding-ratio"
-        guidance="The main imaging scale comes from the saved telescope, modifier, camera and binning. Guide-scope and guide-camera measurements remain local because they are not part of the equipment profile."
+        guidance="Enter your guide scope’s focal length and guide camera’s pixel pitch alongside the main camera settings."
       />
       <CalculatorLineDiagram kind="guiding-ratio" />
       <EquipmentInheritanceNotice
@@ -191,7 +178,7 @@ export function GuidingRatioCalculator() {
         equipmentLabel={equipmentLabel}
       />
 
-      <div className={styles.workspace}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby="guiding-inputs">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>
@@ -361,7 +348,7 @@ export function GuidingRatioCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

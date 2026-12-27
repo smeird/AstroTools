@@ -1,8 +1,7 @@
 "use client";
-import Link from "next/link";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
-import { CalculatorNavigation } from "@/components/design-system/calculator-navigation";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -100,28 +99,16 @@ export function StorageVolumeCalculator() {
   ];
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
-      <Link className={styles.backLink} href="/">
-        ← All calculators
-      </Link>
-      <CalculatorNavigation active="storage-volume" />
-      <header className={styles.intro}>
-        <p className="eyebrow">Storage &amp; Data Volume</p>
-        <h1>Know how much data the night will produce.</h1>
-        <p className={styles.lede}>
-          Turn camera resolution, capture format, cadence and calibration plan
-          into frame size, session volume and sustained write rate.
-        </p>
-      </header>
       <CalculatorExplainer
         slug="storage-volume"
-        guidance="The saved camera supplies native resolution. File format, channel count, cadence, session duration and calibration count remain capture-plan choices."
+        guidance="Check camera resolution, file format, channel count, cadence and session duration."
       />
       <CalculatorLineDiagram kind="storage-volume" />
       <EquipmentInheritanceNotice
         appliedFields={["camera resolution width", "camera resolution height"]}
         equipmentLabel={equipmentLabel}
       />
-      <div className={styles.workspace}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby="storage-inputs">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>
@@ -217,7 +204,7 @@ export function StorageVolumeCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }
