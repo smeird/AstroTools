@@ -43,7 +43,10 @@ describe("calculator explanation and equipment context", () => {
   it("keeps the reference available without a second calculator directory", async () => {
     const user = userEvent.setup();
     render(<CalculatorExplainer slug="field-of-view" />);
-    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Related calculators" }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Mosaic Planning" })).toBeVisible();
     const summary = screen.getByText("About this calculation");
     const formula = screen.getByText("θ = 2 atan(d ÷ 2f)");
     expect(formula).not.toBeVisible();

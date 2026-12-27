@@ -2,41 +2,12 @@
 
 import { startTransition, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { searchCalculators } from "@/lib/calculator-registry";
+import { usePathname } from "next/navigation";
+import { searchWorkspace } from "@/features/calculator-discovery/workspace-search";
+import { suggestedCalculators } from "@/features/calculator-discovery/use-calculator-library";
 import { CalculatorIcon } from "./calculator-icon";
 import { UiIcon } from "./ui-icon";
 import styles from "./site-header.module.css";
-
-const shortcuts = [
-  [
-    "/planner",
-    "Tonight’s Planner",
-    "Visibility, lunar conditions, twilight and imaging times",
-  ],
-  [
-    "/planner#sky",
-    "Moon & light pollution",
-    "Sky brightness and exposure estimates",
-  ],
-  [
-    "/planner#sites",
-    "Observing sites",
-    "Locations, coordinates and local horizon",
-  ],
-  [
-    "/planner#sessions",
-    "Saved sessions",
-    "Reopen, print or export an imaging plan",
-  ],
-  [
-    "/targets",
-    "Target Catalogue",
-    "Search Messier, NGC and IC objects and check framing",
-  ],
-  ["/rigs", "My Rigs", "Saved equipment setups"],
-  ["/compatibility", "Rig compatibility", "Check the imaging train"],
-  ["/offline", "Offline access", "Install Astrotools or download calculators"],
-] as const;
 
 export function QuickSearch() {
   const modal = useRef<HTMLDialogElement>(null);
@@ -44,18 +15,13 @@ export function QuickSearch() {
   const results = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
-  const matches = searchCalculators(query);
-
-  const pages = shortcuts.filter(
-    ([, name, description]) =>
-      query.trim() &&
-      (name + " " + description)
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const pathname = usePathname();
+  const [saved, setSaved] = useState<string[]>([]);
+  const matches = searchWorkspace(query, saved);
   function openSearch() {
     // A previous native close event can arrive after the next search begins.
     setQuery("");
+    setSaved(suggestedCalculators());
     modal.current?.showModal();
     results.current?.scrollTo(0, 0);
     input.current?.focus();
@@ -88,17 +54,17 @@ export function QuickSearch() {
         disabled={!ready}
         onClick={openSearch}
         aria-haspopup="dialog"
-        aria-label="Search calculators"
+        aria-label="Search calculators, targets and pages"
         aria-keyshortcuts="Control+k Meta+k"
       >
         <UiIcon name="search" />
-        <span>Search calculators…</span>
+        <span>Search calculators, targets and pages…</span>
         <kbd>⌘ K</kbd>
       </button>
       <dialog
         ref={modal}
         className={styles.searchPanel}
-        aria-label="Search calculators"
+        aria-label="Search calculators, targets and pages"
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
@@ -132,8 +98,8 @@ export function QuickSearch() {
             ref={input}
             type="search"
             value={query}
-            aria-label="Calculator or quantity"
-            placeholder="Search by name, result or question"
+            aria-label="Calculator, quantity, target or page"
+            placeholder="Try pixel scale, M31 or compare rigs"
             onChange={(e) => {
               setQuery(e.target.value);
               results.current?.scrollTo(0, 0);
@@ -152,41 +118,56 @@ export function QuickSearch() {
         </div>
         <div className={styles.matches} ref={results}>
           <p role="status">
-            {pages.length
-              ? matches.length + pages.length + " results"
+            {!query.trim()
+              ? saved.length
+                ? "Saved, recent and suggested"
+                : "Quick links"
               : matches.length
-                ? `${matches.length} ${matches.length === 1 ? "calculator" : "calculators"}`
-                : "No matches. Try a term like pixel scale or exposure."}
+                ? matches.length +
+                  (matches.length === 1 ? " result" : " results")
+                : "No matches. Try pixel scale, M31 or compare rigs."}
           </p>
-          {pages.map(([href, name, description]) => (
-            <Link key={href} href={href} prefetch={false} onNavigate={close}>
-              <UiIcon name="dashboard" />
-              <span>
-                {name}
-                <small>{description}</small>
-              </span>
-              <UiIcon name="arrow" size={17} />
-            </Link>
-          ))}
-          {matches.map((item) => (
-            <Link
-              key={item.slug}
-              href={`/calculators/${item.slug}`}
-              prefetch={false}
-              onNavigate={close}
-            >
-              <CalculatorIcon slug={item.slug} />
-              <span>
-                {item.name}
-                <small>{item.question}</small>
-              </span>
-              <UiIcon name="arrow" size={17} />
-            </Link>
-          ))}
+          {matches.map((result) => {
+            const { name, description } = result;
+            const href =
+              pathname === "/find" && result.href === pathname
+                ? "/find#calculators"
+                : result.href;
+            const content = (
+              <>
+                {"slug" in result ? (
+                  <CalculatorIcon slug={result.slug} />
+                ) : (
+                  <UiIcon name={result.icon} />
+                )}
+                <span>
+                  {name}
+                  <small>{description}</small>
+                </span>
+                <UiIcon name="arrow" size={17} />
+              </>
+            );
+            // Native fragment navigation preserves in-progress work and fires hashchange.
+            return href.startsWith(pathname + "#") ? (
+              <a key={href} href={href.slice(pathname.length)} onClick={close}>
+                {content}
+              </a>
+            ) : (
+              <Link key={href} href={href} prefetch={false} onNavigate={close}>
+                {content}
+              </Link>
+            );
+          })}
         </div>
-        <Link href="/find#quantities" prefetch={false} onNavigate={close}>
-          Browse the quantity index <UiIcon name="arrow" size={16} />
-        </Link>
+        {pathname === "/find" ? (
+          <a href="#quantities" onClick={close}>
+            Browse the quantity index <UiIcon name="arrow" size={16} />
+          </a>
+        ) : (
+          <Link href="/find#quantities" prefetch={false} onNavigate={close}>
+            Browse the quantity index <UiIcon name="arrow" size={16} />
+          </Link>
+        )}
       </dialog>
     </>
   );

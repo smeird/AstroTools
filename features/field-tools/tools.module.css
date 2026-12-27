@@ -78,6 +78,7 @@
 }
 
 .context {
+  overflow-wrap: anywhere;
   margin: 1.1rem 0;
   border-block: 1px solid var(--line);
   padding: 0.55rem 0;

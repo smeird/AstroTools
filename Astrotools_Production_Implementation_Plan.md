@@ -1813,6 +1813,32 @@ Done when
 • Automated model, accessibility, browser and release checks pass. Verify the
   approved deployment through nginx with a previous release ready for rollback.
 
+Post-release work package 35: Workspace navigation and discovery
+
+Goal
+
+Find a calculator or target quickly and follow the path from equipment and
+framing to a saved observing session on desktop and mobile.
+
+Context
+
+The expanded workspace contains 27 calculators, equipment and comparison
+tools, the target catalogue, observing planner, reports and offline access.
+
+Constraints
+
+Preserve calculator routes, measurement models and private browser storage.
+Keep searches local. Support keyboard access, visible focus, small screens
+and the existing display modes.
+
+Done when
+
+• All six groups are visible on a laptop with the sidebar groups closed.
+• Search opens named tools, targets and planner sections directly.
+• The directory separates quantities from calculators and restores filters.
+• Equipment, target previews and planning have clear next and return actions.
+• Automated browser, accessibility and production checks pass through release.
+
 16. Release 1 acceptance criteria
 
 The release is acceptable only when all statements are true:

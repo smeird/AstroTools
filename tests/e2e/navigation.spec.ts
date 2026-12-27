@@ -22,7 +22,16 @@ test("the initial page shows results before controls accept edits", async ({
     await page.goto("/compare");
     await expect(page.getByLabel("First equipment bookmark")).toBeDisabled();
     await expect(page.getByLabel("Second equipment bookmark")).toBeDisabled();
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/equipment");
+    await page.getByRole("link", { name: "Jump to inputs" }).click();
+    const configuration = page.getByRole("group", {
+      name: "Equipment configuration",
+    });
+    await expect(configuration).toBeFocused();
+    await expect(
+      configuration.getByRole("spinbutton", { name: "Native focal length" }),
+    ).toBeDisabled();
     await expect(page.getByLabel("Rig name")).toBeDisabled();
     await expect(
       page.getByRole("button", { name: "Copy equipment URL" }),

@@ -1,5 +1,6 @@
 "use client";
 
+import { EquipmentPages } from "@/features/equipment-workspace/components/equipment-pages";
 import Link from "next/link";
 import { startTransition, useEffect, useState } from "react";
 import {
@@ -195,6 +196,7 @@ export function Compatibility() {
   const train = review?.train;
   return (
     <main id="main-content" tabIndex={-1} className={styles.page}>
+      <EquipmentPages current="/compatibility" />
       <h1>Equipment compatibility</h1>
       <p className="lede">
         Check sampling, mechanical fit and field capacity before setting up.
@@ -241,15 +243,44 @@ export function Compatibility() {
                 </div>
                 <Link
                   className={styles.link}
-                  href={"/calculators/" + check.slug}
-                  aria-label={"Open " + check.title}
+                  href={
+                    check.slug === "resolution-and-sampling" &&
+                    check.state === "Needs inputs"
+                      ? "/equipment"
+                      : "/calculators/" + check.slug
+                  }
+                  aria-label={
+                    (check.state === "Needs inputs"
+                      ? "Add inputs for "
+                      : "Review inputs for ") + check.title
+                  }
                   prefetch={false}
                 >
-                  Open calculator →
+                  {check.state === "Needs inputs"
+                    ? "Add inputs"
+                    : "Review inputs"}{" "}
+                  →
                 </Link>
               </li>
             ))}
           </ul>
+          {train && (
+            <div className={styles.actions}>
+              <Link
+                prefetch={false}
+                className={styles.link}
+                href="/calculations"
+              >
+                View calculation report →
+              </Link>
+              <Link prefetch={false} className={styles.link} href="/targets">
+                Choose a target →
+              </Link>
+              <Link prefetch={false} className={styles.link} href="/planner">
+                Plan tonight →
+              </Link>
+            </div>
+          )}
         </>
       ) : (
         <p role="status">Reading local measurements…</p>

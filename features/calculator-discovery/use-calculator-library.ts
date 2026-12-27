@@ -32,6 +32,10 @@ export function rememberCalculator(slug: string) {
   );
 }
 
+export function suggestedCalculators() {
+  return [...read(favouritesKey), ...read(recentKey)];
+}
+
 export function useCalculatorLibrary() {
   const [favourites, setFavourites] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);

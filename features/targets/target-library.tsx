@@ -271,17 +271,92 @@ function CustomForm({ onSubmit }: { onSubmit: (target: SkyTarget) => void }) {
 
 const searchKey = (s: string) => s.toLowerCase().replace(/[\s'’.-]/g, "");
 
+const pageSize = 6;
+type BrowseState = {
+  query: string;
+  category: string;
+  mode: "All" | "Saved" | "Custom";
+  page: number;
+  selection: SkyTarget | null;
+};
+const initialBrowse: BrowseState = {
+  query: "",
+  category: "",
+  mode: "All",
+  page: 0,
+  selection: null,
+};
+
+// Only catalogue identifiers can open a public preview. A fragment never
+// contains a typed search or a user's custom coordinates.
+function catalogueFragment() {
+  const ids = new URLSearchParams(location.hash.slice(1)).getAll("target");
+  return ids.length === 1 ? targets.find((t) => t.id === ids[0]) : undefined;
+}
+
+function reveal(element: HTMLElement | null) {
+  element?.focus({ preventScroll: true });
+  element?.scrollIntoView({ block: "start" });
+}
+
 export function TargetLibrary() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("");
-  const [mode, setMode] = useState<"All" | "Saved" | "Custom">("All");
+  const [browse, setBrowse] = useState(initialBrowse);
+  const [linked, setLinked] = useState<SkyTarget>();
+  // Keep the existing results in memory behind a global-search preview.
+  // Browser Back can then restore them without persisting the search.
+  const current = linked
+    ? {
+        ...initialBrowse,
+        page: Math.floor(targets.indexOf(linked) / pageSize),
+        selection: linked,
+      }
+    : browse;
+  const { query, category, mode, selection, page } = current;
   const [saved, setSaved] = useState<string[]>([]);
-  const [selection, setSelection] = useState<SkyTarget | null>(null);
-  const [page, setPage] = useState(0);
   const [train, setTrain] = useState<SharedImagingTrain | null>(null);
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
   const preview = useRef<HTMLElement>(null);
+  const results = useRef<HTMLElement>(null);
+  const activeRow = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    function openFragment() {
+      const target = catalogueFragment();
+      startTransition(() => {
+        setLinked(target);
+        setMessage("");
+      });
+    }
+    openFragment();
+    window.addEventListener("hashchange", openFragment);
+    return () => window.removeEventListener("hashchange", openFragment);
+  }, []);
+
+  useEffect(() => {
+    if (!linked || !ready) return;
+    const frame = requestAnimationFrame(() => reveal(preview.current));
+    return () => cancelAnimationFrame(frame);
+  }, [linked, ready]);
+
+  function update(patch: Partial<BrowseState>) {
+    if (linked) {
+      history.replaceState(null, "", location.pathname + location.search);
+      setLinked(undefined);
+    }
+    setBrowse({ ...current, selection: null, ...patch });
+    setMessage("");
+  }
+
+  function returnToResults() {
+    const panel = results.current;
+    if (!panel) return;
+    const control =
+      mode === "Custom" ? panel.querySelector("input") : activeRow.current;
+    panel.scrollIntoView({ block: "start" });
+    control?.focus({ preventScroll: true });
+    control?.scrollIntoView({ block: "nearest" });
+  }
 
   useEffect(() => {
     function restore() {
@@ -318,7 +393,6 @@ export function TargetLibrary() {
       (a, b) =>
         Number(searchKey(b.code) === key) - Number(searchKey(a.code) === key),
     );
-  const pageSize = 6;
   const lastPage = Math.max(0, Math.ceil(matches.length / pageSize) - 1);
   const currentPage = Math.min(page, lastPage);
   const visible = matches.slice(
@@ -333,10 +407,9 @@ export function TargetLibrary() {
       : (visible.find((t) => t.id === selection?.id) ?? visible[0]);
   const bookmarked = selected && saved.includes(selected.id);
   function choose(item: SkyTarget) {
-    setSelection(item);
-    setMessage("");
+    if (item !== linked) update({ selection: item });
     if (window.matchMedia("(max-width: 900px)").matches)
-      preview.current?.focus();
+      requestAnimationFrame(() => reveal(preview.current));
   }
   function toggle(target: SkyTarget) {
     const existing = readSavedTargets();
@@ -372,20 +445,18 @@ export function TargetLibrary() {
         </p>
       </header>
       <div className={styles.layout}>
-        <section aria-label="Find a target" className={styles.library}>
+        <section
+          aria-label="Find a target"
+          ref={results}
+          className={styles.library}
+        >
           <div className={styles.modes}>
             {(["All", "Saved", "Custom"] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 aria-pressed={mode === tab}
-                onClick={() => {
-                  setMode(tab);
-                  setPage(0);
-                  setMessage("");
-                  setCategory("");
-                  setQuery("");
-                }}
+                onClick={() => update({ ...initialBrowse, mode: tab })}
               >
                 {tab === "All"
                   ? "All targets"
@@ -395,9 +466,12 @@ export function TargetLibrary() {
               </button>
             ))}
           </div>
-          {mode === "Custom" ? (
-            <CustomForm onSubmit={choose} />
-          ) : (
+          {browse.mode === "Custom" && (
+            <div hidden={mode !== "Custom"}>
+              <CustomForm onSubmit={choose} />
+            </div>
+          )}
+          {mode !== "Custom" && (
             <>
               <label>
                 Search targets
@@ -405,11 +479,17 @@ export function TargetLibrary() {
                   type="search"
                   placeholder="M31, NGC 7000, Eagle…"
                   value={query}
-                  onChange={(e) => {
-                    setSelection(null);
-                    setPage(0);
-                    setQuery(e.target.value);
-                    setMessage("");
+                  onChange={(e) => update({ query: e.target.value, page: 0 })}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === "Enter" &&
+                      !event.nativeEvent.isComposing &&
+                      selected
+                    ) {
+                      event.preventDefault();
+                      if (selected !== linked) update({ selection: selected });
+                      reveal(preview.current);
+                    }
                   }}
                 />
               </label>
@@ -417,12 +497,9 @@ export function TargetLibrary() {
                 Object type
                 <select
                   value={category}
-                  onChange={(e) => {
-                    setPage(0);
-                    setSelection(null);
-                    setCategory(e.target.value);
-                    setMessage("");
-                  }}
+                  onChange={(event) =>
+                    update({ category: event.target.value, page: 0 })
+                  }
                 >
                   <option value="">All types</option>
                   {categories.map((name) => (
@@ -434,11 +511,12 @@ export function TargetLibrary() {
               <span className={styles.count} role="status">
                 {matches.length} {matches.length === 1 ? "target" : "targets"}
               </span>
-              <div className={styles.list}>
+              <div className={styles.list} key={currentPage}>
                 {visible.map((t) => (
                   <button
                     type="button"
                     key={t.id}
+                    ref={t.id === selected?.id ? activeRow : undefined}
                     aria-pressed={t.id === selected?.id}
                     onClick={() => choose(t)}
                   >
@@ -462,10 +540,7 @@ export function TargetLibrary() {
                   <button
                     type="button"
                     disabled={!currentPage}
-                    onClick={() => {
-                      setPage(currentPage - 1);
-                      setMessage("");
-                    }}
+                    onClick={() => update({ page: currentPage - 1 })}
                   >
                     Previous
                   </button>
@@ -475,10 +550,7 @@ export function TargetLibrary() {
                   <button
                     type="button"
                     disabled={currentPage === lastPage}
-                    onClick={() => {
-                      setPage(currentPage + 1);
-                      setMessage("");
-                    }}
+                    onClick={() => update({ page: currentPage + 1 })}
                   >
                     Next
                   </button>
@@ -490,11 +562,20 @@ export function TargetLibrary() {
         <section
           tabIndex={-1}
           ref={preview}
+          id={linked ? "target=" + linked.id : undefined}
           className={styles.details}
           aria-label="Target preview"
         >
           {selected ? (
             <>
+              <button
+                type="button"
+                className={styles.back}
+                onClick={returnToResults}
+              >
+                <UiIcon name="arrow" size={17} />
+                {mode === "Custom" ? "Edit custom field" : "Back to results"}
+              </button>
               <div className={styles.heading}>
                 <div>
                   <p>
@@ -515,6 +596,16 @@ export function TargetLibrary() {
                 </button>
               </div>
               <Preview target={selected} train={train} />
+              <div className={styles.actions}>
+                <a
+                  className={styles.primary}
+                  href={"/calculators/field-of-view#target=" + selected.id}
+                >
+                  Frame target <UiIcon name="arrow" size={16} />
+                </a>
+                <a href={planningUrl(selected)}>Plan a session</a>
+                <a href="/equipment">Change rig</a>
+              </div>
               <dl>
                 <div>
                   <dt>RA (J2000)</dt>
@@ -533,16 +624,6 @@ export function TargetLibrary() {
                 Landscape preview at 0°. {selected.note} Faint extensions can
                 exceed this outline.
               </p>
-              <div className={styles.actions}>
-                <a
-                  className={styles.primary}
-                  href={"/calculators/field-of-view#target=" + selected.id}
-                >
-                  Frame target <UiIcon name="arrow" size={16} />
-                </a>
-                <a href={planningUrl(selected)}>Plan a session</a>
-                <a href="/equipment">Change rig</a>
-              </div>
               {selected.source && (
                 <p className={styles.credit}>
                   <a href={selected.source}>OpenNGC data</a> adapted from Mattia

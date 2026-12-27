@@ -1,4 +1,5 @@
 "use client";
+import { EquipmentPages } from "./equipment-pages";
 import { useState } from "react";
 import Link from "next/link";
 import type { FieldOfViewCatalogue } from "@/features/field-of-view/services/calculator-catalogue";
@@ -33,28 +34,33 @@ export function RigLibrary({ catalogue }: { catalogue: FieldOfViewCatalogue }) {
   }
   return (
     <main id="main-content" tabIndex={-1} className={styles.page}>
+      <EquipmentPages current="/rigs" />
       <header>
         <div>
           <h1>My Rigs</h1>
           <p>
-            Switch setups across calculators. Your saved copies stay in this
-            browser.
+            Use a saved rig across all calculators. Save again in My Equipment
+            to update a copy.
           </p>
         </div>
-        <div className={styles.actions}>
-          {rigs.length > 1 && (
-            <Link prefetch={false} href="/compare">
-              <UiIcon name="compare" />
-              Compare saved rigs
+        {ready && !rigs.some((item) => item.query === active) && (
+          <div className={styles.actions}>
+            <Link prefetch={false} className={styles.primary} href="/equipment">
+              <UiIcon name="equipment" />
+              {active ? "Edit current setup" : "Set up a rig"}
             </Link>
-          )}
-          <Link prefetch={false} className={styles.primary} href="/equipment">
-            <UiIcon name="plus" />
-            Set up a rig
-          </Link>
-        </div>
+          </div>
+        )}
       </header>
       <p role="status">{message}</p>
+      {active &&
+        rigs.length > 0 &&
+        !rigs.some((item) => item.query === active) && (
+          <p className={styles.unsaved}>
+            Your current setup differs from the saved copies. Save it in My
+            Equipment before switching if you want to keep it.
+          </p>
+        )}
       {ready && !rigs.length && (
         <section className={styles.empty}>
           <UiIcon name="rigs" size={40} />

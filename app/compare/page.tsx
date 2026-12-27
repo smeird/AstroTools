@@ -1,3 +1,4 @@
+import { EquipmentPages } from "@/features/equipment-workspace/components/equipment-pages";
 import type { Metadata } from "next";
 import { RigCompare } from "@/features/calculator-discovery/components/rig-compare";
 export const metadata: Metadata = {
@@ -7,11 +8,12 @@ export const metadata: Metadata = {
 };
 export default function ComparePage() {
   return (
-    <main id="main-content" tabIndex={-1} style={{ maxWidth: "84rem" }}>
+    <main id="main-content" tabIndex={-1}>
+      <EquipmentPages current="/compare" />
       <h1>Compare rigs</h1>
       <p className="lede">
-        Select saved rigs or paste two links from My Equipment to compare the
-        optics, camera and observing site side by side.
+        Choose a saved rig or paste an equipment link on each side. Comparing
+        setups leaves your current rig unchanged.
       </p>
       <RigCompare />
     </main>

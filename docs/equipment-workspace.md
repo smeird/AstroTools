@@ -25,14 +25,25 @@ remembered setup as a convenience; the URL remains the portable source of truth.
 Calculator navigation fetches the destination when the user follows a link.
 Changing equipment, expanding groups and filtering the list happen locally.
 
-The **View all calculations** link in Setup check appears after the browser
-restores the equipment profile and writes the shared train. The sidebar also
-links directly to the calculation report and rig comparison. Calculator handoff
-is idempotent. Equipment-derived values are applied when the published train
-changes and the applied marker is committed only after the calculator state is
-persisted. Development-mode effect replay therefore cannot replace inherited
-values with defaults, while a user's later specialist edits remain intact when
-the same train is reopened.
+The **Equipment pages** navigation connects **Current setup** (My Equipment),
+**Saved rigs** (My Rigs), **Compare** and **Compatibility**. It marks the
+current page and keeps all four destinations visible on small screens. On a
+narrow display, **Jump to inputs** focuses the equipment group even while saved
+values load. The fields stay disabled until the current setup is ready. **Setup
+check** goes straight to the summary. On wider screens the controls and summary
+sit side by side.
+
+Once the browser restores a complete setup, Setup check links to the
+compatibility review, target catalogue and **View all calculations** report. The
+compatibility review links missing measurements to their calculators and missing
+optical equipment to My Equipment. Use **Manage observing sites** beside the sky
+readings to edit locations and horizons in the planner.
+
+Calculator handoff is idempotent. Equipment-derived values are applied when the
+published train changes and the applied marker is committed only after the
+calculator state is persisted. Development-mode effect replay therefore cannot
+replace inherited values with defaults, while a user's later specialist edits
+remain intact when the same train is reopened.
 
 Each detail calculator names the inherited fields. Optical and camera geometry
 flow into Field of View, Modifier Effects, Resolution, Sensor Tilt, Guiding,
@@ -84,8 +95,14 @@ On `/rigs`, **Use rig** publishes a saved copy across calculators. **Rename**
 changes its label and **Duplicate** creates a separate copy. Removing a saved
 copy requires confirmation and leaves the active equipment intact. Per-rig
 power, payload and filter measurements use the rig name and optical properties.
-Check those readings after renaming or duplicating. Compare Rigs accepts a saved
-setup on either side, or an existing equipment URL.
+Check those readings after renaming or duplicating. When a current setup differs
+from all saved copies, My Rigs warns you before switching.
+
+**Compare** starts with the current setup, including unsaved edits, and another
+saved rig when available. Choose a saved rig or paste an equipment URL in either
+column. **Differences only** hides matching rows, including matching optical
+modifier sequences. Comparison leaves the current setup unchanged and keeps
+pasted links in memory only.
 
 The library reuses the whitelist and parser for equipment bookmarks. It rejects
 malformed storage and stale edits instead of overwriting newer copies. If local

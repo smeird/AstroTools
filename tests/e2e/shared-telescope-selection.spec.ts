@@ -35,8 +35,11 @@ test("a remembered telescope follows the user between relevant calculators", asy
     page.getByRole("spinbutton", { name: "Native focal length" }),
   ).toHaveValue("1800");
 
-  await openWorkspace(page, "Image quality");
-  await page.getByRole("link", { name: "Resolution & Sampling" }).click();
+  await (
+    await openWorkspace(page, "Image quality")
+  )
+    .getByRole("link", { name: "Resolution & Sampling" })
+    .click();
   await expect(page.getByTestId("shared-equipment")).toContainText(
     "Celestron EdgeHD 8-inch Optical Tube Assembly",
   );
@@ -47,8 +50,11 @@ test("a remembered telescope follows the user between relevant calculators", asy
     "203.2",
   );
 
-  await openWorkspace(page, "Image quality");
-  await page.getByRole("link", { name: "Sensor Tilt" }).click();
+  await (
+    await openWorkspace(page, "Image quality")
+  )
+    .getByRole("link", { name: "Sensor Tilt" })
+    .click();
   await expect(page.getByTestId("shared-equipment")).toContainText(
     "specialist measurements that are not stored",
   );

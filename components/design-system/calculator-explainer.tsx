@@ -57,45 +57,47 @@ export function CalculatorExplainer({
           {guidance ? <p>{guidance}</p> : null}
         </div>
       </section>
-      <details className={styles.about}>
-        <summary>About this calculation</summary>
-        <div className={styles.reference}>
-          <div>
-            <h2>Formula</h2>
-            <p className={styles.formula}>{reference.formula}</p>
-            <p>{reference.confidence}</p>
+      <div className={styles.resources}>
+        <details className={styles.about}>
+          <summary>About this calculation</summary>
+          <div className={styles.reference}>
+            <div>
+              <h2>Formula</h2>
+              <p className={styles.formula}>{reference.formula}</p>
+              <p>{reference.confidence}</p>
+            </div>
+            <div>
+              <h2>Where to find the inputs</h2>
+              <dl>
+                {reference.inputs.map((input, index) => (
+                  <div key={input}>
+                    <dt>{input}</dt>
+                    <dd>
+                      {reference.inputSources[index] ??
+                        reference.inputSources.at(-1)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
-          <div>
-            <h2>Where to find the inputs</h2>
-            <dl>
-              {reference.inputs.map((input, index) => (
-                <div key={input}>
-                  <dt>{input}</dt>
-                  <dd>
-                    {reference.inputSources[index] ??
-                      reference.inputSources.at(-1)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className={styles.related}>
-            <h2>Related calculators</h2>
-            {reference.related.map((related) => {
-              const item = calculatorBySlug(related);
-              return item ? (
-                <Link
-                  prefetch={false}
-                  href={`/calculators/${related}`}
-                  key={related}
-                >
-                  {item.name} <span aria-hidden="true">→</span>
-                </Link>
-              ) : null;
-            })}
-          </div>
-        </div>
-      </details>
+        </details>
+        <nav className={styles.related} aria-label="Related calculators">
+          <strong>Related</strong>
+          {reference.related.map((related) => {
+            const item = calculatorBySlug(related);
+            return item ? (
+              <Link
+                prefetch={false}
+                href={`/calculators/${related}`}
+                key={related}
+              >
+                {item.name}
+              </Link>
+            ) : null;
+          })}
+        </nav>
+      </div>
     </header>
   );
 }

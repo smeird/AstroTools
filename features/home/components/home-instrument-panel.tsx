@@ -260,6 +260,7 @@ function Shortcuts() {
   return (
     <section aria-label="Calculator shortcuts">
       <div className={styles.filters}>
+        <h2>Calculators</h2>
         <div role="group" aria-label="Show calculators">
           {views.map(([view, icon]) => (
             <button
@@ -366,11 +367,10 @@ export function HomeInstrumentPanel() {
               <UiIcon name={rig ? "equipment" : "plus"} size={18} />
               {rig ? "Edit equipment" : "Set up equipment"}
             </Link>
-            {rig && (
-              <Link prefetch={false} href="/calculations">
-                View report <UiIcon name="arrow" size={16} />
-              </Link>
-            )}
+            <Link prefetch={false} href={rig ? "/calculations" : "/compare"}>
+              {rig ? "View report" : "Compare rigs"}{" "}
+              <UiIcon name="arrow" size={16} />
+            </Link>
           </div>
         </div>
       </section>
@@ -395,6 +395,10 @@ export function HomeInstrumentPanel() {
         </dl>
       )}
       <nav className={styles.plan} aria-label="Plan your session">
+        <Link href="/compatibility" prefetch={false}>
+          <UiIcon name="check" size={18} />
+          Check rig
+        </Link>
         <Link href="/targets" prefetch={false}>
           <UiIcon name="targets" size={18} />
           Browse targets
@@ -402,10 +406,6 @@ export function HomeInstrumentPanel() {
         <Link href="/planner" prefetch={false}>
           <UiIcon name="planner" size={18} />
           Plan tonight
-        </Link>
-        <Link href="/planner#sites" prefetch={false}>
-          <UiIcon name="equipment" size={18} />
-          Observing sites
         </Link>
         <Link href="/planner#sessions" prefetch={false}>
           <UiIcon name="history" size={18} />

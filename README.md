@@ -8,10 +8,15 @@ the menu at the top left.
 - **Dashboard** shows your saved rig and shortcuts to favourite and recent
   tools.
 - **All calculators** lets you filter by discipline, search by result and browse
-  the quantity index. Press **Ctrl+K** or **⌘K** on any page for quick search.
+  the quantity index. Back restores the search and discipline you were using.
+  Related tools appear beside each calculator’s explanation.
+- **Ctrl+K** or **⌘K** opens quick search anywhere. Try `pixel scale`,
+  `compare rigs`, `M31` or `saved sessions`. On phones, tap the magnifying
+  glass.
 - **My Rigs** saves named setups in this browser. Compare two saved rigs or
-  paste equipment links. **Rig compatibility** checks sampling and available
-  measurements for back-focus, filter clearance, power and payload.
+  paste equipment links. Open **Compatibility** from any equipment page to check
+  sampling and available measurements for back-focus, filter clearance, power
+  and payload.
 - **Target Catalogue** previews 176 deep-sky objects and custom fields. Send a
   target to Field of View for rotation suggestions and mosaic planning.
 - **Tonight’s Planner** finds dark intervals for a date, site and target. Save

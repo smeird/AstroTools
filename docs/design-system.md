@@ -2,24 +2,33 @@
 
 ## Planning workspace
 
-The root layout owns the skip link, header, workspace navigation and footer.
-Every route keeps its own main landmark and heading. The sidebar separates
-equipment and reports from the six disciplines in `lib/calculator-registry.ts`.
-A group opens in place and the active calculator is marked with
-`aria-current="page"`. The calculator and group icons live in
+The root layout owns the skip link, header, workspace navigation and footer. The
+skip link focuses main content without replacing fragments used by filters and
+target previews. Every route keeps its own main landmark and heading. The
+sidebar separates equipment and reports from the six disciplines in
+`lib/calculator-registry.ts`. A group opens in place and the active calculator
+is marked with `aria-current="page"`. The calculator and group icons live in
 `components/design-system/calculator-icon.tsx`. They are decorative and the
 links and buttons have accessible names.
 
-- From 1200 CSS pixels, users can collapse the labelled sidebar to icons.
+- From 1200 CSS pixels, users can collapse the labelled sidebar to icons. The
+  choice persists under `astrotools.sidebar.compact` when storage is available.
+  The six groups fit at 1366 × 768 when closed. The groups scroll independently
+  of Report and Offline access.
 - At 961–1199 CSS pixels, the icon rail opens a drawer for a selected group.
 - Up to 960 CSS pixels, the menu button opens the same navigation in a modal
   drawer. The document remains stationary while the drawer scrolls.
-- The toolbar search accepts a name, quantity, question or discipline. Open it
+- The toolbar search accepts pages, targets, quantities and questions. Open it
   with Ctrl+K or ⌘K. Arrow keys move between results, Enter selects a tool and
   Escape returns to the previous control. Each new search opens with an empty
-  query at the top of the results. Search uses the local registry. Exact names
-  rank first. The full directory at `/find` also has a discipline filter and a
-  linked quantity index.
+  query and local shortcuts. Exact calculator names and catalogue codes rank
+  first. A target result opens the corresponding preview. Planner shortcuts
+  focus a section and keep any draft when moving within the planner.
+- The directory at `/find` separates calculators from the searchable quantity
+  index at `/find#quantities`. A shared discipline filter narrows both views.
+  Search text and discipline stay in the URL fragment, so Back and reload can
+  restore them without sending them to the server. A copied directory link
+  includes these filters. Clear filters resets both in the current view.
 - On `/`, Essentials contains one tool per discipline. The dashboard prefers
   Favourites when present, then Recent, then Essentials. A star on any tool
   page, dashboard card or directory card changes the same saved list. The
@@ -88,7 +97,8 @@ calculation results, target geometry, and image sampling remain untouched.
 
 Calculator headings use the registry name. **Jump to inputs** moves focus past
 the explanation and figure to the interactive workspace. **About this
-calculation** gives the formula, confidence, input sources and related tools.
+calculation** gives the formula, confidence and input sources. Nearby links to
+related calculators stay visible when the explanation is closed.
 
 Each calculator uses the same native fieldset for its inputs and results. The
 results remain readable during loading. Controls become editable after the
@@ -227,11 +237,12 @@ and shared URLs unchanged. Printed reports omit the sidebar and toolbar.
 
 ## Planning and night vision
 
-The sidebar links to My Rigs, Target Catalogue, Tonight’s Planner, Rig
-compatibility and Offline access. The dashboard includes direct links to
-observing sites and saved sessions. Search also matches workspace features. The
-four field tools use calculator-specific measurements, summary panels and the
-same registry as the original calculators.
+The dashboard leads from equipment setup and rig checks to targets, planning and
+saved sessions. The equipment pages share links to Current setup, Saved rigs,
+Compare and Compatibility. Tonight’s Planner keeps links to the observing site,
+sky, session, export controls and saved sessions within reach. The four field
+tools use calculator-specific measurements, summary panels and the same registry
+as the original calculators.
 
 The eye button switches the presentation to a red night view. The setting is
 restored before page paint and uses an SVG colour matrix on the document so the

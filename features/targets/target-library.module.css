@@ -111,8 +111,8 @@
 }
 .list {
   overflow: auto;
-
   display: grid;
+  grid-auto-rows: max-content;
   gap: 0.25rem;
 }
 .list button {
@@ -122,6 +122,7 @@
   text-align: left;
   border-color: transparent;
   padding: 0.65rem 0.75rem;
+  scroll-margin-block: 0.5rem;
 }
 .list button:focus-visible {
   outline-offset: -3px;
@@ -234,15 +235,31 @@
 .message:empty {
   margin-top: -1rem;
 }
+.page .back {
+  display: none;
+  justify-self: start;
+  background: none;
+  color: var(--accent);
+  padding-inline: 0;
+  border-color: transparent;
+}
+.back svg {
+  transform: rotate(180deg);
+}
 @media (max-width: 900px) {
+  .page .back {
+    display: inline-flex;
+  }
+  .details {
+    gap: 0.8rem;
+    padding-top: 0.45rem;
+    scroll-margin-top: 1rem;
+  }
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .list {
     max-height: 13rem;
-  }
-  .details {
-    scroll-margin-top: 1rem;
   }
 }
 @media (max-width: 490px) {
