@@ -119,6 +119,8 @@ describe("production release layout", () => {
   it("checks the nginx edge and service agree on the private upstream", () => {
     const site = readFileSync("ops/nginx/astrotools.conf", "utf8");
     const unit = readFileSync("ops/systemd/astrotools.service", "utf8");
+    expect(site).toContain("listen 80;");
+    expect(site).toContain("listen 443 ssl;");
     expect(site).toContain("proxy_pass http://127.0.0.1:3100;");
     expect(site).toContain("proxy_set_header X-Forwarded-For $remote_addr;");
     expect(site).toContain(

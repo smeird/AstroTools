@@ -161,7 +161,8 @@ successful hashed Next.js assets while preserving the application's other cache
 policies. Its access log omits query strings and client identifiers.
 
 Run `scripts/check-nginx.sh` to test the repository example with a disposable
-certificate in an isolated directory. This requires nginx and OpenSSL. For an
+certificate in an isolated directory. The test copy uses loopback ports 18080
+and 18443 so it can run without root. This requires nginx and OpenSSL. For an
 approved installation or edit, validate the actual configuration before reload.
 
 ```bash

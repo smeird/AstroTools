@@ -6,7 +6,13 @@ tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
   -keyout "$tmp/test.key" -out "$tmp/test.crt" >/dev/null 2>&1
-sed -e 's#REPLACE_WITH_CERTIFICATE_CHAIN#test.crt#g' \
+# nginx -t opens listener sockets on Linux. Bind only to high loopback ports
+# so validation works as an unprivileged user and leaves ports 80/443 alone.
+sed -e 's/listen 80;/listen 127.0.0.1:18080;/' \
+    -e 's/listen \[::\]:80;/listen [::1]:18080;/' \
+    -e 's/listen 443 ssl;/listen 127.0.0.1:18443 ssl;/' \
+    -e 's/listen \[::\]:443 ssl;/listen [::1]:18443 ssl;/' \
+    -e 's#REPLACE_WITH_CERTIFICATE_CHAIN#test.crt#g' \
     -e 's#REPLACE_WITH_CERTIFICATE_KEY#test.key#g' \
     -e 's#/var/log/nginx/##g' \
     "$(dirname "$0")/../ops/nginx/astrotools.conf" > "$tmp/site.conf"
