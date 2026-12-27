@@ -61,151 +61,135 @@ afterAll(async () => {
   await Promise.all([disconnectPrismaClient(), migrationPrisma.$disconnect()]);
 });
 
-describe("MySQL catalogue integration", () => {
-  it("runs on MySQL 8.4 with a non-root test identity", async () => {
-    const expectedUser = decodeURIComponent(
-      new URL(runtimeDatabaseUrl).username,
-    );
+describe("PostgreSQL catalogue integration", () => {
+  it("connects to the isolated UTF-8 test database as a non-administrative role", async () => {
     const [server] = await prisma.$queryRaw<
-      Array<{ version: string; currentUser: string; databaseName: string }>
-    >`SELECT VERSION() AS version, CURRENT_USER() AS currentUser, DATABASE() AS databaseName`;
-
-    expect(server).toBeDefined();
-    expect(server!.version).toMatch(/^8\.4\./);
-    expect(server!.currentUser).toMatch(
-      new RegExp(`^${expectedUser.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}@`),
-    );
-    expect(server!.currentUser).not.toMatch(/^root@/);
-    expect(server!.databaseName).toMatch(/(^|[_-])test($|[_-])/i);
+      Array<{
+        version: string;
+        username: string;
+        database: string;
+        encoding: string;
+        administrator: boolean;
+      }>
+    >`
+      SELECT version() AS version, current_user::text AS username,
+             current_database()::text AS database,
+             current_setting('server_encoding') AS encoding,
+             (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication) AS administrator
+      FROM pg_roles WHERE rolname = current_user
+    `;
+    expect(server).toMatchObject({
+      version: expect.stringMatching(/^PostgreSQL /),
+      username: decodeURIComponent(new URL(runtimeDatabaseUrl).username),
+      database: "astrotools_test",
+      encoding: "UTF8",
+      administrator: false,
+    });
   });
 
-  it("bounds read statements without expiring a healthy idle pooled connection", async () => {
+  it("cancels a slow statement but keeps an idle pooled connection usable", async () => {
     await prisma.$transaction(async (transaction) => {
       const [before] = await transaction.$queryRaw<
-        Array<{ connectionId: bigint; statementLimitMs: bigint }>
+        Array<{ pid: number; timeout: number }>
       >`
-          SELECT
-            CONNECTION_ID() AS connectionId,
-            @@SESSION.max_execution_time AS statementLimitMs
-        `;
-
+        SELECT pg_backend_pid() AS pid, setting::integer AS timeout
+        FROM pg_settings WHERE name = 'statement_timeout'
+      `;
+      expect(before?.timeout).toBe(2_000);
       await new Promise((resolve) => setTimeout(resolve, 2_100));
-
-      const [after] = await transaction.$queryRaw<
-        Array<{ connectionId: bigint; statementLimitMs: bigint }>
-      >`
-          SELECT
-            CONNECTION_ID() AS connectionId,
-            @@SESSION.max_execution_time AS statementLimitMs
-        `;
-
-      expect(after!.connectionId).toBe(before!.connectionId);
-      expect(Number(after!.statementLimitMs)).toBe(2_000);
+      const [after] = await transaction.$queryRaw<Array<{ pid: number }>>`
+        SELECT pg_backend_pid() AS pid
+      `;
+      expect(after?.pid).toBe(before?.pid);
     });
 
-    const startedAt = performance.now();
-    const [sleepResult] = await prisma.$queryRaw<
-      Array<{ interrupted: bigint }>
-    >`
-        SELECT SLEEP(3) AS interrupted
-      `;
+    // The server must cancel the query, independent of runner timing.
+    await expect(prisma.$queryRaw`SELECT pg_sleep(4)::text`).rejects.toThrow(
+      /57014|statement timeout/i,
+    );
+    await expect(prisma.$queryRaw`SELECT 1 AS ok`).resolves.toEqual([
+      { ok: 1 },
+    ]);
+  }, 12_000);
 
-    expect(sleepResult!.interrupted).toBe(1n);
-    expect(performance.now() - startedAt).toBeLessThan(2_800);
-  }, 10_000);
-
-  it("applies the reviewed migration with InnoDB and DECIMAL measurements", async () => {
-    const expectedTables = [
+  it("applies the PostgreSQL baseline with exact numeric measurements", async () => {
+    const tables = await migrationPrisma.$queryRaw<Array<{ name: string }>>`
+      SELECT table_name::text AS name FROM information_schema.tables
+      WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+        AND table_name <> '_prisma_migrations'
+      ORDER BY table_name
+    `;
+    expect(tables.map(({ name }) => name)).toEqual([
       "astronomical_targets",
       "cameras",
       "catalogue_change_log",
       "manufacturers",
       "optical_modifiers",
       "telescopes",
-    ];
-    const tableRows = await migrationPrisma.$queryRaw<
-      Array<{ tableName: string; engine: string; tableCollation: string }>
-    >`
-      SELECT
-        TABLE_NAME AS tableName,
-        ENGINE AS engine,
-        TABLE_COLLATION AS tableCollation
-      FROM information_schema.TABLES
-      WHERE TABLE_SCHEMA = DATABASE()
-        AND TABLE_NAME IN (
-          'astronomical_targets',
-          'cameras',
-          'catalogue_change_log',
-          'manufacturers',
-          'optical_modifiers',
-          'telescopes'
-        )
-      ORDER BY TABLE_NAME
-    `;
-
-    expect(tableRows.map(({ tableName }) => tableName)).toEqual(expectedTables);
-    expect(tableRows.every(({ engine }) => engine === "InnoDB")).toBe(true);
-    expect(
-      tableRows.every(
-        ({ tableCollation }) => tableCollation === "utf8mb4_unicode_ci",
-      ),
-    ).toBe(true);
-
-    const decimalRows = await migrationPrisma.$queryRaw<
-      Array<{ tableName: string; columnName: string; dataType: string }>
-    >`
-      SELECT TABLE_NAME AS tableName, COLUMN_NAME AS columnName, DATA_TYPE AS dataType
-      FROM information_schema.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE()
-        AND DATA_TYPE = 'decimal'
-      ORDER BY TABLE_NAME, COLUMN_NAME
-    `;
-
-    expect(
-      decimalRows.map(
-        ({ tableName, columnName }) => `${tableName}.${columnName}`,
-      ),
-    ).toEqual([
-      "astronomical_targets.angular_height_deg",
-      "astronomical_targets.angular_width_deg",
-      "astronomical_targets.default_rotation_deg",
-      "cameras.pixel_size_um",
-      "cameras.sensor_height_mm",
-      "cameras.sensor_width_mm",
-      "optical_modifiers.multiplier",
-      "telescopes.aperture_mm",
-      "telescopes.native_focal_length_mm",
     ]);
-    expect(decimalRows.every(({ dataType }) => dataType === "decimal")).toBe(
-      true,
-    );
 
-    const [framingNoteColumn] = await migrationPrisma.$queryRaw<
-      Array<{
-        dataType: string;
-        isNullable: string;
-        maximumLength: bigint;
-      }>
+    const measurements = await migrationPrisma.$queryRaw<
+      Array<{ column_name: string; precision: number; scale: number }>
     >`
-      SELECT
-        DATA_TYPE AS dataType,
-        IS_NULLABLE AS isNullable,
-        CHARACTER_MAXIMUM_LENGTH AS maximumLength
-      FROM information_schema.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE()
-        AND TABLE_NAME = 'astronomical_targets'
-        AND COLUMN_NAME = 'framing_note'
+      SELECT table_name || '.' || column_name AS column_name,
+             numeric_precision::integer AS precision,
+             numeric_scale::integer AS scale
+      FROM information_schema.columns
+      WHERE table_schema = 'public' AND data_type = 'numeric'
+      ORDER BY 1
     `;
+    expect(
+      measurements.map(({ column_name, precision, scale }) => [
+        column_name,
+        precision,
+        scale,
+      ]),
+    ).toEqual([
+      ["astronomical_targets.angular_height_deg", 10, 6],
+      ["astronomical_targets.angular_width_deg", 10, 6],
+      ["astronomical_targets.default_rotation_deg", 7, 3],
+      ["cameras.pixel_size_um", 7, 3],
+      ["cameras.sensor_height_mm", 9, 4],
+      ["cameras.sensor_width_mm", 9, 4],
+      ["optical_modifiers.multiplier", 7, 4],
+      ["telescopes.aperture_mm", 9, 3],
+      ["telescopes.native_focal_length_mm", 10, 3],
+    ]);
 
-    expect(framingNoteColumn).toBeDefined();
-    expect(framingNoteColumn).toMatchObject({
-      dataType: "varchar",
-      isNullable: "YES",
+    const [note] = await migrationPrisma.$queryRaw<
+      Array<{ data_type: string; is_nullable: string; maximum: number }>
+    >`
+      SELECT data_type::text, is_nullable::text,
+             character_maximum_length::integer AS maximum
+      FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'astronomical_targets'
+        AND column_name = 'framing_note'
+    `;
+    expect(note).toEqual({
+      data_type: "character varying",
+      is_nullable: "YES",
+      maximum: 1024,
     });
-    expect(Number(framingNoteColumn!.maximumLength)).toBe(1024);
   });
 
   it("limits the runtime identity to API-readable catalogue tables", async () => {
+    const grants = await prisma.$queryRaw<
+      Array<{ name: string; privilege: string }>
+    >`
+      SELECT table_name::text AS name, privilege_type::text AS privilege
+      FROM information_schema.role_table_grants
+      WHERE grantee = current_user AND table_schema = 'public'
+      ORDER BY table_name, privilege_type
+    `;
+    expect(grants).toEqual(
+      [
+        "astronomical_targets",
+        "cameras",
+        "manufacturers",
+        "optical_modifiers",
+        "telescopes",
+      ].map((name) => ({ name, privilege: "SELECT" })),
+    );
     await expect(
       prisma.$executeRaw`UPDATE telescopes SET active = active WHERE id = '00000000-0000-0000-0000-000000000000'`,
     ).rejects.toThrow();
@@ -378,10 +362,10 @@ describe("MySQL catalogue integration", () => {
     }
   });
 
-  it("filters optical modifiers by manufacturer and model together", async () => {
+  it("filters optical modifiers by manufacturer and case-insensitive model", async () => {
     const response = await modifiersGet(
       new Request(
-        "http://127.0.0.1:3100/api/v1/optical-modifiers?manufacturer=tele-vue&q=Barlow",
+        "http://127.0.0.1:3100/api/v1/optical-modifiers?manufacturer=tele-vue&q=bARLOw",
       ),
     );
     const body = (await response.json()) as ApiListEnvelope<OpticalModifierDto>;
@@ -421,7 +405,7 @@ describe("MySQL catalogue integration", () => {
   it("serves bounded, cached and serializable catalogue lists", async () => {
     const telescopeResponse = await telescopesGet(
       new Request(
-        "http://127.0.0.1:3100/api/v1/telescopes?page=1&pageSize=1&q=cat&manufacturer=william-optics",
+        "http://127.0.0.1:3100/api/v1/telescopes?page=1&pageSize=1&q=Cat&manufacturer=william-optics",
       ),
     );
     const telescopeBody = (await telescopeResponse.json()) as ApiListEnvelope<{

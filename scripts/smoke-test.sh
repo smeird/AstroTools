@@ -5,16 +5,16 @@ LOCAL_BASE_URL="${LOCAL_BASE_URL:-http://127.0.0.1:3100}"
 PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-https://astrotools.smeird.com}"
 
 check_json() {
-  local url="$1"
+  local url="$1" status="$2"
   echo "Checking $url"
   curl --fail --silent --show-error --max-time 10 "$url" \
-    | grep -Eq '"status":"(ok|ready)"'
+    | grep -Fq "\"status\":\"$status\""
 }
 
-check_json "$LOCAL_BASE_URL/api/health/live"
-check_json "$LOCAL_BASE_URL/api/health/ready"
-check_json "$PUBLIC_BASE_URL/api/health/live"
-check_json "$PUBLIC_BASE_URL/api/health/ready"
+for base in "$LOCAL_BASE_URL" "$PUBLIC_BASE_URL"; do
+  check_json "$base/api/health/live" ok
+  check_json "$base/api/health/ready" ready
+done
 
 headers="$(curl --fail --silent --show-error --max-time 10 -D - -o /dev/null "$PUBLIC_BASE_URL/")"
 for header in \

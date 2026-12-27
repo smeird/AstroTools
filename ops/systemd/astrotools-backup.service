@@ -1,7 +1,7 @@
 [Unit]
-Description=AstroTools encrypted MySQL backup
-After=mysql.service
-Wants=mysql.service
+Description=AstroTools encrypted PostgreSQL backup
+After=postgresql.service
+Wants=postgresql.service
 
 [Service]
 Type=oneshot
@@ -9,9 +9,9 @@ User=root
 Group=root
 WorkingDirectory=/var/www/AstroTools/current
 EnvironmentFile=/etc/astrotools/backup.env
-ExecStart=/var/www/AstroTools/current/ops/mysql/backup.sh
+ExecStart=/var/www/AstroTools/current/ops/postgresql/backup.sh
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/backups/astrotools /var/lib/node_exporter/textfile_collector
+ReadWritePaths=/var/backups/astrotools /var/lib/astrotools-backup/gnupg -/var/lib/node_exporter/textfile_collector
 NoNewPrivileges=true

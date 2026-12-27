@@ -2,9 +2,9 @@
 
 ## Scope
 
-Astrotools is a public, unauthenticated Next.js calculator behind Apache2. It
-stores reviewed public equipment and target catalogue data in local MySQL. There
-are no accounts, uploads, payments, analytics, or write APIs in Release 1.
+Astrotools is a public, unauthenticated Next.js calculator behind nginx. It
+stores reviewed public equipment and target catalogue data in local PostgreSQL.
+There are no accounts, uploads, payments, analytics, or write APIs in Release 1.
 
 ## Principal threats and controls
 
@@ -14,7 +14,7 @@ are no accounts, uploads, payments, analytics, or write APIs in Release 1.
 | SQL injection or excessive database authority | Prisma parameterisation, loopback-only URLs, and table-level SELECT runtime grants      | Controlled migration identity retains schema authority during releases |
 | Secret disclosure                             | Root-controlled environment files, no secret logging, no diagnostic stack traces        | Server operators retain privileged access                              |
 | Browser script injection                      | CSP without `unsafe-eval`, no third-party scripts, controlled static SVG assets         | Framework bootstrap needs reviewed inline support                      |
-| Public Node or MySQL exposure                 | Apache-only public endpoint and loopback runtime topology                               | Enforcement configuration is delivered in Work Package 9               |
+| Public Node or PostgreSQL exposure            | nginx as the only public endpoint, with Node and PostgreSQL on loopback                 | Operators must check listener bindings after configuration changes     |
 | Dependency compromise                         | Exact lockfile, production dependency audit, reviewed overrides, GitHub secret scanning | Development-only advisories are tracked in security documentation      |
 
 ## Review triggers

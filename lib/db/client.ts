@@ -1,8 +1,12 @@
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "@/lib/db/generated/prisma/client";
 
-import { type DatabaseEnvironment, parseDatabaseConfiguration } from "./config";
+import {
+  DATABASE_OPERATION_TIMEOUT_MS,
+  type DatabaseEnvironment,
+  parseDatabaseConfiguration,
+} from "./config";
 
 type PrismaGlobal = typeof globalThis & {
   astrotoolsPrismaClient?: PrismaClient;
@@ -13,7 +17,13 @@ const prismaGlobal = globalThis as PrismaGlobal;
 export function createPrismaClient(
   environment: DatabaseEnvironment = process.env,
 ): PrismaClient {
-  const adapter = new PrismaMariaDb(parseDatabaseConfiguration(environment));
+  const adapter = new PrismaPg({
+    connectionString: parseDatabaseConfiguration(environment),
+    max: 10,
+    idleTimeoutMillis: 60_000,
+    connectionTimeoutMillis: DATABASE_OPERATION_TIMEOUT_MS,
+    statement_timeout: DATABASE_OPERATION_TIMEOUT_MS,
+  });
 
   return new PrismaClient({ adapter });
 }

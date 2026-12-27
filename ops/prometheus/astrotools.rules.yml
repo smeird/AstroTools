@@ -12,7 +12,7 @@ groups:
         annotations:
           summary: Astrotools HTTPS endpoint is unavailable
           description:
-            The Apache HTTPS black-box probe has failed for five minutes.
+            The nginx HTTPS black-box probe has failed for five minutes.
 
       - alert: AstrotoolsReadinessFailed
         expr:
@@ -25,7 +25,7 @@ groups:
         annotations:
           summary: Astrotools readiness check is failing
           description:
-            The application or its private MySQL dependency is not ready.
+            The application or its private PostgreSQL dependency is not ready.
 
       - alert: AstrotoolsCertificateExpiringSoon
         expr:
@@ -38,7 +38,7 @@ groups:
         annotations:
           summary: Astrotools TLS certificate expires within 14 days
           description:
-            Certbot renewal or Apache certificate loading requires attention.
+            Certbot renewal or nginx certificate loading requires attention.
 
       - alert: AstrotoolsBackupStale
         expr:

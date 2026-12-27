@@ -1,0 +1,18 @@
+-- One-time bootstrap for a new deployment. Run with psql as the administrator
+-- on the approved cluster, connected to postgres. Supply distinct secrets.
+\set ON_ERROR_STOP on
+\getenv migration_password MIGRATION_PASSWORD
+\getenv runtime_password RUNTIME_PASSWORD
+\getenv backup_password BACKUP_PASSWORD
+
+BEGIN;
+SET LOCAL password_encryption = 'scram-sha-256';
+CREATE ROLE astrotools_migrate LOGIN PASSWORD :'migration_password';
+CREATE ROLE astrotools_app LOGIN PASSWORD :'runtime_password';
+CREATE ROLE astrotools_backup LOGIN PASSWORD :'backup_password';
+ALTER ROLE astrotools_app SET statement_timeout = '2000ms';
+COMMIT;
+
+CREATE DATABASE astrotools OWNER astrotools_migrate ENCODING 'UTF8' TEMPLATE template0;
+REVOKE ALL ON DATABASE astrotools FROM PUBLIC;
+GRANT CONNECT ON DATABASE astrotools TO astrotools_migrate, astrotools_app, astrotools_backup;

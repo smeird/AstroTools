@@ -1,143 +1,212 @@
 # Operations
 
-## Confirmed production profile
+## Production profile
 
-- Ubuntu 24.04 LTS
-- Apache2 as the only public endpoint for `astrotools.smeird.com`
-- Let's Encrypt certificate lifecycle managed by Certbot
-- Next.js standalone Node process on `127.0.0.1:3100`, supervised by systemd
-- MySQL 8.4 LTS on the same host, bound to `127.0.0.1`
-- Direct, immutable versioned release directories with atomic `current` and
-  `previous` symlinks
-- Prometheus/Alertmanager-compatible monitoring
-- Encrypted database backups with 30 daily restore points
+nginx terminates HTTPS at `astrotools.smeird.com` on Ubuntu 24.04 LTS. It
+proxies to the standalone Next.js service on `127.0.0.1:3100`. PostgreSQL
+listens on loopback, normally `127.0.0.1:5432`. Only nginx is public.
+[ADR-001](adr/001-nextjs-behind-nginx.md) and
+[ADR-004](adr/004-production-profile-and-catalogue-governance.md) describe the
+accepted boundaries.
 
-The repository provides encrypted local dump and restore scripts plus a
-Prometheus textfile metric. The final off-host destination, credentials
-mechanism, lifecycle policy, and restoration schedule require operator approval.
-The working objectives are a 24-hour recovery point, four-hour recovery time,
-and quarterly restoration tests.
+Obtain operational approval for releases. Changes to nginx, certificates,
+systemd, PostgreSQL, monitoring or backups require separate approval. The
+deployment script does not install or change those services' configuration.
 
-## Release deployment
+The production checkout is `/var/www/AstroTools`, owned by `astrotools`. The
+service unit expects Node.js 24.18.0 in
+`/opt/astrotools/node-v24.18.0-linux-x64/bin`. Use npm 11.16.0 for builds,
+migrations and seeding. Keep secrets outside Git. Populate the protected files
+using the examples under [ops/systemd](../ops/systemd), with URL-encoded
+passwords and values suitable for both Bash and systemd.
 
-The production host uses `/var/www/AstroTools` with immutable directories under
-`releases/`, an atomic `current` symlink, and a `previous` rollback symlink.
-From the reviewed checkout, run the release script as root:
+| File under `/etc/astrotools` | Owner and mode          | Purpose                                               |
+| ---------------------------- | ----------------------- | ----------------------------------------------------- |
+| `astrotools.env`             | `root:astrotools`, 0640 | Read-only runtime `DATABASE_URL`                      |
+| `astrotools-migration.env`   | `root:root`, 0600       | `MIGRATION_DATABASE_URL` for full releases only       |
+| `backup.env`                 | `root:root`, 0600       | PostgreSQL backup role, destination and GPG recipient |
+| `backup.pgpass`              | `root:root`, 0600       | Password file for the backup role                     |
 
-```bash
-sudo BACKUP_BEFORE_MIGRATION=1 scripts/deploy-release.sh
-```
+For a new database, follow the
+[PostgreSQL setup guide](../ops/postgresql/README.md). Apply table grants after
+the baseline migration and verify runtime access before starting the service. An
+existing production database must have its own migration history verified. Never
+reset it to install this release.
 
-The script archives the reviewed commit, installs exact dependencies, applies
-production migrations with the short-lived migration environment, seeds the
-catalogue, builds the standalone Next.js server, switches the symlink, restarts
-systemd, and waits for `/api/health/ready`. It does not put migration
-credentials in the long-running service environment.
+## Choose a release path
 
-When `BACKUP_BEFORE_MIGRATION=1`, the release also requires the protected
-`/etc/astrotools/mysql-backup.cnf` client file and `/etc/astrotools/backup.env`
-GPG-recipient configuration. It stops before migrations if either is absent.
-
-The release step installs development dependencies explicitly because Prisma's
-migration CLI and the `tsx` seed runner are build-time tools. The immutable
-release then contains only Next's traced standalone runtime and the MySQL backup
-entry point; root dependencies, source files, tests, and build caches remain in
-the disposable staging directory.
-
-Next's writable prerender cache is release-specific under
-`shared/next-cache/<release-id>` and is linked into the standalone tree. This
-keeps the release immutable under systemd's `ProtectSystem=strict` while making
-rollback return to the matching cache.
-
-To restore the last application release:
+Use the reviewed commit that passed CI, including the PostgreSQL schema drift
+check. Update the production checkout as its owner. Stop on local changes,
+divergent history or a revision that differs from the approved commit.
 
 ```bash
-sudo scripts/rollback-release.sh
+cd /var/www/AstroTools &&
+sudo -u astrotools git fetch origin main &&
+sudo -u astrotools git switch main &&
+sudo -u astrotools git merge --ff-only origin/main &&
+sudo -u astrotools git rev-parse HEAD
 ```
 
-## Disk cleanup
+### Small servers and prebuilt releases
 
-Release directories contain the compact standalone application and its traced
-production dependencies. The cleanup utility is report-only by default, protects
-both the `current` and `previous` release symlinks, and removes a deleted
-release's matching shared Next cache:
+Build on a trusted Ubuntu x86-64 machine matching the production OS,
+architecture and Node version. This avoids running the Next.js compiler on the
+live host. Use a clean archive with no environment files or production secrets.
+If the build needs catalogue access, supply a disposable, seeded loopback
+database through an environment variable. From the reviewed Git checkout on the
+builder, run the following in Bash.
+
+```bash
+set -euo pipefail
+revision="$(git rev-parse HEAD)"
+build="$(mktemp -d)"
+bundle="$(mktemp -d)"
+git archive "$revision" | tar -x -C "$build"
+(
+  cd "$build"
+  npm ci --include=dev
+  npm run build
+)
+cp -a "$build/.next/standalone" "$bundle/standalone"
+printf '%s\n' "$revision" > "$bundle/REVISION"
+PREBUILT_DIR="$bundle" scripts/deploy-release.sh --check-prebuilt
+printf 'Transfer the contents of %s for %s\n' "$bundle" "$revision"
+```
+
+Use an authenticated transfer and verify the bundle's provenance and integrity
+before activation. The revision marker detects a mismatched build, but does not
+authenticate it. Use a fresh, protected directory on the host, such as
+`/var/lib/astrotools-build/<full-revision>`, containing `REVISION` and
+`standalone/`. Do not transfer the checkout, a development environment or
+root-level `node_modules`. Remove disposable builder directories after transfer.
+
+For an **application-only update**, use the following from the production
+checkout. This path performs no npm install, migration, seed or database backup.
+It requires an active release under `releases/` whose directory ends with a
+12–40 character Git revision. The commit must be available locally and be an
+ancestor of the approved update. The script checks package manifests, lockfile,
+toolchain configuration, Prisma migrations and seed data, and target artwork.
+Changes to `prisma/schema.prisma` alone are permitted when CI confirms that the
+declarations match the migrated database. If an input changed or the release
+cannot be identified, arrange a full release.
+
+```bash
+cd /var/www/AstroTools &&
+revision="$(sudo -u astrotools git rev-parse HEAD)" &&
+bundle="/var/lib/astrotools-build/$revision" &&
+sudo APP_ONLY=1 PREBUILT_DIR="$bundle" scripts/deploy-release.sh --check-prebuilt &&
+sudo APP_ONLY=1 PREBUILT_DIR="$bundle" scripts/deploy-release.sh &&
+sudo scripts/smoke-test.sh
+```
+
+### Full release
+
+Schedule sufficient memory and disk space for npm, Prisma and seeding. Providing
+a prebuilt bundle skips compilation but still installs the pinned migration and
+seed tools. Use a maintenance window on a small host. Verify the database backup
+configuration and the rollback plan before continuing.
+
+```bash
+cd /var/www/AstroTools &&
+sudo BACKUP_BEFORE_MIGRATION=1 scripts/deploy-release.sh &&
+sudo scripts/smoke-test.sh
+```
+
+To use the prebuilt bundle for a full release, add `PREBUILT_DIR="$bundle"`
+after `sudo` on the deployment command. The script stages the reviewed Git
+archive, runs `npm ci --include=dev`, performs the requested encrypted backup,
+runs `db:migrate:deploy` and the idempotent seed, then builds or uses the
+prebuilt runtime. Migration credentials are confined to the migration and seed
+subshell. A failed backup stops the release before database changes.
+
+### Activation and rollback
+
+Both paths install only the standalone output, full revision marker and
+PostgreSQL backup script under `releases/`. The writable Next.js cache is
+release-specific under `shared/next-cache/`. The script switches the `current`
+symlink atomically, restarts systemd and polls the loopback readiness endpoint.
+On restart or readiness failure it attempts to restore the former release if one
+exists. Check the symlinks, service and both health endpoints after any failure.
 
 ```bash
 cd /var/www/AstroTools
-sudo scripts/cleanup-server.sh
-```
-
-Review the candidates, then explicitly apply the cleanup. This keeps the two
-newest unprotected releases and removes staging directories older than seven
-days:
-
-```bash
-sudo scripts/cleanup-server.sh --apply
-```
-
-If the checkout itself contains reproducible dependencies or old build and test
-caches, they can be removed only when the service uses an atomic `current`
-release symlink:
-
-```bash
-sudo scripts/cleanup-server.sh --clean-checkout-caches
-sudo scripts/cleanup-server.sh --clean-checkout-caches --apply
-```
-
-Keep more releases when rollback capacity requires it:
-
-```bash
-sudo scripts/cleanup-server.sh --keep-releases 4 --apply
-```
-
-The script never removes the active or rollback release and refuses cache
-cleanup when the service may be running directly from the checkout.
-
-Database rollback is separate from application rollback. A schema migration must
-have an explicitly reviewed forward-compatible rollback plan before it is
-deployed.
-
-## Apache and maintenance mode
-
-Install `ops/apache/astrotools.conf`, enable the required proxy, TLS, headers,
-rewrite, compression, and cache modules, then run `apachectl configtest` before
-reloading Apache. Certbot owns the certificate files. A controlled maintenance
-page is enabled by installing `ops/apache/maintenance.conf.example` as
-`/etc/astrotools/maintenance.conf` and creating
-`/etc/astrotools/maintenance.enabled`.
-
-## Operational checks
-
-```bash
+readlink -f current
+cat current/REVISION
 sudo scripts/smoke-test.sh
 sudo systemctl --no-pager --full status astrotools
 sudo journalctl -u astrotools -n 100 --no-pager
-sudo tail -n 100 /var/log/apache2/astrotools-error.log
+sudo tail -n 100 /var/log/nginx/astrotools-error.log
 ```
 
-Prometheus rules are supplied in `ops/prometheus/astrotools.rules.yml`; label
-names must be aligned with the installed blackbox-exporter and node-exporter
-jobs during operational acceptance.
-
-The optional nightly backup units are `ops/systemd/astrotools-backup.service`
-and `ops/systemd/astrotools-backup.timer`. Install the protected backup
-environment and MySQL client files first, then enable the timer:
+Smoke tests require the correct live and ready statuses over both loopback and
+public HTTPS, plus the expected security headers. Verify the new dashboard and a
+calculator through nginx. If a public check fails, identify the cause and verify
+the target of `previous` before rolling back the application.
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now astrotools-backup.timer
+sudo scripts/rollback-release.sh && sudo scripts/smoke-test.sh
+```
+
+Database rollback is separate. Any schema migration needs a reviewed
+forward-compatible rollback plan.
+
+## nginx and maintenance mode
+
+[ops/nginx/astrotools.conf](../ops/nginx/astrotools.conf) is a site template for
+nginx's `http` context. Replace both TLS placeholders in the installed copy with
+the operator-managed certificate chain and key. Check that Certbot uses the
+configured ACME webroot. The example redirects HTTP to HTTPS except for
+validation traffic. It replaces incoming forwarding headers and caches
+successful hashed Next.js assets while preserving the application's other cache
+policies. Its access log omits query strings and client identifiers.
+
+Run `scripts/check-nginx.sh` to test the repository example with a disposable
+certificate in an isolated directory. The test copy uses loopback ports 18080
+and 18443 so it can run without root. This requires nginx and OpenSSL. For an
+approved installation or edit, validate the actual configuration before reload.
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+For planned downtime, ensure nginx can read
+`current/.next/standalone/public/maintenance.html` and traverse `shared/`.
+Create `/var/www/AstroTools/shared/maintenance.enabled` to return HTTP 503 with
+the maintenance page. Remove the marker to resume traffic and rerun the smoke
+test. Public readiness checks will fail while the marker exists.
+
+## Backups and monitoring
+
+The [PostgreSQL guide](../ops/postgresql/README.md) covers encrypted custom
+dumps and isolated restores. Prepare the backup destination and GPG home as
+root-owned directories with mode 0700. Import only the recipient's public key
+into `/var/lib/astrotools-backup/gnupg`. This directory stays accessible with
+`ProtectHome=true`. Keep the private key off-host. When changing destinations,
+align the backup unit's `ReadWritePaths` with `backup.env`.
+
+After the approved installation of the backup service and timer, run one backup,
+verify the encrypted archive, then enable scheduling.
+
+```bash
+sudo systemctl daemon-reload &&
+sudo systemctl start astrotools-backup.service &&
+sudo systemctl enable --now astrotools-backup.timer &&
 sudo systemctl list-timers astrotools-backup.timer
 ```
 
-## Package boundary and safety
+Align [Prometheus rules](../ops/prometheus/astrotools.rules.yml) with the
+blackbox-exporter and node-exporter jobs. The local backup script writes a
+success metric when the textfile collector directory exists. Off-host transfer
+to approved storage, key custody, 30 daily restore points and quarterly restore
+tests remain operational responsibilities. The recovery objectives are 24 hours
+of data and four hours of downtime.
 
-ADR-001 fixes Apache2 as the only public endpoint and the standalone Node
-service as loopback-only. MySQL identity templates remain in `ops/mysql/`, and
-MySQL must keep `bind-address = 127.0.0.1`. Version-controlled examples never
-contain real certificate paths, credentials, backup locations, or other
-host-specific secrets. Deploying Apache, systemd, MySQL, certificates,
-monitoring, or backup configuration requires separate operational approval.
+## Disk cleanup
 
-See [ADR-004](adr/004-production-profile-and-catalogue-governance.md) and
-[ops/mysql/README.md](../ops/mysql/README.md) for the accepted profile and
-least-privilege model.
+From the production checkout run `sudo scripts/cleanup-server.sh` for a dry run.
+Review candidates, then run `sudo scripts/cleanup-server.sh --apply`. The script
+protects `current`, `previous` and two recent unused releases by default. It
+removes each retired release's matching cache and disposable staging directories
+older than seven days. Use `--keep-releases 4` to retain more releases. Only use
+`--clean-checkout-caches` when the service runs from an atomic release symlink.
+Review a dry run with the same options before applying.

@@ -1,0 +1,26 @@
+-- Run once with psql as a local cluster administrator, connected to postgres.
+-- The password variables come from the process environment, not the command line.
+\set ON_ERROR_STOP on
+\getenv dev_password DEV_PASSWORD
+\getenv dev_runtime_password DEV_RUNTIME_PASSWORD
+\getenv test_migration_password TEST_MIGRATION_PASSWORD
+\getenv test_runtime_password TEST_RUNTIME_PASSWORD
+
+BEGIN;
+SET LOCAL password_encryption = 'scram-sha-256';
+CREATE ROLE astrotools_dev LOGIN PASSWORD :'dev_password';
+CREATE ROLE astrotools_dev_app LOGIN PASSWORD :'dev_runtime_password';
+CREATE ROLE astrotools_test_migrate LOGIN PASSWORD :'test_migration_password';
+CREATE ROLE astrotools_test_app LOGIN PASSWORD :'test_runtime_password';
+ALTER ROLE astrotools_dev_app SET statement_timeout = '2000ms';
+ALTER ROLE astrotools_test_app SET statement_timeout = '2000ms';
+COMMIT;
+
+-- A separate, owned shadow lets Prisma reset it without global CREATEDB.
+CREATE DATABASE astrotools_dev OWNER astrotools_dev ENCODING 'UTF8' TEMPLATE template0;
+CREATE DATABASE astrotools_shadow OWNER astrotools_dev ENCODING 'UTF8' TEMPLATE template0;
+CREATE DATABASE astrotools_test OWNER astrotools_test_migrate ENCODING 'UTF8' TEMPLATE template0;
+REVOKE ALL ON DATABASE astrotools_dev, astrotools_shadow, astrotools_test FROM PUBLIC;
+GRANT CONNECT ON DATABASE astrotools_dev TO astrotools_dev, astrotools_dev_app;
+GRANT CONNECT ON DATABASE astrotools_shadow TO astrotools_dev;
+GRANT CONNECT ON DATABASE astrotools_test TO astrotools_test_migrate, astrotools_test_app;

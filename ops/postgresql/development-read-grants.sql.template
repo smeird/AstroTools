@@ -1,0 +1,23 @@
+-- Run as the local administrator after migrations. CI may initialise only test.
+\set ON_ERROR_STOP on
+
+\connect astrotools_dev
+SELECT to_regclass('public._prisma_migrations') IS NOT NULL AS migrated \gset
+\if :migrated
+BEGIN;
+REVOKE ALL ON SCHEMA public FROM PUBLIC, astrotools_dev_app;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC, astrotools_dev_app;
+GRANT USAGE ON SCHEMA public TO astrotools_dev_app;
+GRANT SELECT ON public.manufacturers, public.telescopes, public.cameras,
+  public.optical_modifiers, public.astronomical_targets TO astrotools_dev_app;
+COMMIT;
+\endif
+
+\connect astrotools_test
+BEGIN;
+REVOKE ALL ON SCHEMA public FROM PUBLIC, astrotools_test_app;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC, astrotools_test_app;
+GRANT USAGE ON SCHEMA public TO astrotools_test_app;
+GRANT SELECT ON public.manufacturers, public.telescopes, public.cameras,
+  public.optical_modifiers, public.astronomical_targets TO astrotools_test_app;
+COMMIT;
