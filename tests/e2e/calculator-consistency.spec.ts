@@ -96,6 +96,28 @@ test("a blank sky rate stops the calculation and links back to the affected inpu
   await expect(sky).toHaveAttribute("aria-invalid", "false");
 });
 
+test("section links stay in reach on phones and leave desktop controls unobstructed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/calculators/field-of-view");
+  const jumps = page.getByRole("navigation", { name: "Calculator sections" });
+  await expect(jumps).toHaveCSS("position", "static");
+  const camera = page.locator('section[aria-labelledby="camera-title"]');
+  await expect(camera).toBeVisible();
+  const reset = camera
+    .getByRole("button", { name: /Restore .* preset/ })
+    .first();
+  await reset.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await expect(reset).toBeInViewport({ ratio: 1 });
+  await expect(jumps).not.toBeInViewport();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(jumps).toHaveCSS("position", "sticky");
+  await jumps.getByRole("link", { name: "Jump to results" }).click();
+  await expect(page.locator("#calculator-results")).toBeFocused();
+  await expect(jumps).toBeInViewport({ ratio: 1 });
+});
+
 test("related tools stay available beside the reference on a phone", async ({
   page,
 }) => {

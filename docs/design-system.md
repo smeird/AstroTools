@@ -103,8 +103,10 @@ On phones, **Related** opens them beside the reference.
 All 27 calculators provide a **Calculator sections** navigation landmark.
 **Inputs** focuses the start of the form. **Results** focuses the first answer,
 or the guidance for a missing file or invalid input. The 23 illustrated
-calculators also have a **Diagram** link. The links stay below the site toolbar
-while scrolling, except on short screens and in print.
+calculators also have a **Diagram** link. On stacked layouts at least 32rem
+high, the links stay below the site toolbar while scrolling. With side-by-side
+panels, the links scroll away to leave both columns unobstructed. They are
+hidden in print.
 
 The `CalculatorWorkspace` component wraps the controls and results in a
 fieldset. It keeps controls disabled while restoring saved settings and uses a
