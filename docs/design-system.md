@@ -16,9 +16,10 @@ links and buttons have accessible names.
   drawer. The document remains stationary while the drawer scrolls.
 - The toolbar search accepts a name, quantity, question or discipline. Open it
   with Ctrl+K or ⌘K. Arrow keys move between results, Enter selects a tool and
-  Escape returns to the previous control. Search uses the local registry. Exact
-  names rank first. The full directory at `/find` also has a discipline filter
-  and a linked quantity index.
+  Escape returns to the previous control. Each new search opens with an empty
+  query at the top of the results. Search uses the local registry. Exact names
+  rank first. The full directory at `/find` also has a discipline filter and a
+  linked quantity index.
 - On `/`, Essentials contains one tool per discipline. The dashboard prefers
   Favourites when present, then Recent, then Essentials. A star on any tool
   page, dashboard card or directory card changes the same saved list. The

@@ -15,7 +15,10 @@ export function QuickSearch() {
   const matches = searchCalculators(query);
 
   function openSearch() {
+    // A previous native close event can arrive after the next search begins.
+    setQuery("");
     modal.current?.showModal();
+    results.current?.scrollTo(0, 0);
     input.current?.focus();
   }
   const close = () => modal.current?.close();
@@ -55,7 +58,6 @@ export function QuickSearch() {
         ref={modal}
         className={styles.searchPanel}
         aria-label="Search calculators"
-        onClose={() => setQuery("")}
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}

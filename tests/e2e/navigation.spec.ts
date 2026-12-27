@@ -62,7 +62,11 @@ test("the keyboard finder handles no matches, cancellation and navigation", asyn
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
   await trigger.click();
+  await expect(input).toHaveValue("");
   await input.fill("pixel scale");
+  // Native close events from an earlier session can arrive after reopening.
+  await dialog.dispatchEvent("close", { bubbles: false });
+  await expect(input).toHaveValue("pixel scale");
   await input.press("ArrowDown");
   const result = dialog.getByRole("link", { name: /Resolution & Sampling/ });
   await expect(result).toBeFocused();
@@ -95,6 +99,7 @@ test("the compact sidebar and mobile drawer preserve keyboard access", async ({
   await expect(expand).toBeVisible();
   await page.getByRole("button", { name: "Acquisition" }).click();
   const drawer = page.getByRole("dialog", { name: "Navigation" });
+  await drawer.dispatchEvent("close", { bubbles: false });
   await expect(
     drawer.getByRole("link", { name: "Exposure & SNR" }),
   ).toBeVisible();

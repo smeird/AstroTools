@@ -235,7 +235,9 @@ export function SiteHeader() {
 
       <dialog
         ref={drawer}
-        onClose={() => setDrawerGroup(undefined)}
+        onClose={(event) => {
+          if (!event.currentTarget.open) setDrawerGroup(undefined);
+        }}
         className={styles.drawer}
         aria-label="Navigation"
         onClick={(e) => {
@@ -255,7 +257,7 @@ export function SiteHeader() {
           </div>
           {drawerGroup !== undefined && (
             <Navigation
-              key={pathname}
+              key={`${pathname}:${drawerGroup}`}
               pathname={pathname}
               compact={false}
               onNavigate={closeMenu}
