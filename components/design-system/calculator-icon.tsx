@@ -36,6 +36,17 @@ const groupDrawings: Record<CalculatorGroup, ReactElement> = {
 };
 
 const calculatorDrawings: Record<string, ReactElement> = {
+  "mount-payload": <path d="M12 2v4m-6 0h12l3 14H3L6 6ZM9 13h6m-3-3v6" />,
+  "power-budget": <path d="M8 5H4v14h15V5h-4m7 5v4M13 2l-5 10h6l-3 9" />,
+  "filter-compatibility": (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <rect x="5" y="7" width="14" height="10" rx="1" />
+    </>
+  ),
+  "fits-analyser": (
+    <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12l4-1 1-5 1 5 4 1-4 1-1 5-1-5Z" />
+  ),
   "field-of-view": (
     <>
       <path d="M3 9V6a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v3m0 6v3a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-3" />

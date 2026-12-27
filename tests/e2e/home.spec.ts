@@ -6,7 +6,7 @@ test("a visitor can start the equipment-first journey from the homepage", async 
   const response = await page.goto("/");
   expect(response?.headers()["x-powered-by"]).toBeUndefined();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
-  await expect(page.getByText("View all 23 calculators")).toBeVisible();
+  await expect(page.getByText("View all 27 calculators")).toBeVisible();
   await expect(
     page.getByRole("link", { name: /^Field of View/ }),
   ).toHaveAttribute("href", "/calculators/field-of-view");

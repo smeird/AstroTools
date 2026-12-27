@@ -7,6 +7,37 @@ import { CalculatorIcon } from "./calculator-icon";
 import { UiIcon } from "./ui-icon";
 import styles from "./site-header.module.css";
 
+const shortcuts = [
+  [
+    "/planner",
+    "Tonight’s Planner",
+    "Visibility, lunar conditions, twilight and imaging times",
+  ],
+  [
+    "/planner#sky",
+    "Moon & light pollution",
+    "Sky brightness and exposure estimates",
+  ],
+  [
+    "/planner#sites",
+    "Observing sites",
+    "Locations, coordinates and local horizon",
+  ],
+  [
+    "/planner#sessions",
+    "Saved sessions",
+    "Reopen, print or export an imaging plan",
+  ],
+  [
+    "/targets",
+    "Target Catalogue",
+    "Search Messier, NGC and IC objects and check framing",
+  ],
+  ["/rigs", "My Rigs", "Saved equipment setups"],
+  ["/compatibility", "Rig compatibility", "Check the imaging train"],
+  ["/offline", "Offline access", "Install Astrotools or download calculators"],
+] as const;
+
 export function QuickSearch() {
   const modal = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -15,6 +46,13 @@ export function QuickSearch() {
   const [ready, setReady] = useState(false);
   const matches = searchCalculators(query);
 
+  const pages = shortcuts.filter(
+    ([, name, description]) =>
+      query.trim() &&
+      (name + " " + description)
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
   function openSearch() {
     // A previous native close event can arrive after the next search begins.
     setQuery("");
@@ -114,10 +152,22 @@ export function QuickSearch() {
         </div>
         <div className={styles.matches} ref={results}>
           <p role="status">
-            {matches.length
-              ? `${matches.length} ${matches.length === 1 ? "calculator" : "calculators"}`
-              : "No matches. Try a term like pixel scale or exposure."}
+            {pages.length
+              ? matches.length + pages.length + " results"
+              : matches.length
+                ? `${matches.length} ${matches.length === 1 ? "calculator" : "calculators"}`
+                : "No matches. Try a term like pixel scale or exposure."}
           </p>
+          {pages.map(([href, name, description]) => (
+            <Link key={href} href={href} prefetch={false} onNavigate={close}>
+              <UiIcon name="dashboard" />
+              <span>
+                {name}
+                <small>{description}</small>
+              </span>
+              <UiIcon name="arrow" size={17} />
+            </Link>
+          ))}
           {matches.map((item) => (
             <Link
               key={item.slug}

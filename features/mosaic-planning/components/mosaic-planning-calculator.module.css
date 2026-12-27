@@ -94,3 +94,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+.transfer {
+  margin: 0;
+  padding: var(--space-4);
+  border-left: 3px solid var(--signal);
+  background: var(--surface-raised);
+  color: var(--color-text-soft);
+  line-height: 1.5;
+}

@@ -1782,6 +1782,37 @@ Done when
 cards above the fold.
 • Desktop, mobile, keyboard, Academic-view and production-build checks pass.
 
+Post-release work package 34: Observing workspace and field use
+
+Goal
+
+Plan an observing night from saved equipment and a target through acquisition
+and local image inspection. Include the requested additional calculators in
+this post-release sprint.
+
+Context
+
+Build on the 23-tool workspace, equipment bookmarks and PostgreSQL catalogue.
+Use the browser storage and offline model recorded in ADR-006.
+
+Constraints
+
+Keep ordinary edits local. Keep observing sites, session details and FITS data
+out of server storage. Use sourced target data and explicit model limits.
+Preserve original calculator URLs and the approved production profile.
+
+Done when
+
+• Named rigs can be switched, copied, compared, renamed and removed.
+• Target previews support framing, rotation advice and mosaic transfer.
+• A time-zone-aware planner uses astronomical darkness, target altitude,
+  horizons, sky brightness and lunar conditions. Save sites and sessions,
+  budget filter exposures and storage and export CSV, PDF and Ekos queues.
+• Compatibility, battery, payload, filter and local FITS checks are accessible
+  through the workspace. Night vision and opt-in offline use work on devices.
+• Automated model, accessibility, browser and release checks pass. Verify the
+  approved deployment through nginx with a previous release ready for rollback.
+
 16. Release 1 acceptance criteria
 
 The release is acceptable only when all statements are true:

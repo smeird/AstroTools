@@ -1,0 +1,151 @@
+.page header,
+.head,
+.actions,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.page header {
+  justify-content: space-between;
+}
+.page :is(h1, h2, p, dd, dl) {
+  margin: 0;
+}
+.page h2 {
+  font-size: 1.18rem;
+}
+.page p,
+.page dt {
+  color: var(--color-text-soft);
+  line-height: 1.55;
+}
+.page header p {
+  margin-top: 0.4rem;
+}
+.page p[role="status"] {
+  margin-block: 1rem;
+  color: var(--color-signal);
+}
+.page button,
+.page a,
+.actions button,
+.actions a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.actions .primary,
+.actions .primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+.actions :is(button, a):hover,
+.tools button:hover {
+  border-color: var(--accent);
+  filter: brightness(1.08);
+}
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+}
+.grid article,
+.empty {
+  display: grid;
+  gap: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+  padding: clamp(1rem, 2vw, 1.6rem);
+}
+.grid article[data-active="true"] {
+  border-color: var(--color-signal);
+}
+.head strong {
+  font-size: 0.85rem;
+  color: var(--signal);
+  margin-left: auto;
+}
+.empty {
+  justify-items: center;
+  text-align: center;
+  padding-block: 4rem;
+}
+.empty p {
+  max-width: 48ch;
+}
+.head svg,
+.empty svg {
+  color: var(--accent);
+}
+.grid dl {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-block: 1px solid var(--line);
+  padding-block: 1rem;
+}
+.grid dt {
+  font-size: 0.8rem;
+}
+.grid dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+.tools {
+  border-top: 1px solid var(--line);
+  padding-top: 0.4rem;
+}
+.tools button {
+  background: none;
+  border-color: transparent;
+  color: var(--color-text-soft);
+  padding: 0.5rem;
+}
+.tools button:last-child {
+  margin-left: auto;
+  color: var(--color-error-text);
+}
+.grid form {
+  display: grid;
+  gap: 0.8rem;
+}
+.grid input,
+.picker select {
+  min-height: 44px;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-input);
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  padding: 0.5rem;
+  margin-top: 0.35rem;
+}
+.picker {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  margin-block: 1rem;
+}
+.actions button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}

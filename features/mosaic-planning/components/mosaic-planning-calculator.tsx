@@ -19,6 +19,7 @@ import {
   serializeMosaic,
   type MosaicValues,
 } from "../model/persistence";
+import { parseFramingTransfer } from "../model/framing-transfer";
 import styles from "./mosaic-planning-calculator.module.css";
 
 const defaults: MosaicValues = {
@@ -37,6 +38,7 @@ const format = (n: number, d = 2) =>
   });
 export function MosaicPlanningCalculator() {
   const [values, setValues] = useState(defaults);
+  const [framing, setFraming] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [equipmentLabel, setEquipmentLabel] = useState<string | null>(null);
   const trainMarker = useRef<string | null>(null);
@@ -55,8 +57,10 @@ export function MosaicPlanningCalculator() {
         sensorHeightMm: train.sensorHeightMm,
       }),
     );
+    const transfer = parseFramingTransfer(window.location.hash);
     startTransition(() => {
-      setValues(applied.values);
+      setValues({ ...applied.values, ...transfer?.values });
+      setFraming(transfer?.rotationDeg ?? null);
       setEquipmentLabel(train?.rigName || train?.telescopeLabel || null);
       setLoaded(true);
     });
@@ -79,8 +83,21 @@ export function MosaicPlanningCalculator() {
       return null;
     }
   }, [values]);
-  const update = (field: keyof MosaicValues) => (value: string) =>
+  const update = (field: keyof MosaicValues) => (value: string) => {
+    // Once edited, a reload should restore the user's changes, not replay the old handoff.
+    if (framing !== null && window.location.hash.startsWith("#framing=")) {
+      try {
+        window.history.replaceState(
+          window.history.state,
+          "",
+          window.location.pathname + window.location.search,
+        );
+      } catch {
+        /* The calculator remains usable without history access. */
+      }
+    }
     setValues((current) => ({ ...current, [field]: value }));
+  };
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
       <CalculatorExplainer
@@ -88,14 +105,21 @@ export function MosaicPlanningCalculator() {
         guidance="Set the target size, overlap and integration time per panel for this mosaic."
       />
       <CalculatorLineDiagram kind="mosaic-planning" />
-      <EquipmentInheritanceNotice
-        appliedFields={[
-          "effective focal length",
-          "sensor width",
-          "sensor height",
-        ]}
-        equipmentLabel={equipmentLabel}
-      />
+      {framing === null ? (
+        <EquipmentInheritanceNotice
+          appliedFields={[
+            "effective focal length",
+            "sensor width",
+            "sensor height",
+          ]}
+          equipmentLabel={equipmentLabel}
+        />
+      ) : (
+        <p className={styles.transfer}>
+          From Field of View · The starting dimensions follow the sensor axes at{" "}
+          {framing}° frame rotation. Set the overlap and time per panel below.
+        </p>
+      )}
       <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby="mosaic-inputs">
           <div className={styles.panelHeader}>

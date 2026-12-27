@@ -1,5 +1,6 @@
 "use client";
 
+import { findTarget } from "@/features/targets/catalogue";
 import { useEffect, useMemo, useRef, useState, type Dispatch } from "react";
 
 import {
@@ -277,6 +278,7 @@ export function EquipmentConfigurationPanel({
       catalogue.targets.map((target) => ({
         value: target.slug,
         label: targetLabel(target),
+        searchText: findTarget(target.slug)?.search ?? "",
         detail: [
           target.category.replaceAll("-", " "),
           target.framingNote
@@ -1088,8 +1090,8 @@ export function EquipmentConfigurationPanel({
               </div>
             </div>
             <Combobox
-              description="The simulator uses the target’s catalogue angular dimensions."
-              disabled={catalogueUnavailable}
+              description="The simulator uses the target’s angular dimensions."
+              disabled={!targetOptions.length}
               id="target-preset"
               label="Astronomical target"
               name="target-preset"
@@ -1103,6 +1105,9 @@ export function EquipmentConfigurationPanel({
               placeholder="Search by name, catalogue ID or category"
               selectedValue={state.targetSlug}
             />
+            <a className={styles.targetLibrary} href="/targets">
+              Browse targets or enter a custom field →
+            </a>
           </section>
         ) : null}
       </div>

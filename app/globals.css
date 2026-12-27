@@ -360,3 +360,33 @@ html[data-view-mode="academic"] body {
 html[data-view-mode="academic"] [data-group] {
   --group-color: var(--color-signal);
 }
+.session-handoff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.session-handoff a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+}
+@media screen {
+  html[data-view-mode="night"] {
+    --color-surface: #040306;
+    --color-surface-raised: #100f11;
+    --color-surface-panel: #0d0b0e;
+    --color-text-muted: #b4b5c1;
+    --color-border-control: #868da0;
+    --sidebar: #080608;
+    filter: url(#night-spectrum);
+    background: #040000;
+  }
+  html[data-view-mode="night"] dialog[open] {
+    filter: url(#night-spectrum);
+  }
+  html[data-view-mode="night"] dialog::backdrop {
+    background: #080000cc;
+  }
+}

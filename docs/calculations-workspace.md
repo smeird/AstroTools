@@ -5,15 +5,15 @@
 
 The calculations workspace reads the versioned full imaging train published by
 the equipment page. It uses the same pure calculation functions as detail pages
-and groups all twenty-three calculators into dense, semantic result tables.
-Values that need calculator-specific measurements remain unavailable until those
+and groups all 27 calculators into dense, semantic result tables. Values that
+need calculator-specific measurements remain unavailable until those
 measurements have been saved; the overview does not invent inputs.
 
-The site header provides a persistent Presentation/Academic switch. Presentation
-view retains the established visual hierarchy. Academic view reduces spacing,
-decoration and heading scale while increasing table density across the site. The
-preference is local presentation state, is not included in equipment URLs, and
-cannot alter inputs or numerical output.
+The site header provides a persistent Presentation/Academic switch and a red
+night view. Presentation view retains the established visual hierarchy. Academic
+view reduces spacing, decoration and heading scale while increasing table
+density across the site. The preference is local presentation state, is not
+included in equipment URLs, and cannot alter inputs or numerical output.
 
 Tables have labelled, locally scrollable regions and the document never relies
 on page-level horizontal scrolling. Printing swaps the interactive workspace for

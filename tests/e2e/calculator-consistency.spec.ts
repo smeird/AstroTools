@@ -24,6 +24,10 @@ const calculatorSlugs = [
   "autofocus-planning",
   "dew-heater",
   "storage-volume",
+  "mount-payload",
+  "power-budget",
+  "filter-compatibility",
+  "fits-analyser",
 ] as const;
 
 test("every calculator exposes a visible purpose and plain-language method", async ({

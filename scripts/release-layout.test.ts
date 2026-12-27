@@ -116,6 +116,35 @@ describe("production release layout", () => {
     expect(deployScript).toContain('if [[ "$APP_ONLY" == 0 ]]; then\n  npm ci');
   });
 
+  it("permits only the pinned client ephemeris addition in a prebuilt release", () => {
+    const root = fixture();
+    const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+    const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+    const old = resolve(root, "before.json");
+    const oldLock = resolve(root, "before-lock.json");
+    delete manifest.dependencies["astronomy-engine"];
+    delete lock.packages[""].dependencies["astronomy-engine"];
+    delete lock.packages["node_modules/astronomy-engine"];
+    const check = () => {
+      writeFileSync(old, JSON.stringify(manifest));
+      writeFileSync(oldLock, JSON.stringify(lock));
+      return spawnSync(process.execPath, [
+        "scripts/check-client-dependency.mjs",
+        old,
+        "package.json",
+        oldLock,
+        "package-lock.json",
+      ]).status;
+    };
+    expect(check()).toBe(0);
+    const pg = lock.packages["node_modules/pg"].version;
+    lock.packages["node_modules/pg"].version = "other";
+    expect(check()).not.toBe(0);
+    lock.packages["node_modules/pg"].version = pg;
+    manifest.scripts.build = "other";
+    expect(check()).not.toBe(0);
+  });
+
   it("checks the nginx edge and service agree on the private upstream", () => {
     const site = readFileSync("ops/nginx/astrotools.conf", "utf8");
     const unit = readFileSync("ops/systemd/astrotools.service", "utf8");

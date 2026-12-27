@@ -20,8 +20,12 @@ import styles from "./site-header.module.css";
 
 const workspaces = [
   ["/", "Dashboard", "dashboard"],
+  ["/planner", "Tonight’s Planner", "planner"],
+  ["/targets", "Target Catalogue", "targets"],
   ["/equipment", "My Equipment", "equipment"],
+  ["/rigs", "My Rigs", "rigs"],
   ["/compare", "Compare rigs", "compare"],
+  ["/compatibility", "Rig compatibility", "check"],
   ["/calculations", "Calculation report", "report"],
 ] as const;
 
@@ -133,6 +137,18 @@ function Navigation({
           </div>
         );
       })}
+      <div className={styles.section}>In the field</div>
+      <Link
+        href="/offline"
+        prefetch={false}
+        aria-current={pathname === "/offline" ? "page" : undefined}
+        title="Offline access"
+        aria-label="Offline access"
+        onNavigate={() => onNavigate?.()}
+      >
+        <UiIcon name="offline" />
+        <span>Offline access</span>
+      </Link>
     </nav>
   );
 }
@@ -305,10 +321,16 @@ export function SiteHeader() {
           rig, favourites and recent calculators are saved in this browser when
           local storage is available.
         </p>
+        <h3>Plan an observing session</h3>
+        <p>
+          Save a setup under My Equipment, choose an object from Target
+          Catalogue and open Tonight’s Planner. Save a site and session there.
+          Use Offline access before leaving home.
+        </p>
         <h3>Change the view</h3>
         <p>
-          Use the sun or moon in the toolbar to switch between dark Presentation
-          and light Academic views.
+          The sun and moon switch between Academic and Presentation. Select the
+          eye for a dim red view at the telescope.
         </p>
       </dialog>
     </header>
