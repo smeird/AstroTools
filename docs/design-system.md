@@ -95,19 +95,37 @@ calculation results, target geometry, and image sampling remain untouched.
 
 ## Responsive shell
 
-Calculator headings use the registry name. **Jump to inputs** moves focus past
-the explanation and figure to the interactive workspace. **About this
-calculation** gives the formula, confidence and input sources. Nearby links to
-related calculators stay visible when the explanation is closed.
+Calculator headings use the registry name. The opening question and method come
+first. **About this calculation** includes the expanded summary, guidance,
+formula, confidence and input sources. Wide layouts show related links directly.
+On phones, **Related** opens them beside the reference.
 
-Each calculator uses the same native fieldset for its inputs and results. The
-results remain readable during loading. Controls become editable after the
-browser has restored saved equipment and settings, so an early edit cannot be
-overwritten. The search button becomes available when its keyboard shortcut is
-registered. The equipment page restores its rig and canonical link before
-enabling edits or copying. The comparison fields accept pasted links once their
-input handlers are attached. Advanced planning calculators can also run in
-memory when the browser blocks storage.
+All 27 calculators provide a **Calculator sections** navigation landmark.
+**Inputs** focuses the start of the form. **Results** focuses the first answer,
+or the guidance for a missing file or invalid input. The 23 illustrated
+calculators also have a **Diagram** link. The links stay below the site toolbar
+while scrolling, except on short screens and in print.
+
+The `CalculatorWorkspace` component wraps the controls and results in a
+fieldset. It keeps controls disabled while restoring saved settings and uses a
+separate anchor so keyboard users can reach the workspace during loading. The
+shared grid places the inputs on the left and results on the right above 54rem
+of available space. On smaller screens inputs come first in reading order, then
+results. Narrow panels stack the controls and result cards.
+
+`CalculatorFields` and `readFields` use the same limits to render and check
+required numbers. The unit remains beside the number and in the accessible
+description. A blank entry, an out-of-range value or an invalid fractional count
+prevents the panel from showing a misleading result. The error identifies the
+field and provides a way back to it. Comparison cards keep paired values in
+order. Other result grids emphasise the primary answer before supporting
+measurements and equations.
+
+The search button becomes available when its keyboard shortcut is registered.
+The equipment page restores its rig and canonical link before enabling edits or
+copying. The comparison fields accept pasted links once their input handlers are
+attached. Advanced planning calculators can also run in memory when the browser
+blocks storage.
 
 Field of View places its controls next to results when the available content
 width exceeds 54rem. At narrower widths the same DOM becomes a single column in
@@ -128,7 +146,8 @@ calibrated sky survey.
 
 ## Calculator technical figures
 
-Each calculator pairs a plain-language caption with one labelled illustration.
+The 23 illustrated calculators pair a plain-language caption with one labelled
+illustration below the workspace.
 `components/diagrams/calculator-line-diagram.tsx` maps the 23 kinds to drawings
 in `optics.tsx`, `sky.tsx` and `capture.tsx`. Field of View takes the current
 telescope and accessories directly from the controls, including shared links.
@@ -171,12 +190,8 @@ checkbox scales the entire drawing to its container. Clearing it restores
 full-size labels. This display preference has no effect on calculations, saved
 equipment or shareable links.
 
-Every calculator also renders the shared `CalculatorExplainer` before its
-technical figure. It exposes the practical question, a concise purpose, an “In
-words” description of the governing relationship, and calculator-specific input
-guidance without requiring the collapsed reference panel to be opened.
-
-`EquipmentInheritanceNotice` follows the figure when a saved rig is available.
+Every calculator renders the shared `CalculatorExplainer` above its workspace.
+`EquipmentInheritanceNotice` precedes the inputs when a saved rig is available.
 It lists the exact fields inherited from equipment. When the calculator needs
 only measurements that are not part of the equipment profile, it says so rather
 than claiming that the rig was applied.

@@ -1,4 +1,5 @@
 .page {
+  --calculator-columns: minmax(19rem, 23rem) minmax(0, 1fr);
   container-type: inline-size;
 }
 
@@ -25,13 +26,6 @@
   margin-top: var(--space-2);
   color: var(--color-text-soft);
   line-height: 1.5;
-}
-
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
 }
 
 .controls {
@@ -84,15 +78,29 @@
   }
 }
 
-@container (max-width: 54rem) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 450px) {
   .page {
     padding-right: 1rem;
     padding-left: 1rem;
   }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+.links a {
+  min-height: var(--control-min-size);
+  min-width: var(--control-min-size);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-small);
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }

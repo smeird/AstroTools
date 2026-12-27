@@ -1,48 +1,112 @@
 import { expect, test } from "@playwright/test";
 
-const calculatorSlugs = [
-  "field-of-view",
-  "modifier-effects",
-  "resolution-and-sampling",
-  "sensor-tilt",
-  "backfocus-spacing",
-  "guiding-ratio",
-  "polar-alignment-drift",
-  "exposure-snr",
-  "optimal-sub-exposure",
-  "integration-planner",
-  "filter-exposure-planner",
-  "star-saturation",
-  "guiding-exposure",
-  "plate-solving-scale",
-  "imaging-window",
-  "atmospheric-extinction",
-  "mosaic-planning",
-  "calibration-frames",
-  "drizzle-planner",
-  "field-rotation",
-  "autofocus-planning",
-  "dew-heater",
-  "storage-volume",
-  "mount-payload",
-  "power-budget",
-  "filter-compatibility",
-  "fits-analyser",
-] as const;
+import {
+  calculatorGroups,
+  calculatorRegistry,
+} from "../../lib/calculator-registry";
 
-test("every calculator exposes a visible purpose and plain-language method", async ({
+for (const group of calculatorGroups) {
+  test(
+    group +
+      " calculators show the purpose, inputs and reachable results in reading order",
+    async ({ page }) => {
+      for (const { slug } of calculatorRegistry.filter(
+        (item) => item.group === group,
+      )) {
+        await page.goto("/calculators/" + slug);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(
+          page.getByRole("heading", { name: "What this calculator does" }),
+        ).toBeVisible();
+        await expect(
+          page.getByText("In words:", { exact: true }).first(),
+        ).toBeVisible();
+        const navigation = page.getByRole("navigation", {
+          name: "Calculator sections",
+        });
+        const inputs = page.locator("#calculator-workspace");
+        const results = page.locator("#calculator-results");
+        await expect(
+          inputs.getByRole("group", {
+            name: "Calculator controls and results",
+          }),
+        ).not.toHaveAttribute("disabled", "");
+        const order = await page.evaluate(() => {
+          const workspace = document.querySelector(
+            "#calculator-workspace fieldset",
+          )!;
+          const first = workspace.firstElementChild!.getBoundingClientRect();
+          const second = workspace.lastElementChild!.getBoundingClientRect();
+          return {
+            width: workspace.getBoundingClientRect().width,
+            overflow:
+              document.documentElement.scrollWidth >
+              document.documentElement.clientWidth,
+            beside:
+              second.left >= first.right &&
+              Math.abs(first.top - second.top) < 2,
+            below: second.top >= first.bottom,
+          };
+        });
+        expect(order.overflow, slug).toBe(false);
+        expect(order.width > 864 ? order.beside : order.below, slug).toBe(true);
+        const diagram = page.locator("#calculator-diagram");
+        const links = navigation.getByRole("link");
+        await expect(links).toHaveCount((await diagram.count()) ? 3 : 2);
+        for (const [name, target] of [
+          ["results", results],
+          ["inputs", inputs],
+        ] as const) {
+          const link = navigation.getByRole("link", {
+            name: "Jump to " + name,
+          });
+          await link.focus();
+          await link.press("Enter");
+          await expect(target).toBeFocused();
+          await expect(target).toBeInViewport();
+          const top = await target.evaluate(
+            (el) => el.getBoundingClientRect().top,
+          );
+          const bar = await navigation.boundingBox();
+          expect(top, slug).toBeGreaterThanOrEqual(
+            (bar?.y ?? 0) + (bar?.height ?? 0) - 1,
+          );
+        }
+      }
+    },
+  );
+}
+
+test("a blank sky rate stops the calculation and links back to the affected input", async ({
   page,
 }) => {
-  for (const slug of calculatorSlugs) {
-    await page.goto(`/calculators/${slug}`);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "What this calculator does" }),
-    ).toBeVisible();
-    await expect(
-      page.getByText("In words:", { exact: true }).first(),
-    ).toBeVisible();
-  }
+  await page.goto("/calculators/exposure-snr");
+  const results = page.locator("#calculator-results");
+  const sky = page.getByRole("spinbutton", { name: "Sky background rate" });
+  await sky.fill("");
+  await expect(sky).toHaveAttribute("aria-invalid", "true");
+  await expect(results.getByRole("definition")).toHaveCount(0);
+  await page.getByRole("link", { name: "Jump to results" }).click();
+  await results
+    .getByRole("button", { name: "Edit Sky background rate" })
+    .click();
+  await expect(sky).toBeFocused();
+  await sky.fill("0");
+  await expect(results.getByRole("definition").first()).toBeVisible();
+  await expect(sky).toHaveAttribute("aria-invalid", "false");
+});
+
+test("related tools stay available beside the reference on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/calculators/field-of-view");
+  const related = page.getByRole("navigation", { name: "Related calculators" });
+  const toggle = related.getByRole("button", { name: "Related" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await related.getByRole("link", { name: "Mosaic Planning" }).click();
+  await expect(page).toHaveURL(/calculators\/mosaic-planning/);
 });
 
 test("academic view removes presentation-only dark surfaces", async ({

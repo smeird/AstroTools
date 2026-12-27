@@ -34,7 +34,6 @@ export function FieldOfViewShell({
         slug="field-of-view"
         guidance="Use effective focal length for framing. Aperture affects the focal ratio. Zoom changes only the drawing."
       />
-      <CalculatorLineDiagram kind="field-of-view" current={optics} />
 
       {notice ? (
         <aside
@@ -51,7 +50,7 @@ export function FieldOfViewShell({
         </aside>
       ) : null}
 
-      <CalculatorWorkspace className={styles.workspace} ready={ready}>
+      <CalculatorWorkspace ready={ready}>
         <div className={styles.controls}>{controls}</div>
         <div className={styles.workspaceMain}>
           <div className={styles.summary}>{summary}</div>
@@ -62,6 +61,7 @@ export function FieldOfViewShell({
           ) : null}
         </div>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="field-of-view" current={optics} />
     </>
   );
 }

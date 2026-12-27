@@ -1271,7 +1271,9 @@ export function CalculationEquations({
       <div className={styles.header}>
         <div>
           <p className="eyebrow">Show the working</p>
-          <h2 id="equations-title">Equations and interpretation</h2>
+          <h2 id="equations-title" tabIndex={-1}>
+            Equations and interpretation
+          </h2>
           <p>
             Symbolic equations, current substitutions, variable definitions,
             rounded results, and the limits of each model.

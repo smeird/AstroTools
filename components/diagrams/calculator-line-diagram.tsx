@@ -212,6 +212,8 @@ export function CalculatorLineDiagram({
 
   return (
     <figure
+      id="calculator-diagram"
+      tabIndex={-1}
       className={styles.figure}
       data-calculator-diagram={kind}
       data-paired={paired || undefined}

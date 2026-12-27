@@ -38,3 +38,26 @@ test("integration results respond locally and persist", async ({ page }) => {
   await page.reload();
   await expect(target).toHaveValue("10");
 });
+
+test("a small-screen calibration result links to a fractional frame count and recovers after correction", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/calculators/calibration-frames");
+  const darks = page.getByRole("spinbutton", {
+    name: "Dark frames",
+    exact: true,
+  });
+  await darks.fill("1.5");
+  await expect(darks).toHaveAttribute("aria-invalid", "true");
+  const results = page.locator("#calculator-results");
+  await expect(results.getByRole("definition")).toHaveCount(0);
+  await results.getByRole("link", { name: /Dark frames/ }).click();
+  await expect(darks).toBeFocused();
+  await darks.fill("25");
+  await expect(results.getByRole("alert")).toHaveCount(0);
+  await expect(results.getByRole("definition").first()).toHaveText("25");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});

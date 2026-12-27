@@ -1,10 +1,15 @@
 "use client";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  CalculatorFields,
+  readFields,
+  InvalidResult,
+} from "@/components/design-system/calculator-fields";
 import { MathExpression } from "@/components/equations";
 import {
   applySharedImagingTrainWhenChanged,
@@ -19,7 +24,6 @@ import {
   serializeExposureSnr,
   type ExposureSnrValues,
 } from "../model/persistence";
-import styles from "./exposure-snr-calculator.module.css";
 
 const defaults: ExposureSnrValues = {
   effectiveFocalLengthMm: "700",
@@ -37,6 +41,82 @@ const format = (n: number, d = 2) =>
     minimumFractionDigits: d,
     maximumFractionDigits: d,
   });
+const fields = [
+  {
+    name: "effectiveFocalLengthMm",
+    id: "snr-effectiveFocalLengthMm",
+    label: "Effective focal length",
+    unit: "mm",
+    min: 1,
+    step: "any",
+  },
+  {
+    name: "pixelSizeUm",
+    id: "snr-pixelSizeUm",
+    label: "Camera pixel pitch",
+    unit: "µm",
+    min: 0.1,
+    step: "any",
+  },
+  {
+    name: "binningFactor",
+    id: "snr-binningFactor",
+    label: "Binning",
+    unit: "×",
+    min: 1,
+    step: 1,
+    max: 4,
+  },
+  {
+    name: "sourceRateElectronsPerSecPerArcsec2",
+    id: "snr-sourceRateElectronsPerSecPerArcsec2",
+    label: "Source signal rate",
+    unit: "e⁻/s/arcsec²",
+    min: 0,
+    step: "any",
+  },
+  {
+    name: "skyRateElectronsPerSecPerArcsec2",
+    id: "snr-skyRateElectronsPerSecPerArcsec2",
+    label: "Sky background rate",
+    unit: "e⁻/s/arcsec²",
+    min: 0,
+    step: "any",
+  },
+  {
+    name: "darkCurrentElectronsPerSecPerPixel",
+    id: "snr-darkCurrentElectronsPerSecPerPixel",
+    label: "Dark current",
+    unit: "e⁻/s/px",
+    min: 0,
+    step: "any",
+  },
+  {
+    name: "readNoiseElectrons",
+    id: "snr-readNoiseElectrons",
+    label: "Read noise",
+    unit: "e⁻",
+    min: 0,
+    step: "any",
+  },
+  {
+    name: "subExposureSeconds",
+    id: "snr-subExposureSeconds",
+    label: "Sub-exposure",
+    unit: "s",
+    min: 0.1,
+    step: "any",
+  },
+  {
+    name: "frameCount",
+    id: "snr-frameCount",
+    label: "Frame count",
+    unit: "frames",
+    min: 1,
+    step: 1,
+  },
+] as const;
+
 export function ExposureSnrCalculator() {
   const [values, setValues] = useState(defaults);
   const [loaded, setLoaded] = useState(false);
@@ -73,49 +153,25 @@ export function ExposureSnrCalculator() {
     if (loaded && trainMarker.current)
       localStorage.setItem(EXPOSURE_SNR_TRAIN_APPLIED_KEY, trainMarker.current);
   }, [loaded, values]);
+  const { input, error } = useMemo(() => readFields(fields, values), [values]);
   const result = useMemo(() => {
-    const input = Object.fromEntries(
-      Object.entries(values).map(([k, v]) => [k, Number(v)]),
-    );
-    if (Object.values(input).some((v) => !Number.isFinite(v))) return null;
+    if (!input) return null;
     try {
-      return calculateExposureSnr(input as never);
+      return calculateExposureSnr(input);
     } catch {
       return null;
     }
-  }, [values]);
+  }, [input]);
   const update = (field: keyof ExposureSnrValues) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }));
-  const fields: Array<
-    [keyof ExposureSnrValues, string, string, number, number?]
-  > = [
-    ["effectiveFocalLengthMm", "Effective focal length", "mm", 1],
-    ["pixelSizeUm", "Camera pixel pitch", "µm", 0.1],
-    ["binningFactor", "Binning", "×", 1, 4],
-    [
-      "sourceRateElectronsPerSecPerArcsec2",
-      "Source signal rate",
-      "e⁻/s/arcsec²",
-      0,
-    ],
-    [
-      "skyRateElectronsPerSecPerArcsec2",
-      "Sky background rate",
-      "e⁻/s/arcsec²",
-      0,
-    ],
-    ["darkCurrentElectronsPerSecPerPixel", "Dark current", "e⁻/s/px", 0],
-    ["readNoiseElectrons", "Read noise", "e⁻", 0],
-    ["subExposureSeconds", "Sub-exposure", "s", 0.1],
-    ["frameCount", "Frame count", "frames", 1],
-  ];
+
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="exposure-snr"
         guidance="Use source and sky measurements for your target and site, and noise values for the chosen camera mode."
       />
-      <CalculatorLineDiagram kind="exposure-snr" />
+
       <EquipmentInheritanceNotice
         appliedFields={[
           "effective focal length",
@@ -124,62 +180,48 @@ export function ExposureSnrCalculator() {
         ]}
         equipmentLabel={equipmentLabel}
       />
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
-        <section className={styles.panel} aria-labelledby="snr-inputs">
-          <div className={styles.panelHeader}>
+      <CalculatorWorkspace ready={loaded}>
+        <section className={layout.panel} aria-labelledby="snr-inputs">
+          <div className={layout.panelHeader}>
             <p className="eyebrow">Inputs</p>
-            <h2 id="snr-inputs">Train, rates and stack</h2>
+            <h2 id="snr-inputs">Camera and exposures</h2>
           </div>
-          <div className={styles.inputGrid}>
-            {fields.map(([field, label, unit, min, max]) => (
-              <NumericInput
-                key={field}
-                id={`snr-${field}`}
-                label={label}
-                name={field}
-                unit={unit}
-                min={min}
-                {...(max === undefined ? {} : { max })}
-                step={
-                  field === "frameCount" || field === "binningFactor"
-                    ? 1
-                    : "any"
-                }
-                value={values[field]}
-                onValueChange={update(field)}
-              />
-            ))}
-          </div>
+          <CalculatorFields fields={fields} values={values} update={update} />
         </section>
-        <section className={styles.panel} aria-labelledby="snr-results">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+        <section
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
+          aria-labelledby="snr-results"
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id="snr-results">Stack estimate</h2>
           </div>
           {result ? (
             <>
-              <dl className={styles.results}>
-                <div className={styles.resultCard}>
+              <dl className={layout.results}>
+                <div className={layout.resultCard}>
                   <dt>Stack SNR</dt>
                   <dd>{format(result.snr, 2)}</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Single-frame SNR</dt>
                   <dd>{format(result.singleFrameSnr, 2)}</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Total integration</dt>
                   <dd>{format(result.totalIntegrationSeconds / 3600, 2)} h</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Image scale</dt>
                   <dd>{format(result.imageScaleArcsecPerPixel, 3)}″ / px</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Source electrons</dt>
                   <dd>{format(result.sourceElectrons, 0)} e⁻</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Sky / read variance</dt>
                   <dd>
                     {Number.isFinite(result.skyToReadNoiseVarianceRatio)
@@ -189,7 +231,7 @@ export function ExposureSnrCalculator() {
                   </dd>
                 </div>
               </dl>
-              <div className={styles.formula}>
+              <div className={layout.formula}>
                 <h3>Equation</h3>
                 <MathExpression label="Signal to noise ratio for a calibrated stack">
                   <mrow>
@@ -227,7 +269,7 @@ export function ExposureSnrCalculator() {
                   R is read noise and N is frame count.
                 </p>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 Use rates measured from calibrated linear data where possible.
                 This ideal model excludes flat-field error, gradients, clipping,
                 registration loss, correlated noise, rejection losses and target
@@ -235,13 +277,14 @@ export function ExposureSnrCalculator() {
               </p>
             </>
           ) : (
-            <p className={styles.note}>
+            <InvalidResult error={error}>
               Enter non-negative rates and positive train, exposure and
               whole-frame values.
-            </p>
+            </InvalidResult>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="exposure-snr" />
     </main>
   );
 }

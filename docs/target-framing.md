@@ -8,6 +8,16 @@ engine with a catalogue target's angular bounding footprint. Its geometry is a
 pure feature model in features/field-of-view/model/target-framing.ts; React only
 renders the returned coordinates.
 
+## Finding the controls and results
+
+In **Field of View**, the input panel starts with the telescope. Its section
+links move focus to the modifiers, camera, capture settings or target without
+changing the configuration. Select **Results** to see the current field and
+whether the centred target fits. The summary links to the simulator, imaging
+results and equations. When a measurement is missing, follow the **Check** link
+to the field or equipment section that needs attention. **Diagram** opens the
+separate optical illustration.
+
 ## Scientific boundary
 
 The sensor field is exact for the supplied focal length, modifier chain, and

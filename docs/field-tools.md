@@ -6,6 +6,19 @@ Use the active optics and real measurements to check a rig before a session,
 then inspect an exposure locally. The dashboard links to `/compatibility`. The
 four field tools also appear in search, favourites and the calculation report.
 
+## Reading the calculators
+
+On desktop, enter measurements on the left and read the estimate on the right.
+On phones, **Results** jumps past the inputs. The first card shows runtime,
+remaining payload or the minimum filter opening. The two labelled bars show how
+much you need and how much is available. When a reading is invalid, choose its
+**Edit** action under Results to return directly to that field.
+
+Power separates battery settings and session length from device loads. Mount
+Payload separates the rating from mounted items. Filter Compatibility groups the
+sensor and optics above the editable filter measurements and links back to My
+Equipment when a rig controls the sensor.
+
 ## Constraints and local data
 
 Calculator edits remain local. **Save for this rig** stores only the validated
@@ -75,6 +88,11 @@ uses in-memory browser APIs only. It never submits, caches or saves the image,
 file name, header or results. **Clear frame** releases the current result and
 discards any outstanding read. The calculation report links to the analyser
 without retaining a previous frame.
+
+The selected file name wraps below the picker. Results start with median FWHM,
+candidate count, noise and median level. The object, dimensions, exposure and
+scale follow. The panel explains what to look for before selection and how to
+select another file after a read error.
 
 - The reader follows the
   [FITS 4.0 primary image format](https://fits.gsfc.nasa.gov/fits_standard.html).

@@ -2,11 +2,16 @@
 
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  CalculatorFields,
+  readFields,
+  InvalidResult,
+} from "@/components/design-system/calculator-fields";
 import { MathExpression } from "@/components/equations";
 import {
   applySharedTelescopeWhenChanged,
@@ -23,7 +28,6 @@ import {
   calculateResolutionAndSampling,
   classifyResolutionSampling,
 } from "@/lib/calculations";
-import type { ResolutionAndSamplingInput } from "@/lib/calculations";
 
 import {
   parseResolutionAndSamplingState,
@@ -33,7 +37,6 @@ import {
   RESOLUTION_TRAIN_APPLIED_KEY,
   serializeResolutionAndSamplingState,
 } from "../model/persistence";
-import styles from "./resolution-and-sampling-calculator.module.css";
 
 const defaults = {
   apertureMm: "200",
@@ -44,17 +47,69 @@ const defaults = {
   seeingFwhmArcsec: "2",
 };
 
-function parse(value: string): number | null {
-  const number = Number(value);
-  return Number.isFinite(number) && number > 0 ? number : null;
-}
-
 function format(value: number, digits = 2): string {
   return value.toLocaleString("en-GB", {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
   });
 }
+
+const fields = [
+  {
+    id: "resolution-aperture",
+    label: "Aperture",
+    name: "apertureMm",
+    unit: "mm",
+    min: 1,
+    max: 10_000,
+    step: "any",
+  },
+  {
+    id: "resolution-wavelength",
+    label: "Wavelength",
+    name: "wavelengthNm",
+    unit: "nm",
+    min: 100,
+    max: 2_000,
+    step: "any",
+  },
+  {
+    id: "resolution-focal-length",
+    label: "Focal length",
+    name: "focalLengthMm",
+    unit: "mm",
+    min: 1,
+    max: 100_000,
+    step: "any",
+  },
+  {
+    id: "resolution-pixel-size",
+    label: "Pixel pitch",
+    name: "pixelSizeUm",
+    unit: "µm",
+    min: 0.1,
+    max: 100,
+    step: "any",
+  },
+  {
+    id: "resolution-binning",
+    label: "Binning",
+    name: "binningFactor",
+    unit: "×",
+    min: 1,
+    max: 4,
+    step: 1,
+  },
+  {
+    id: "resolution-seeing",
+    label: "Seeing FWHM",
+    name: "seeingFwhmArcsec",
+    unit: "arcsec",
+    min: 0.1,
+    max: 20,
+    step: "any",
+  },
+] as const;
 
 export function ResolutionAndSamplingCalculator() {
   const [values, setValues] = useState(defaults);
@@ -160,19 +215,11 @@ export function ResolutionAndSamplingCalculator() {
         );
     }
   }, [persistedStateLoaded, values]);
+  const { input, error } = useMemo(() => readFields(fields, values), [values]);
   const result = useMemo(() => {
-    const input = {
-      apertureMm: parse(values.apertureMm),
-      wavelengthNm: parse(values.wavelengthNm),
-      focalLengthMm: parse(values.focalLengthMm),
-      pixelSizeUm: parse(values.pixelSizeUm),
-      binningFactor: parse(values.binningFactor),
-      seeingFwhmArcsec: parse(values.seeingFwhmArcsec),
-    };
-
-    if (Object.values(input).some((value) => value === null)) return null;
-    return calculateResolutionAndSampling(input as ResolutionAndSamplingInput);
-  }, [values]);
+    if (!input) return null;
+    return calculateResolutionAndSampling(input);
+  }, [input]);
 
   const update = (field: keyof typeof values) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }));
@@ -182,102 +229,34 @@ export function ResolutionAndSamplingCalculator() {
     : null;
 
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="resolution-and-sampling"
         guidance="Use the focal length after any reducers or Barlows, native pixel pitch, current binning and local seeing."
       />
-      <CalculatorLineDiagram kind="resolution-sampling" />
+
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}
         equipmentLabel={equipmentLabel}
       />
 
-      <CalculatorWorkspace
-        className={styles.workspace}
-        ready={persistedStateLoaded}
-      >
-        <section className={styles.panel} aria-labelledby="inputs-title">
-          <div className={styles.panelHeader}>
+      <CalculatorWorkspace ready={persistedStateLoaded}>
+        <section className={layout.panel} aria-labelledby="inputs-title">
+          <div className={layout.panelHeader}>
             <p className="eyebrow">Inputs</p>
             <h2 id="inputs-title">Optical path</h2>
-            <p>Use physical dimensions and canonical units for the estimate.</p>
           </div>
-          <div className={styles.inputs}>
-            <div className={styles.inputGrid}>
-              <NumericInput
-                id="resolution-aperture"
-                label="Aperture"
-                name="apertureMm"
-                unit="mm"
-                min={1}
-                max={10_000}
-                step="any"
-                value={values.apertureMm}
-                onValueChange={update("apertureMm")}
-              />
-              <NumericInput
-                id="resolution-wavelength"
-                label="Wavelength"
-                name="wavelengthNm"
-                unit="nm"
-                min={100}
-                max={2_000}
-                step="any"
-                value={values.wavelengthNm}
-                onValueChange={update("wavelengthNm")}
-              />
-              <NumericInput
-                id="resolution-focal-length"
-                label="Focal length"
-                name="focalLengthMm"
-                unit="mm"
-                min={1}
-                max={100_000}
-                step="any"
-                value={values.focalLengthMm}
-                onValueChange={update("focalLengthMm")}
-              />
-              <NumericInput
-                id="resolution-pixel-size"
-                label="Pixel pitch"
-                name="pixelSizeUm"
-                unit="µm"
-                min={0.1}
-                max={100}
-                step="any"
-                value={values.pixelSizeUm}
-                onValueChange={update("pixelSizeUm")}
-              />
-              <NumericInput
-                id="resolution-binning"
-                label="Binning"
-                name="binningFactor"
-                unit="×"
-                min={1}
-                max={4}
-                step={1}
-                value={values.binningFactor}
-                onValueChange={update("binningFactor")}
-              />
-              <NumericInput
-                id="resolution-seeing"
-                label="Seeing FWHM"
-                name="seeingFwhmArcsec"
-                unit="arcsec"
-                min={0.1}
-                max={20}
-                step="any"
-                value={values.seeingFwhmArcsec}
-                onValueChange={update("seeingFwhmArcsec")}
-              />
-            </div>
-          </div>
+          <CalculatorFields fields={fields} values={values} update={update} />
         </section>
 
-        <section className={styles.panel} aria-labelledby="results-title">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+        <section
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
+          aria-labelledby="results-title"
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id="results-title">Resolution and sampling</h2>
             <p>
               These are ideal optical estimates, not a guarantee of image
@@ -286,62 +265,63 @@ export function ResolutionAndSamplingCalculator() {
           </div>
           {result && assessment ? (
             <>
-              <dl className={styles.results}>
-                <div className={styles.resultCard}>
-                  <dt>Rayleigh limit</dt>
-                  <dd>
-                    {format(result.rayleighLimitArcsec, 3)}″
-                    <span className={styles.secondary}>
-                      at {format(Number(values.wavelengthNm), 0)} nm
-                    </span>
-                  </dd>
-                </div>
-                <div className={styles.resultCard}>
-                  <dt>Dawes estimate</dt>
-                  <dd>
-                    {format(result.dawesLimitArcsec, 3)}″
-                    <span className={styles.secondary}>
-                      empirical double-star limit
-                    </span>
-                  </dd>
-                </div>
-                <div className={styles.resultCard}>
+              <dl className={layout.results}>
+                <div className={layout.resultCard}>
                   <dt>Image scale</dt>
                   <dd>
                     {format(result.imageScaleArcsecPerPixel, 3)}″ / px
-                    <span className={styles.secondary}>
+                    <span className={layout.secondary}>
                       {format(result.effectivePixelSizeUm, 2)} µm effective
                       pitch
                     </span>
                   </dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
+                  <dt>Rayleigh limit</dt>
+                  <dd>
+                    {format(result.rayleighLimitArcsec, 3)}″
+                    <span className={layout.secondary}>
+                      at {format(Number(values.wavelengthNm), 0)} nm
+                    </span>
+                  </dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Dawes estimate</dt>
+                  <dd>
+                    {format(result.dawesLimitArcsec, 3)}″
+                    <span className={layout.secondary}>
+                      empirical double-star limit
+                    </span>
+                  </dd>
+                </div>
+
+                <div className={layout.resultCard}>
                   <dt>Pixels per Rayleigh limit</dt>
                   <dd>
                     {format(result.pixelsPerRayleighLimit, 2)}
-                    <span className={styles.status}>{assessment}</span>
+                    <span className={layout.status}>{assessment}</span>
                   </dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Pixels per seeing FWHM</dt>
                   <dd>
                     {format(result.pixelsPerSeeingFwhm, 2)}
-                    <span className={styles.secondary}>
+                    <span className={layout.secondary}>
                       for {format(Number(values.seeingFwhmArcsec), 1)}″ seeing
                     </span>
                   </dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Critical focal ratio</dt>
                   <dd>
                     f/{format(result.criticalFocalRatio, 1)}
-                    <span className={styles.secondary}>
+                    <span className={layout.secondary}>
                       {format(result.criticalFocalLengthMm, 0)} mm for 2 px
                     </span>
                   </dd>
                 </div>
               </dl>
-              <div className={styles.formula}>
+              <div className={layout.formula}>
                 <h3>Equations</h3>
                 <MathExpression label="Rayleigh diffraction limit">
                   <mrow>
@@ -380,19 +360,20 @@ export function ResolutionAndSamplingCalculator() {
                   seeing usually becomes the practical limit from the ground.
                 </p>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 Atmospheric turbulence, focus, obstruction, tracking, contrast,
                 processing, and target brightness can all reduce real-world
                 resolution. Treat these outputs as planning guidance.
               </p>
             </>
           ) : (
-            <p className={styles.note}>
+            <InvalidResult error={error}>
               Enter positive values in every field to calculate the result.
-            </p>
+            </InvalidResult>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="resolution-sampling" />
     </main>
   );
 }

@@ -6,6 +6,7 @@ import type { ZodNumber } from "zod";
 
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { NumericInput } from "@/components/design-system/numeric-input";
 import { MathExpression } from "@/components/equations";
@@ -17,12 +18,12 @@ import {
   tools,
   example,
   geometry,
+  measurement,
   restore,
   save,
   currentTrain,
   evaluate,
   fmt,
-  type Row,
 } from "./model";
 import styles from "./tools.module.css";
 
@@ -118,15 +119,22 @@ function Summary({
     kind === "filter-compatibility"
       ? ["Beam diameter", "Clear aperture"]
       : kind === "mount-payload"
-        ? ["Mounted mass", "Rated limit"]
-        : ["Session energy", "Usable energy"];
+        ? ["Mounted mass", "Rated payload"]
+        : ["Required energy", "Usable energy"];
+  // Keep the readings shown in the meter out of the secondary values.
+  const readings = result.rows.filter((row) => !labels.includes(row.label));
   return (
-    <section className={styles.panel} aria-labelledby="summary">
-      <p className="eyebrow">Calculated now</p>
-      <h2 id="summary">{result.rows[0]?.label}</h2>
-      <div className={styles.hero}>
-        {result.rows[0]?.value} <span>{result.rows[0]?.unit}</span>
-      </div>
+    <>
+      <dl className={layout.results}>
+        {readings.slice(0, 2).map(({ label, value, unit }) => (
+          <div className={layout.resultCard} key={label}>
+            <dt>{label}</dt>
+            <dd>
+              {value} {unit}
+            </dd>
+          </div>
+        ))}
+      </dl>
       <p
         className={result.warning ? styles.warning : styles.success}
         role="status"
@@ -157,25 +165,30 @@ function Summary({
           </div>
         ))}
       </div>
-      <dl className={styles.list}>
-        {result.rows.slice(1).map(({ label, value, unit }: Row) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>
-              {value} {unit}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {readings.length > 2 && (
+        <dl className={styles.list}>
+          {readings.slice(2).map(({ label, value, unit }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
+                {value} {unit}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {kind === "filter-compatibility" && result.rows.at(-1)?.value === "—" && (
         <p>
           The filter opening is smaller than the sensor diagonal even at zero
           spacing.
         </p>
       )}
-      <Equation kind={kind} />
-      <p className={styles.caption}>{tools[kind].note}</p>
-    </section>
+      <div className={layout.formula}>
+        <h3>Equation</h3>
+        <Equation kind={kind} />
+        <p className={layout.note}>{tools[kind].note}</p>
+      </div>
+    </>
   );
 }
 
@@ -206,6 +219,59 @@ export function BudgetCalculator({ kind }: { kind: FieldTool }) {
   const applied = spec.fields
     .filter(([key]) => inherited && key in inherited)
     .map(([, label]) => label.toLowerCase());
+  const fields = spec.fields.map(([key, label, unit]) => {
+    const field = (spec.schema.shape as Record<string, ZodNumber>)[key]!;
+    const value = draft[key] ?? "";
+    const invalid =
+      !measurement.safeParse(value).success ||
+      !field.safeParse(Number(value)).success;
+    const locked = Boolean(inherited && key in inherited);
+    return { key, label, unit, field, value, invalid, locked };
+  });
+  const split = fields.findIndex(({ key }) => key === spec.groupStart);
+  const invalidFields = fields.filter(({ invalid }) => invalid);
+  function renderInput({
+    key,
+    label,
+    unit,
+    value,
+    field,
+    locked,
+    invalid,
+  }: (typeof fields)[number]) {
+    return (
+      <NumericInput
+        key={key}
+        id={kind + "-" + key}
+        name={key}
+        label={label}
+        unit={unit}
+        value={locked ? String(Number(Number(value).toPrecision(8))) : value}
+        readOnly={locked}
+        min={field.minValue ?? 0}
+        max={field.maxValue ?? 10000}
+        step="any"
+        required
+        error={
+          invalid
+            ? locked
+              ? "Check this value in My Equipment."
+              : value.length > 64
+                ? "Use 64 characters or fewer."
+                : "Enter a value from " +
+                  field.minValue +
+                  " to " +
+                  field.maxValue +
+                  "."
+            : undefined
+        }
+        onValueChange={(next) => {
+          setError("");
+          setDraft((old) => ({ ...old, [key]: next }));
+        }}
+      />
+    );
+  }
   const persist = (value: Draft | null) => {
     if (!save(kind, train, value)) {
       setError(
@@ -219,67 +285,35 @@ export function BudgetCalculator({ kind }: { kind: FieldTool }) {
   };
 
   return (
-    <main className={styles.page} id="main-content" tabIndex={-1}>
+    <main className={layout.page} id="main-content" tabIndex={-1}>
       <CalculatorExplainer slug={kind} guidance={spec.guidance} />
       <EquipmentInheritanceNotice
         appliedFields={applied}
         equipmentLabel={train?.rigName || train?.telescopeLabel || null}
       />
-      <CalculatorWorkspace ready={ready} className={styles.grid}>
-        <section className={styles.panel} aria-labelledby="inputs">
-          <p className="eyebrow">Inputs</p>
-          <h2 id="inputs">{spec.title}</h2>
+      <CalculatorWorkspace ready={ready}>
+        <section className={layout.panel} aria-labelledby="inputs">
+          <header className={layout.panelHeader}>
+            <p className="eyebrow">Inputs</p>
+            <h2 id="inputs">{spec.title}</h2>
+          </header>
           {inherited && (
-            <p className={styles.caption}>
-              Sensor dimensions and focal ratio follow{" "}
-              <Link prefetch={false} href="/equipment">
-                My Equipment
-              </Link>
-              .
-            </p>
+            <Link className={styles.link} prefetch={false} href="/equipment">
+              Edit these values in My Equipment →
+            </Link>
           )}
-          <div className={styles.fields}>
-            {spec.fields.map(([key, label, unit]) => {
-              const field = (spec.schema.shape as Record<string, ZodNumber>)[
-                key
-              ]!;
-              const value = draft[key] ?? "";
-              const invalid =
-                value.trim() === "" || !field.safeParse(Number(value)).success;
-              const locked = Boolean(inherited && key in inherited);
-              return (
-                <NumericInput
-                  key={key}
-                  id={kind + "-" + key}
-                  name={key}
-                  label={label}
-                  unit={unit}
-                  value={
-                    locked
-                      ? String(Number(Number(value).toPrecision(8)))
-                      : value
-                  }
-                  readOnly={locked}
-                  min={field.minValue ?? 0}
-                  max={field.maxValue ?? 10000}
-                  step="any"
-                  required
-                  error={
-                    invalid
-                      ? "Enter a value from " +
-                        field.minValue +
-                        " to " +
-                        field.maxValue +
-                        "."
-                      : undefined
-                  }
-                  onValueChange={(next) => {
-                    setError("");
-                    setDraft((old) => ({ ...old, [key]: next }));
-                  }}
-                />
-              );
-            })}
+          <div className={layout.inputGrid + " " + styles.fields}>
+            {fields.slice(0, split).map(renderInput)}
+          </div>
+          <div
+            className={styles.details}
+            role="group"
+            aria-labelledby="measurements"
+          >
+            <h3 id="measurements">{spec.groupTitle}</h3>
+            <div className={layout.inputGrid + " " + styles.fields}>
+              {fields.slice(split).map(renderInput)}
+            </div>
           </div>
           <div className={styles.actions}>
             <button
@@ -330,16 +364,52 @@ export function BudgetCalculator({ kind }: { kind: FieldTool }) {
             Check equipment compatibility →
           </Link>
         </section>
-        {result ? (
-          <Summary kind={kind} result={result} />
-        ) : (
-          <section className={styles.panel}>
-            <h2>Check the inputs</h2>
-            <p role="status">
-              Complete each highlighted field to see the result.
-            </p>
-          </section>
-        )}
+        <section
+          className={layout.panel}
+          id="calculator-results"
+          tabIndex={-1}
+          aria-labelledby="summary"
+        >
+          <header className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
+            <h2 id="summary">{spec.resultTitle}</h2>
+          </header>
+          {result ? (
+            <Summary kind={kind} result={result} />
+          ) : (
+            <div className={layout.invalid} role="alert">
+              Check the highlighted fields to see your results.
+              <div className={styles.repair}>
+                {invalidFields.map(({ key, label, locked }) =>
+                  locked ? (
+                    <Link
+                      className={styles.link}
+                      key={key}
+                      href="/equipment"
+                      prefetch={false}
+                    >
+                      Edit {label.toLowerCase()} in My Equipment →
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      key={key}
+                      className={styles.link}
+                      onClick={() => {
+                        // WebKit fragment jumps can move focus without setting a text caret.
+                        const input = document.getElementById(kind + "-" + key);
+                        input?.focus({ preventScroll: true });
+                        input?.scrollIntoView({ block: "center" });
+                      }}
+                    >
+                      Edit {label.toLowerCase()} ↑
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+          )}
+        </section>
       </CalculatorWorkspace>
     </main>
   );

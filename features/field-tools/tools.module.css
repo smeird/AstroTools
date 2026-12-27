@@ -2,14 +2,6 @@
   container-type: inline-size;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.panel,
 .checks,
 .methods {
   min-width: 0;
@@ -19,30 +11,31 @@
   background: var(--color-surface-panel);
 }
 
-.panel h2,
 .check h2 {
   margin: 0;
   font-weight: 620;
   font-size: 1.22rem;
 }
 
-.panel p,
 .check p,
 .methods p {
   line-height: 1.55;
   margin: 0.45rem 0;
 }
 
-.panel > p:first-child {
-  margin-top: 0;
+.fields > :last-child:nth-child(odd) {
+  grid-column: 1/-1;
 }
 
-.fields {
-  margin-block: 1.35rem 1rem;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 1.2rem;
-  align-items: start;
+.details {
+  margin-block: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.details h3 {
+  margin: 0 0 var(--space-3);
+  font-size: 1rem;
 }
 
 .caption,
@@ -64,6 +57,19 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+.repair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+
+.repair button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 .context,
@@ -96,7 +102,7 @@
 
 .actions button,
 .link,
-.drop input::file-selector-button {
+.picker {
   display: inline-flex;
   min-height: 44px;
   justify-content: center;
@@ -108,7 +114,7 @@
 }
 
 .actions button,
-.drop input::file-selector-button {
+.picker {
   border-radius: var(--radius-control);
   border: 1px solid var(--color-border-control);
   background: var(--color-surface-input);
@@ -118,14 +124,14 @@
 }
 
 .actions button.primary,
-.drop input::file-selector-button {
+.picker {
   background: var(--accent);
   color: var(--surface);
   border-color: transparent;
 }
 
 .actions button:hover:not(:disabled),
-.drop input:hover::file-selector-button {
+.picker:hover {
   outline: 1px solid var(--accent);
   outline-offset: 1px;
 }
@@ -139,21 +145,6 @@
 
 .link:hover {
   text-decoration: underline;
-}
-
-.hero {
-  font-size: clamp(2rem, 5cqi, 3.4rem);
-  font-weight: 630;
-  letter-spacing: -0.035em;
-  margin: 0.5rem 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero span {
-  font-size: 0.47em;
-  color: var(--muted);
-  font-weight: 550;
-  letter-spacing: 0;
 }
 
 .warning,
@@ -178,10 +169,10 @@
 
 .meter,
 .drop {
-  padding: 1.1rem;
+  padding: var(--space-3);
   display: grid;
   gap: 1rem;
-  margin-block: 1.25rem;
+  margin-block: var(--space-4);
   border-radius: var(--radius-control);
   background: var(--color-surface-input);
   border: 1px solid var(--line);
@@ -223,7 +214,7 @@
 
 .list > div,
 .guide > div {
-  padding-block: 0.78rem;
+  padding-block: var(--space-3);
   border-bottom: 1px solid var(--line);
 }
 
@@ -237,8 +228,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.guide dt,
-.drop label {
+.guide dt {
   font-weight: 600;
 }
 
@@ -252,17 +242,42 @@
   gap: 0.7rem;
 }
 
-.drop input {
+.picker {
+  position: relative;
+  text-align: center;
+}
+
+.picker:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* The native input remains the keyboard and touch target. The separate
+   filename wraps even on screens too narrow for the browser's file control. */
+.picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   min-width: 0;
-  max-width: 100%;
-  color: var(--color-text-soft);
-  font: inherit;
-  font-size: 0.9rem;
+  opacity: 0;
   cursor: pointer;
 }
 
-.drop input::file-selector-button {
-  margin-right: 0.7rem;
+.fileName,
+.list dd,
+.caption {
+  overflow-wrap: anywhere;
+}
+
+.drop .caption {
+  margin: 0;
+}
+
+.fileName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 .preview {
@@ -316,9 +331,6 @@
 }
 
 @container (max-width:58rem) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .check {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.2rem;
@@ -329,13 +341,7 @@
 }
 
 @container (max-width:29rem) {
-  .fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .actions button {
     width: 100%;
-  }
-  .drop {
-    padding: 0.8rem;
   }
 }

@@ -76,11 +76,17 @@ a {
   color: inherit;
 }
 
-#calculator-workspace {
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+main:has(#calculator-workspace) {
+  --calculator-jump-height: 3.5rem;
+}
+main:has(#calculator-workspace)
+  :where([id], input, button, select, summary, a, [tabindex]) {
+  scroll-margin-top: var(--calculator-jump-height);
+}
+@media (max-height: 32rem) {
+  main:has(#calculator-workspace) {
+    --calculator-jump-height: 0px;
+  }
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {

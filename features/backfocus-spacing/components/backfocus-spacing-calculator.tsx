@@ -2,11 +2,16 @@
 
 import { startTransition, useEffect, useMemo, useState } from "react";
 
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  CalculatorFields,
+  readFields,
+  InvalidResult,
+} from "@/components/design-system/calculator-fields";
 import { MathExpression } from "@/components/equations";
 import {
   parseSharedImagingTrain,
@@ -35,15 +40,88 @@ const defaults: BackfocusSpacingValues = {
   filterRefractiveIndex: "1.5",
 };
 
-const parse = (value: string) => {
-  const number = Number(value);
-  return Number.isFinite(number) && number >= 0 ? number : null;
-};
 const format = (value: number, digits = 2) =>
   value.toLocaleString("en-GB", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
+
+const fields = [
+  {
+    id: "backfocus-nominalBackfocusMm",
+    name: "nominalBackfocusMm",
+    label: "Nominal back focus",
+    unit: "mm",
+    min: 0,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "backfocus-cameraDepthMm",
+    name: "cameraDepthMm",
+    label: "Camera sensor depth",
+    unit: "mm",
+    min: 0,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "backfocus-filterWheelDepthMm",
+    name: "filterWheelDepthMm",
+    label: "Filter wheel or drawer",
+    unit: "mm",
+    min: 0,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "backfocus-guiderDepthMm",
+    name: "guiderDepthMm",
+    label: "Off-axis guider",
+    unit: "mm",
+    min: 0,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "backfocus-otherAdaptersMm",
+    name: "otherAdaptersMm",
+    label: "Other adapters",
+    unit: "mm",
+    min: 0,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "backfocus-installedSpacerMm",
+    name: "installedSpacerMm",
+    label: "Installed spacer stack",
+    unit: "mm",
+    min: 0,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "backfocus-filterThicknessMm",
+    name: "filterThicknessMm",
+    label: "Filter glass thickness",
+    unit: "mm",
+    min: 0,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "backfocus-filter-index",
+    label: "Filter refractive index",
+    name: "filterRefractiveIndex",
+    unit: "n",
+    min: 1.01,
+    max: 3,
+    step: "any",
+    description:
+      "1.5 is a useful estimate when the glass specification is unknown.",
+  },
+] as const;
 
 export function BackfocusSpacingCalculator() {
   const [values, setValues] = useState(defaults);
@@ -83,19 +161,11 @@ export function BackfocusSpacingCalculator() {
       );
   }, [loaded, values]);
 
+  const { input, error } = useMemo(() => readFields(fields, values), [values]);
   const result = useMemo(() => {
-    const parsed = Object.fromEntries(
-      Object.entries(values).map(([key, value]) => [key, parse(value)]),
-    );
-    if (
-      Object.values(parsed).some((value) => value === null) ||
-      (parsed.filterRefractiveIndex ?? 0) <= 1
-    )
-      return null;
-    return calculateBackfocusSpacing(
-      parsed as unknown as Parameters<typeof calculateBackfocusSpacing>[0],
-    );
-  }, [values]);
+    if (!input) return null;
+    return calculateBackfocusSpacing(input);
+  }, [input]);
 
   const update = (field: keyof BackfocusSpacingValues) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }));
@@ -108,74 +178,68 @@ export function BackfocusSpacingCalculator() {
     : "";
 
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="backfocus-spacing"
         guidance="Check the maker’s spacing diagrams for sensor depth, accessory thickness and specified back-focus."
       />
-      <CalculatorLineDiagram kind="backfocus-spacing" />
+
       <EquipmentInheritanceNotice
         appliedFields={[]}
         equipmentLabel={equipmentLabel}
       />
 
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
-        <section className={styles.panel} aria-labelledby="backfocus-inputs">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Mechanical stack</p>
+      <CalculatorWorkspace ready={loaded}>
+        <section className={layout.panel} aria-labelledby="backfocus-inputs">
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Inputs</p>
             <h2 id="backfocus-inputs">Spacing inputs</h2>
             <p>
               Measure each item along the optical axis from shoulder to
               shoulder.
             </p>
           </div>
-          <div className={styles.inputGrid}>
-            {(
-              [
-                ["nominalBackfocusMm", "Nominal back focus"],
-                ["cameraDepthMm", "Camera sensor depth"],
-                ["filterWheelDepthMm", "Filter wheel or drawer"],
-                ["guiderDepthMm", "Off-axis guider"],
-                ["otherAdaptersMm", "Other adapters"],
-                ["installedSpacerMm", "Installed spacer stack"],
-                ["filterThicknessMm", "Filter glass thickness"],
-              ] as const
-            ).map(([field, label]) => (
-              <NumericInput
-                key={field}
-                id={`backfocus-${field}`}
-                label={label}
-                name={field}
-                unit="mm"
-                min={0}
-                max={1000}
-                step="any"
-                value={values[field]}
-                onValueChange={update(field)}
-              />
-            ))}
-            <NumericInput
-              id="backfocus-filter-index"
-              label="Filter refractive index"
-              name="filterRefractiveIndex"
-              unit="n"
-              min={1.01}
-              max={3}
-              step="any"
-              value={values.filterRefractiveIndex}
-              onValueChange={update("filterRefractiveIndex")}
-              description="1.5 is a useful estimate when the glass specification is unknown."
-            />
-          </div>
+          <CalculatorFields fields={fields} values={values} update={update} />
         </section>
 
-        <section className={styles.panel} aria-labelledby="backfocus-results">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+        <section
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
+          aria-labelledby="backfocus-results"
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id="backfocus-results">Required spacing</h2>
           </div>
           {result ? (
             <>
+              <dl className={layout.results} data-primary-wide>
+                <div className={layout.resultCard}>
+                  <dt>Required spacer</dt>
+                  <dd>{format(result.requiredSpacerMm)} mm</dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Corrected target</dt>
+                  <dd>{format(result.correctedTargetMm)} mm</dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Installed train</dt>
+                  <dd>{format(result.installedTrainLengthMm)} mm</dd>
+                </div>
+
+                <div className={layout.resultCard}>
+                  <dt>Spacing error</dt>
+                  <dd>
+                    {result.spacingErrorMm > 0 ? "+" : ""}
+                    {format(result.spacingErrorMm)} mm
+                  </dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Filter allowance</dt>
+                  <dd>{format(result.filterFocusAllowanceMm)} mm</dd>
+                </div>
+              </dl>
               <div className={styles.gauge} aria-hidden="true">
                 <span>reference shoulder</span>
                 <div
@@ -189,32 +253,7 @@ export function BackfocusSpacingCalculator() {
               <p className={styles.guidance} role="status">
                 {guidance}
               </p>
-              <dl className={styles.results}>
-                <div className={styles.card}>
-                  <dt>Corrected target</dt>
-                  <dd>{format(result.correctedTargetMm)} mm</dd>
-                </div>
-                <div className={styles.card}>
-                  <dt>Installed train</dt>
-                  <dd>{format(result.installedTrainLengthMm)} mm</dd>
-                </div>
-                <div className={styles.card}>
-                  <dt>Required spacer</dt>
-                  <dd>{format(result.requiredSpacerMm)} mm</dd>
-                </div>
-                <div className={styles.card}>
-                  <dt>Spacing error</dt>
-                  <dd>
-                    {result.spacingErrorMm > 0 ? "+" : ""}
-                    {format(result.spacingErrorMm)} mm
-                  </dd>
-                </div>
-                <div className={styles.card}>
-                  <dt>Filter allowance</dt>
-                  <dd>{format(result.filterFocusAllowanceMm)} mm</dd>
-                </div>
-              </dl>
-              <div className={styles.equations}>
+              <div className={layout.formula}>
                 <h3>Equations</h3>
                 <MathExpression label="Filter focus allowance">
                   <mrow>
@@ -255,7 +294,7 @@ export function BackfocusSpacingCalculator() {
                   </mrow>
                 </MathExpression>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 Manufacturer back-focus values and tolerances take precedence.
                 Filter shift is a first-order paraxial estimate; tilt, thread
                 engagement, shoulder placement, and wavelength can change the
@@ -264,13 +303,14 @@ export function BackfocusSpacingCalculator() {
               </p>
             </>
           ) : (
-            <p className={styles.note}>
+            <InvalidResult error={error}>
               Enter non-negative lengths and a refractive index greater than
               one.
-            </p>
+            </InvalidResult>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="backfocus-spacing" />
     </main>
   );
 }

@@ -87,6 +87,48 @@ test("the configured calculator has no serious or critical accessibility finding
   await expectNoSeriousAccessibilityFindings(page);
 });
 
+test("a narrow field setup links directly to the target, fit and detailed results", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openCalculator(page);
+  const inputLinks = page.getByRole("navigation", { name: "Input sections" });
+  const target = inputLinks.getByRole("link", { name: "Target" });
+  await expectMinimumTarget(target);
+  await target.focus();
+  await target.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Target", exact: true }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole("combobox", { name: "Astronomical target" }),
+  ).toBeInViewport();
+  const jump = page.getByRole("link", { name: "Jump to results" });
+  await jump.click();
+  const summary = page.getByRole("region", { name: "Current field" });
+  await expect(summary).toBeFocused();
+  await expect(page.getByTestId("framing-live-status")).toBeInViewport();
+  for (const [link, heading] of [
+    ["Simulator", "Target framing simulator"],
+    ["Imaging results", "Imaging results"],
+    ["Equations", "Equations and interpretation"],
+  ] as const) {
+    await summary.getByRole("link", { name: link, exact: true }).click();
+    const focus = page.getByRole("heading", { name: heading, exact: true });
+    await expect(focus).toBeFocused();
+    await expect(focus).toBeInViewport({ ratio: 1 });
+    await jump.click();
+  }
+  const focal = page.getByRole("spinbutton", { name: "Native focal length" });
+  await focal.fill("");
+  await jump.click();
+  await expect(summary).toBeFocused();
+  await summary
+    .getByRole("link", { name: "Check Native focal length" })
+    .click();
+  await expect(focal).toBeFocused();
+});
+
 test("the complete configuration reading order is reachable by keyboard", async ({
   browserName,
   page,

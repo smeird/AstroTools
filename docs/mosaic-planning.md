@@ -7,10 +7,16 @@ length and sensor dimensions to calculate exact single-panel field of view. It
 then finds the smallest aligned rectangular grid that covers the entered target
 extent with the requested adjacent-panel overlap.
 
-Results include columns, rows, panel count, achieved coverage, overlap, edge
-margin and total integration. The plan assumes target and sensor axes are
-aligned; rotation, distortion, dithering, plate-solving error and stacking crops
-require additional margin.
+Enter the effective focal length, then the sensor and target dimensions in width
+and height order. Enter zero for a plan without overlap. A blank field or a
+value outside the valid range pauses the calculation, and the results panel
+links to the first field to check. Overlap must be at least 0% and less than
+100%.
+
+The plan shows columns × rows, total panels and total integration first. The
+remaining results give field size, achieved coverage, overlap and edge margin.
+The plan assumes target and sensor axes are aligned. Allow extra margin for
+rotation, distortion, dithering, plate-solving error and stacking crops.
 
 ## Transfer from Field of View
 

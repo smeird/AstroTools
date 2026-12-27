@@ -1,10 +1,15 @@
 "use client";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  CalculatorFields,
+  readFields,
+  InvalidResult,
+} from "@/components/design-system/calculator-fields";
 import { MathExpression } from "@/components/equations";
 import {
   applySharedImagingTrainWhenChanged,
@@ -12,7 +17,6 @@ import {
   SHARED_IMAGING_TRAIN_KEY,
 } from "@/features/shared-equipment/telescope-selection";
 import { calculateStorageVolume } from "@/lib/calculations";
-import styles from "./calculator.module.css";
 const key = "astrotools.storage-volume.settings.v1",
   appliedKey = "astrotools.storage-volume.train-applied.v1",
   defaults = {
@@ -31,6 +35,73 @@ const f = (n: number, d = 2) =>
     minimumFractionDigits: d,
     maximumFractionDigits: d,
   });
+const fields = [
+  {
+    name: "resolutionWidthPx",
+    id: "storage-resolutionWidthPx",
+    label: "Resolution width",
+    unit: "px",
+    min: 1,
+    step: 1,
+  },
+  {
+    name: "resolutionHeightPx",
+    id: "storage-resolutionHeightPx",
+    label: "Resolution height",
+    unit: "px",
+    min: 1,
+    step: 1,
+  },
+  {
+    name: "bitDepth",
+    id: "storage-bitDepth",
+    label: "Bit depth",
+    unit: "bit",
+    min: 1,
+    step: 1,
+  },
+  {
+    name: "channelCount",
+    id: "storage-channelCount",
+    label: "Stored channels",
+    unit: "channels",
+    min: 1,
+    step: 1,
+  },
+  {
+    name: "exposureSeconds",
+    id: "storage-exposureSeconds",
+    label: "Exposure length",
+    unit: "s",
+    min: 0.01,
+    step: "any",
+  },
+  {
+    name: "sessionHours",
+    id: "storage-sessionHours",
+    label: "Session duration",
+    unit: "h",
+    min: 0.01,
+    step: "any",
+  },
+  {
+    name: "calibrationFrames",
+    id: "storage-calibrationFrames",
+    label: "Calibration frames",
+    unit: "frames",
+    min: 0,
+    step: 1,
+  },
+  {
+    name: "fileOverheadPercent",
+    id: "storage-fileOverheadPercent",
+    label: "File overhead",
+    unit: "%",
+    min: 0,
+    step: "any",
+  },
+] as const;
+
 export function StorageVolumeCalculator() {
   const [values, setValues] = useState(defaults);
   const [loaded, setLoaded] = useState(false);
@@ -74,96 +145,77 @@ export function StorageVolumeCalculator() {
     if (loaded && trainMarker.current)
       localStorage.setItem(appliedKey, trainMarker.current);
   }, [loaded, values]);
+  const { input, error } = useMemo(() => readFields(fields, values), [values]);
   const result = useMemo(() => {
+    if (!input) return null;
     try {
-      return calculateStorageVolume(
-        Object.fromEntries(
-          Object.entries(values).map(([k, v]) => [k, Number(v)]),
-        ) as never,
-      );
+      return calculateStorageVolume(input);
     } catch {
       return null;
     }
-  }, [values]);
+  }, [input]);
   const u = (field: keyof Values) => (value: string) =>
     setValues((c) => ({ ...c, [field]: value }));
-  const fields: Array<[keyof Values, string, string, number]> = [
-    ["resolutionWidthPx", "Resolution width", "px", 1],
-    ["resolutionHeightPx", "Resolution height", "px", 1],
-    ["bitDepth", "Bit depth", "bit", 1],
-    ["channelCount", "Stored channels", "channels", 1],
-    ["exposureSeconds", "Exposure length", "s", 0.01],
-    ["sessionHours", "Session duration", "h", 0.01],
-    ["calibrationFrames", "Calibration frames", "frames", 0],
-    ["fileOverheadPercent", "File overhead", "%", 0],
-  ];
+
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="storage-volume"
         guidance="Check camera resolution, file format, channel count, cadence and session duration."
       />
-      <CalculatorLineDiagram kind="storage-volume" />
+
       <EquipmentInheritanceNotice
         appliedFields={["camera resolution width", "camera resolution height"]}
         equipmentLabel={equipmentLabel}
       />
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
-        <section className={styles.panel} aria-labelledby="storage-inputs">
-          <div className={styles.panelHeader}>
+      <CalculatorWorkspace ready={loaded}>
+        <section className={layout.panel} aria-labelledby="storage-inputs">
+          <div className={layout.panelHeader}>
             <p className="eyebrow">Inputs</p>
             <h2 id="storage-inputs">Capture plan</h2>
           </div>
-          <div className={styles.inputGrid}>
-            {fields.map(([field, label, unit, min]) => (
-              <NumericInput
-                key={field}
-                id={`storage-${field}`}
-                label={label}
-                name={field}
-                unit={unit}
-                min={min}
-                step="any"
-                value={values[field]}
-                onValueChange={u(field)}
-              />
-            ))}
-          </div>
+          <CalculatorFields fields={fields} values={values} update={u} />
         </section>
-        <section className={styles.panel} aria-labelledby="storage-results">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+        <section
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
+          aria-labelledby="storage-results"
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id="storage-results">Data budget</h2>
           </div>
           {result ? (
             <>
-              <dl className={styles.results}>
-                <div className={styles.resultCard}>
-                  <dt>Per frame</dt>
-                  <dd>{f(result.bytesPerFrame / 2 ** 20)} MiB</dd>
-                </div>
-                <div className={styles.resultCard}>
-                  <dt>Light frames</dt>
-                  <dd>{result.lightFrameCount}</dd>
-                </div>
-                <div className={styles.resultCard}>
-                  <dt>Total frames</dt>
-                  <dd>{result.totalFrameCount}</dd>
-                </div>
-                <div className={styles.resultCard}>
+              <dl className={layout.results}>
+                <div className={layout.resultCard}>
                   <dt>Total storage</dt>
                   <dd>{f(result.totalDataGiB)} GiB</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
+                  <dt>Per frame</dt>
+                  <dd>{f(result.bytesPerFrame / 2 ** 20)} MiB</dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Light frames</dt>
+                  <dd>{result.lightFrameCount}</dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Total frames</dt>
+                  <dd>{result.totalFrameCount}</dd>
+                </div>
+
+                <div className={layout.resultCard}>
                   <dt>Light data</dt>
                   <dd>{f(result.lightDataBytes / 2 ** 30)} GiB</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Average write rate</dt>
                   <dd>{f(result.sustainedWriteMiBPerSecond, 3)} MiB/s</dd>
                 </div>
               </dl>
-              <div className={styles.formula}>
+              <div className={layout.formula}>
                 <h3>Equation</h3>
                 <MathExpression label="Frame byte size">
                   <mrow>
@@ -191,7 +243,7 @@ export function StorageVolumeCalculator() {
                   </mrow>
                 </MathExpression>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 Actual FITS/XISF compression, metadata, previews, temporary
                 files, rejected subs, live stacking, drizzle and backups can
                 change the requirement. Keep working space and a separate backup
@@ -199,12 +251,13 @@ export function StorageVolumeCalculator() {
               </p>
             </>
           ) : (
-            <p className={styles.note}>
+            <InvalidResult error={error}>
               Enter positive resolution, format, exposure and session values.
-            </p>
+            </InvalidResult>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="storage-volume" />
     </main>
   );
 }

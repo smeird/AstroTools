@@ -2,11 +2,16 @@
 
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  CalculatorFields,
+  readFields,
+  InvalidResult,
+} from "@/components/design-system/calculator-fields";
 import { MathExpression } from "@/components/equations";
 import {
   applySharedTelescopeWhenChanged,
@@ -30,7 +35,6 @@ import {
   serializeModifierEffects,
   type ModifierEffectsValues,
 } from "../model/persistence";
-import styles from "./modifier-effects-calculator.module.css";
 
 const defaults: ModifierEffectsValues = {
   nativeFocalLengthMm: "1000",
@@ -41,15 +45,79 @@ const defaults: ModifierEffectsValues = {
   pixelSizeUm: "3.76",
   binningFactor: "1",
 };
-const number = (value: string) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-};
+
 const format = (value: number, digits = 2) =>
   value.toLocaleString("en-GB", {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
   });
+
+const fields = [
+  {
+    id: "modifier-focal-length",
+    label: "Native focal length",
+    name: "nativeFocalLengthMm",
+    unit: "mm",
+    min: 1,
+    max: 100000,
+    step: "any",
+  },
+  {
+    id: "modifier-aperture",
+    label: "Aperture",
+    name: "apertureMm",
+    unit: "mm",
+    min: 1,
+    max: 10000,
+    step: "any",
+  },
+  {
+    id: "modifier-factor",
+    label: "Modifier factor",
+    name: "modifierFactor",
+    unit: "×",
+    min: 0.1,
+    max: 10,
+    step: "any",
+    description: "Below 1× reduces focal length; above 1× increases it.",
+  },
+  {
+    id: "modifier-pixel-size",
+    label: "Pixel pitch",
+    name: "pixelSizeUm",
+    unit: "µm",
+    min: 0.1,
+    max: 100,
+    step: "any",
+  },
+  {
+    id: "modifier-sensor-width",
+    label: "Sensor width",
+    name: "sensorWidthMm",
+    unit: "mm",
+    min: 0.1,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "modifier-sensor-height",
+    label: "Sensor height",
+    name: "sensorHeightMm",
+    unit: "mm",
+    min: 0.1,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "modifier-binning",
+    label: "Binning",
+    name: "binningFactor",
+    unit: "×",
+    min: 1,
+    max: 4,
+    step: 1,
+  },
+] as const;
 
 export function ModifierEffectsCalculator() {
   const [values, setValues] = useState(defaults);
@@ -164,176 +232,94 @@ export function ModifierEffectsCalculator() {
         trainMarker.current,
       );
   }, [loaded, values]);
+  const { input, error } = useMemo(() => readFields(fields, values), [values]);
   const result = useMemo(() => {
-    const input = Object.fromEntries(
-      Object.entries(values).map(([key, value]) => [key, number(value)]),
-    );
-    if (Object.values(input).some((value) => value === null)) return null;
-    return calculateModifierEffects(input as never);
-  }, [values]);
+    if (!input) return null;
+    return calculateModifierEffects(input);
+  }, [input]);
   const update = (field: keyof ModifierEffectsValues) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }));
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="modifier-effects"
         guidance="Change the multiplier to compare a reducer or Barlow. Your saved equipment stays unchanged."
       />
-      <CalculatorLineDiagram kind="modifier-effects" />
+
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}
         equipmentLabel={equipmentLabel}
       />
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
+      <CalculatorWorkspace ready={loaded}>
         <section
-          className={styles.panel}
+          className={layout.panel}
           aria-labelledby="modifier-inputs-title"
         >
-          <div className={styles.panelHeader}>
+          <div className={layout.panelHeader}>
             <p className="eyebrow">Inputs</p>
             <h2 id="modifier-inputs-title">Optical path</h2>
-            <p>
-              Enter the native telescope, sensor, and the modifier&apos;s
-              dimensionless factor.
-            </p>
+            <p>Enter the telescope and camera settings before the modifier.</p>
           </div>
-          <div className={styles.inputGrid}>
-            <NumericInput
-              id="modifier-focal-length"
-              label="Native focal length"
-              name="nativeFocalLengthMm"
-              unit="mm"
-              min={1}
-              max={100000}
-              step="any"
-              value={values.nativeFocalLengthMm}
-              onValueChange={update("nativeFocalLengthMm")}
-            />
-            <NumericInput
-              id="modifier-aperture"
-              label="Aperture"
-              name="apertureMm"
-              unit="mm"
-              min={1}
-              max={10000}
-              step="any"
-              value={values.apertureMm}
-              onValueChange={update("apertureMm")}
-            />
-            <NumericInput
-              id="modifier-factor"
-              label="Modifier factor"
-              name="modifierFactor"
-              unit="×"
-              min={0.1}
-              max={10}
-              step="any"
-              value={values.modifierFactor}
-              onValueChange={update("modifierFactor")}
-              description="Below 1× reduces focal length; above 1× increases it."
-            />
-            <NumericInput
-              id="modifier-pixel-size"
-              label="Pixel pitch"
-              name="pixelSizeUm"
-              unit="µm"
-              min={0.1}
-              max={100}
-              step="any"
-              value={values.pixelSizeUm}
-              onValueChange={update("pixelSizeUm")}
-            />
-            <NumericInput
-              id="modifier-sensor-width"
-              label="Sensor width"
-              name="sensorWidthMm"
-              unit="mm"
-              min={0.1}
-              max={1000}
-              step="any"
-              value={values.sensorWidthMm}
-              onValueChange={update("sensorWidthMm")}
-            />
-            <NumericInput
-              id="modifier-sensor-height"
-              label="Sensor height"
-              name="sensorHeightMm"
-              unit="mm"
-              min={0.1}
-              max={1000}
-              step="any"
-              value={values.sensorHeightMm}
-              onValueChange={update("sensorHeightMm")}
-            />
-            <NumericInput
-              id="modifier-binning"
-              label="Binning"
-              name="binningFactor"
-              unit="×"
-              min={1}
-              max={4}
-              step={1}
-              value={values.binningFactor}
-              onValueChange={update("binningFactor")}
-            />
-          </div>
+          <CalculatorFields fields={fields} values={values} update={update} />
         </section>
         <section
-          className={styles.panel}
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
           aria-labelledby="modifier-results-title"
         >
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id="modifier-results-title">Native versus modified</h2>
             <p>
-              The aperture stays fixed; the modifier changes effective focal
+              The aperture stays fixed. The modifier changes effective focal
               length and everything derived from it.
             </p>
           </div>
           {result ? (
             <>
-              <div className={styles.results}>
-                <dl className={styles.card}>
+              <div className={layout.results} data-compare>
+                <dl className={layout.resultCard}>
                   <dt>Native focal length</dt>
                   <dd>
                     {format(result.native.focalLengthMm, 0)} mm
-                    <span className={styles.secondary}>
+                    <span className={layout.secondary}>
                       f/{format(result.native.focalRatio, 1)}
                     </span>
                   </dd>
                 </dl>
-                <dl className={styles.card}>
+                <dl className={layout.resultCard}>
                   <dt>Modified focal length</dt>
                   <dd>
                     {format(result.modified.focalLengthMm, 0)} mm
-                    <span className={styles.secondary}>
+                    <span className={layout.secondary}>
                       f/{format(result.modified.focalRatio, 1)}
                     </span>
                   </dd>
                 </dl>
-                <dl className={styles.card}>
+                <dl className={layout.resultCard}>
                   <dt>Native field</dt>
                   <dd>
                     {format(result.native.fieldOfViewDeg.horizontalDeg, 2)}° ×{" "}
                     {format(result.native.fieldOfViewDeg.verticalDeg, 2)}°
-                    <span className={styles.secondary}>
+                    <span className={layout.secondary}>
                       {format(result.native.imageScaleArcsecPerPixel, 3)}″ / px
                     </span>
                   </dd>
                 </dl>
-                <dl className={styles.card}>
+                <dl className={layout.resultCard}>
                   <dt>Modified field</dt>
                   <dd>
                     {format(result.modified.fieldOfViewDeg.horizontalDeg, 2)}° ×{" "}
                     {format(result.modified.fieldOfViewDeg.verticalDeg, 2)}°
-                    <span className={styles.secondary}>
+                    <span className={layout.secondary}>
                       {format(result.modified.imageScaleArcsecPerPixel, 3)}″ /
                       px
                     </span>
                   </dd>
                 </dl>
               </div>
-              <div className={styles.compare}>
+              <div className={layout.formula}>
                 <h3>What changed</h3>
                 <p>
                   Focal length changed by{" "}
@@ -377,19 +363,20 @@ export function ModifierEffectsCalculator() {
                   </mrow>
                 </MathExpression>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 The calculator models the stated multiplier as ideal. Real
                 reducers and Barlows can introduce aberration, vignetting,
                 spacing sensitivity, and illumination changes.
               </p>
             </>
           ) : (
-            <p className={styles.note}>
+            <InvalidResult error={error}>
               Enter positive values in every field to calculate the comparison.
-            </p>
+            </InvalidResult>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="modifier-effects" />
     </main>
   );
 }

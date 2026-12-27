@@ -4,7 +4,10 @@ import { CalculatorWorkspace } from "@/components/design-system/calculator-works
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  NumericInput,
+  numericIssue,
+} from "@/components/design-system/numeric-input";
 import { MathExpression } from "@/components/equations";
 import {
   applySharedImagingTrainWhenChanged,
@@ -20,6 +23,7 @@ import {
   type MosaicValues,
 } from "../model/persistence";
 import { parseFramingTransfer } from "../model/framing-transfer";
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import styles from "./mosaic-planning-calculator.module.css";
 
 const defaults: MosaicValues = {
@@ -31,6 +35,64 @@ const defaults: MosaicValues = {
   overlapPercent: "15",
   hoursPerPanel: "2",
 };
+const fields = [
+  {
+    id: "mosaic-focal",
+    name: "effectiveFocalLengthMm",
+    label: "Effective focal length",
+    unit: "mm",
+  },
+  {
+    id: "mosaic-width",
+    name: "sensorWidthMm",
+    label: "Sensor width",
+    unit: "mm",
+  },
+  {
+    id: "mosaic-height",
+    name: "sensorHeightMm",
+    label: "Sensor height",
+    unit: "mm",
+  },
+  {
+    id: "target-width",
+    name: "targetWidthDeg",
+    label: "Target width",
+    unit: "°",
+  },
+  {
+    id: "target-height",
+    name: "targetHeightDeg",
+    label: "Target height",
+    unit: "°",
+  },
+  {
+    id: "mosaic-overlap",
+    name: "overlapPercent",
+    label: "Panel overlap",
+    unit: "%",
+  },
+  {
+    id: "panel-hours",
+    name: "hoursPerPanel",
+    label: "Integration per panel",
+    unit: "h",
+  },
+] as const;
+
+// The optical model accepts any positive dimension, including tiny transferred
+// targets. Zero is a valid overlap but a blank entry is never a measurement.
+function inputError(name: keyof MosaicValues, value: string) {
+  const issue = numericIssue({ value });
+  if (issue) return issue;
+  const amount = Number(value);
+  if (name === "overlapPercent")
+    return amount < 0 || amount >= 100
+      ? "Enter an overlap from 0% to less than 100%."
+      : undefined;
+  return amount <= 0 ? "Enter a value greater than zero." : undefined;
+}
+
 const format = (n: number, d = 2) =>
   n.toLocaleString("en-GB", {
     minimumFractionDigits: d,
@@ -72,17 +134,25 @@ export function MosaicPlanningCalculator() {
     if (loaded && trainMarker.current)
       localStorage.setItem(MOSAIC_TRAIN_APPLIED_KEY, trainMarker.current);
   }, [loaded, values]);
+  const invalidField = fields.find(({ name }) =>
+    inputError(name, values[name]),
+  );
   const result = useMemo(() => {
-    const input = Object.fromEntries(
-      Object.entries(values).map(([k, v]) => [k, Number(v)]),
-    );
-    if (Object.values(input).some((v) => !Number.isFinite(v))) return null;
+    if (invalidField) return null;
     try {
-      return calculateMosaicPlanning(input as never);
+      return calculateMosaicPlanning({
+        effectiveFocalLengthMm: Number(values.effectiveFocalLengthMm),
+        sensorWidthMm: Number(values.sensorWidthMm),
+        sensorHeightMm: Number(values.sensorHeightMm),
+        targetWidthDeg: Number(values.targetWidthDeg),
+        targetHeightDeg: Number(values.targetHeightDeg),
+        overlapPercent: Number(values.overlapPercent),
+        hoursPerPanel: Number(values.hoursPerPanel),
+      });
     } catch {
       return null;
     }
-  }, [values]);
+  }, [values, invalidField]);
   const update = (field: keyof MosaicValues) => (value: string) => {
     // Once edited, a reload should restore the user's changes, not replay the old handoff.
     if (framing !== null && window.location.hash.startsWith("#framing=")) {
@@ -99,12 +169,11 @@ export function MosaicPlanningCalculator() {
     setValues((current) => ({ ...current, [field]: value }));
   };
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="mosaic-planning"
         guidance="Set the target size, overlap and integration time per panel for this mosaic."
       />
-      <CalculatorLineDiagram kind="mosaic-planning" />
       {framing === null ? (
         <EquipmentInheritanceNotice
           appliedFields={[
@@ -120,127 +189,76 @@ export function MosaicPlanningCalculator() {
           {framing}° frame rotation. Set the overlap and time per panel below.
         </p>
       )}
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
-        <section className={styles.panel} aria-labelledby="mosaic-inputs">
-          <div className={styles.panelHeader}>
+      <CalculatorWorkspace ready={loaded}>
+        <section className={layout.panel} aria-labelledby="mosaic-inputs">
+          <div className={layout.panelHeader}>
             <p className="eyebrow">Inputs</p>
             <h2 id="mosaic-inputs">Frame and target</h2>
           </div>
-          <div className={styles.inputGrid}>
-            <NumericInput
-              id="mosaic-focal"
-              label="Effective focal length"
-              name="effectiveFocalLengthMm"
-              unit="mm"
-              min={1}
-              step="any"
-              value={values.effectiveFocalLengthMm}
-              onValueChange={update("effectiveFocalLengthMm")}
-            />
-            <NumericInput
-              id="mosaic-width"
-              label="Sensor width"
-              name="sensorWidthMm"
-              unit="mm"
-              min={0.1}
-              step="any"
-              value={values.sensorWidthMm}
-              onValueChange={update("sensorWidthMm")}
-            />
-            <NumericInput
-              id="mosaic-height"
-              label="Sensor height"
-              name="sensorHeightMm"
-              unit="mm"
-              min={0.1}
-              step="any"
-              value={values.sensorHeightMm}
-              onValueChange={update("sensorHeightMm")}
-            />
-            <NumericInput
-              id="target-width"
-              label="Target width"
-              name="targetWidthDeg"
-              unit="°"
-              min={0.001}
-              step="any"
-              value={values.targetWidthDeg}
-              onValueChange={update("targetWidthDeg")}
-            />
-            <NumericInput
-              id="target-height"
-              label="Target height"
-              name="targetHeightDeg"
-              unit="°"
-              min={0.001}
-              step="any"
-              value={values.targetHeightDeg}
-              onValueChange={update("targetHeightDeg")}
-            />
-            <NumericInput
-              id="mosaic-overlap"
-              label="Panel overlap"
-              name="overlapPercent"
-              unit="%"
-              min={0}
-              max={95}
-              step="any"
-              value={values.overlapPercent}
-              onValueChange={update("overlapPercent")}
-            />
-            <NumericInput
-              id="panel-hours"
-              label="Integration per panel"
-              name="hoursPerPanel"
-              unit="h"
-              min={0.01}
-              step="any"
-              value={values.hoursPerPanel}
-              onValueChange={update("hoursPerPanel")}
-            />
+          <div className={`${layout.inputGrid} ${styles.inputs}`}>
+            {fields.map((field) => (
+              <NumericInput
+                key={field.id}
+                {...field}
+                required
+                min={0}
+                step="any"
+                value={values[field.name]}
+                error={inputError(field.name, values[field.name])}
+                onValueChange={update(field.name)}
+              />
+            ))}
           </div>
         </section>
-        <section className={styles.panel} aria-labelledby="mosaic-results">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+        <section
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
+          aria-labelledby="mosaic-results"
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id="mosaic-results">Panel plan</h2>
           </div>
           {result ? (
             <>
-              <dl className={styles.results}>
-                <div className={styles.resultCard}>
-                  <dt>Grid</dt>
+              <dl className={layout.results}>
+                <div className={layout.resultCard}>
+                  <dt>Grid (columns × rows)</dt>
                   <dd>
                     {result.columns} × {result.rows}
-                    <span>{result.panelCount} panels</span>
+                    <span>
+                      {result.panelCount}{" "}
+                      {result.panelCount === 1 ? "panel" : "panels"}
+                    </span>
                   </dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
+                  <dt>Total integration</dt>
+                  <dd>{format(result.totalIntegrationHours, 1)} h</dd>
+                </div>
+                <div className={layout.resultCard}>
                   <dt>Single panel</dt>
                   <dd>
                     {format(result.panelWidthDeg)}° ×{" "}
                     {format(result.panelHeightDeg)}°
                   </dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Achieved coverage</dt>
                   <dd>
                     {format(result.achievedWidthDeg)}° ×{" "}
                     {format(result.achievedHeightDeg)}°
                   </dd>
                 </div>
-                <div className={styles.resultCard}>
-                  <dt>Total integration</dt>
-                  <dd>{format(result.totalIntegrationHours, 1)} h</dd>
-                </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Adjacent overlap</dt>
                   <dd>
                     {format(result.horizontalOverlapDeg * 60, 1)}′ ×{" "}
                     {format(result.verticalOverlapDeg * 60, 1)}′
                   </dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Edge margin</dt>
                   <dd>
                     {format(result.horizontalMarginDeg * 60, 1)}′ ×{" "}
@@ -248,7 +266,7 @@ export function MosaicPlanningCalculator() {
                   </dd>
                 </div>
               </dl>
-              <div className={styles.formula}>
+              <div className={layout.formula}>
                 <h3>Equations</h3>
                 <MathExpression label="Panel count along one axis">
                   <mrow>
@@ -281,7 +299,7 @@ export function MosaicPlanningCalculator() {
                   fractional overlap. Counts never fall below one.
                 </p>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 This rectangular plan assumes target and sensor axes are
                 aligned. Allow extra margin for rotation, plate-solving error,
                 dithering, distortion, stacking crops and imperfect camera-angle
@@ -289,13 +307,17 @@ export function MosaicPlanningCalculator() {
               </p>
             </>
           ) : (
-            <p className={styles.note}>
-              Enter positive train, target and integration values with overlap
-              below 100%.
+            <p className={layout.invalid} role="alert">
+              {invalidField ? (
+                <a href={"#" + invalidField.id}>Check {invalidField.label}</a>
+              ) : (
+                "Check the input values to calculate the panel plan."
+              )}
             </p>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="mosaic-planning" />
     </main>
   );
 }

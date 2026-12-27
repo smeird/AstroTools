@@ -1,10 +1,15 @@
 "use client";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  CalculatorFields,
+  readFields,
+  InvalidResult,
+} from "@/components/design-system/calculator-fields";
 import { MathExpression } from "@/components/equations";
 import {
   applySharedImagingTrainWhenChanged,
@@ -12,7 +17,6 @@ import {
   SHARED_IMAGING_TRAIN_KEY,
 } from "@/features/shared-equipment/telescope-selection";
 import { calculateDewHeater } from "@/lib/calculations";
-import styles from "./calculator.module.css";
 const key = "astrotools.dew-heater.settings.v1",
   appliedKey = "astrotools.dew-heater.train-applied.v1",
   defaults = {
@@ -31,6 +35,76 @@ const f = (n: number, d = 2) =>
     minimumFractionDigits: d,
     maximumFractionDigits: d,
   });
+const fields = [
+  {
+    name: "ambientTemperatureC",
+    id: "dew-ambientTemperatureC",
+    label: "Ambient temperature",
+    unit: "°C",
+    min: -80,
+    step: "any",
+    max: 80,
+  },
+  {
+    name: "relativeHumidityPercent",
+    id: "dew-relativeHumidityPercent",
+    label: "Relative humidity",
+    unit: "%",
+    min: 1,
+    step: "any",
+    max: 100,
+  },
+  {
+    name: "opticDiameterMm",
+    id: "dew-opticDiameterMm",
+    label: "Optic diameter",
+    unit: "mm",
+    min: 1,
+    step: "any",
+  },
+  {
+    name: "heaterBandWidthMm",
+    id: "dew-heaterBandWidthMm",
+    label: "Heater band width",
+    unit: "mm",
+    min: 1,
+    step: "any",
+  },
+  {
+    name: "safetyMarginC",
+    id: "dew-safetyMarginC",
+    label: "Margin above dew point",
+    unit: "°C",
+    min: 0.1,
+    step: "any",
+  },
+  {
+    name: "heatTransferCoefficientWPerM2K",
+    id: "dew-heatTransferCoefficientWPerM2K",
+    label: "Heat-loss coefficient",
+    unit: "W/m²K",
+    min: 0.1,
+    step: "any",
+  },
+  {
+    name: "efficiencyPercent",
+    id: "dew-efficiencyPercent",
+    label: "Heater efficiency",
+    unit: "%",
+    min: 1,
+    step: "any",
+    max: 100,
+  },
+  {
+    name: "supplyVoltage",
+    id: "dew-supplyVoltage",
+    label: "Supply voltage",
+    unit: "V",
+    min: 1,
+    step: "any",
+  },
+] as const;
+
 export function DewHeaterCalculator() {
   const [values, setValues] = useState(defaults);
   const [loaded, setLoaded] = useState(false);
@@ -69,97 +143,77 @@ export function DewHeaterCalculator() {
     if (loaded && trainMarker.current)
       localStorage.setItem(appliedKey, trainMarker.current);
   }, [loaded, values]);
+  const { input, error } = useMemo(() => readFields(fields, values), [values]);
   const result = useMemo(() => {
+    if (!input) return null;
     try {
-      return calculateDewHeater(
-        Object.fromEntries(
-          Object.entries(values).map(([k, v]) => [k, Number(v)]),
-        ) as never,
-      );
+      return calculateDewHeater(input);
     } catch {
       return null;
     }
-  }, [values]);
+  }, [input]);
   const u = (field: keyof Values) => (value: string) =>
     setValues((c) => ({ ...c, [field]: value }));
-  const fields: Array<[keyof Values, string, string, number, number?]> = [
-    ["ambientTemperatureC", "Ambient temperature", "°C", -80, 80],
-    ["relativeHumidityPercent", "Relative humidity", "%", 1, 100],
-    ["opticDiameterMm", "Optic diameter", "mm", 1],
-    ["heaterBandWidthMm", "Heater band width", "mm", 1],
-    ["safetyMarginC", "Margin above dew point", "°C", 0.1],
-    ["heatTransferCoefficientWPerM2K", "Heat-loss coefficient", "W/m²K", 0.1],
-    ["efficiencyPercent", "Heater efficiency", "%", 1, 100],
-    ["supplyVoltage", "Supply voltage", "V", 1],
-  ];
+
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="dew-heater"
         guidance="Match the weather, heater band width and efficiency to your observing conditions and equipment."
       />
-      <CalculatorLineDiagram kind="dew-heater" />
+
       <EquipmentInheritanceNotice
         appliedFields={["optic diameter from telescope aperture"]}
         equipmentLabel={equipmentLabel}
       />
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
-        <section className={styles.panel} aria-labelledby="dew-inputs">
-          <div className={styles.panelHeader}>
+      <CalculatorWorkspace ready={loaded}>
+        <section className={layout.panel} aria-labelledby="dew-inputs">
+          <div className={layout.panelHeader}>
             <p className="eyebrow">Inputs</p>
             <h2 id="dew-inputs">Conditions and heater</h2>
           </div>
-          <div className={styles.inputGrid}>
-            {fields.map(([field, label, unit, min, max]) => (
-              <NumericInput
-                key={field}
-                id={`dew-${field}`}
-                label={label}
-                name={field}
-                unit={unit}
-                min={min}
-                {...(max === undefined ? {} : { max })}
-                step="any"
-                value={values[field]}
-                onValueChange={u(field)}
-              />
-            ))}
-          </div>
+          <CalculatorFields fields={fields} values={values} update={u} />
         </section>
-        <section className={styles.panel} aria-labelledby="dew-results">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+        <section
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
+          aria-labelledby="dew-results"
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id="dew-results">Dew control estimate</h2>
           </div>
           {result ? (
             <>
-              <dl className={styles.results}>
-                <div className={styles.resultCard}>
-                  <dt>Dew point</dt>
-                  <dd>{f(result.dewPointC)} °C</dd>
-                </div>
-                <div className={styles.resultCard}>
-                  <dt>Ambient margin</dt>
-                  <dd>{f(result.ambientDewMarginC)} °C</dd>
-                </div>
-                <div className={styles.resultCard}>
-                  <dt>Target optic temperature</dt>
-                  <dd>{f(result.targetTemperatureC)} °C</dd>
-                </div>
-                <div className={styles.resultCard}>
+              <dl className={layout.results}>
+                <div className={layout.resultCard}>
                   <dt>Estimated heater power</dt>
                   <dd>{f(result.estimatedPowerW)} W</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
+                  <dt>Dew point</dt>
+                  <dd>{f(result.dewPointC)} °C</dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Ambient margin</dt>
+                  <dd>{f(result.ambientDewMarginC)} °C</dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Target optic temperature</dt>
+                  <dd>{f(result.targetTemperatureC)} °C</dd>
+                </div>
+
+                <div className={layout.resultCard}>
                   <dt>Estimated current</dt>
                   <dd>{f(result.estimatedCurrentA)} A</dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
                   <dt>Current risk</dt>
                   <dd>{result.risk.replaceAll("-", " ")}</dd>
                 </div>
               </dl>
-              <div className={styles.formula}>
+              <div className={layout.formula}>
                 <h3>Equations</h3>
                 <MathExpression label="Magnus dew point">
                   <mrow>
@@ -199,7 +253,7 @@ export function DewHeaterCalculator() {
                   </mrow>
                 </MathExpression>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 Power is a planning estimate. Wind, radiative cooling to the
                 sky, insulation, cell mass, controller placement and sensor
                 contact can materially change demand. Use closed-loop control
@@ -207,12 +261,13 @@ export function DewHeaterCalculator() {
               </p>
             </>
           ) : (
-            <p className={styles.note}>
+            <InvalidResult error={error}>
               Enter valid conditions and positive heater values.
-            </p>
+            </InvalidResult>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="dew-heater" />
     </main>
   );
 }
