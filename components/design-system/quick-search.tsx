@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { searchCalculators } from "@/lib/calculator-registry";
 import { CalculatorIcon } from "./calculator-icon";
@@ -12,6 +12,7 @@ export function QuickSearch() {
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
+  const [ready, setReady] = useState(false);
   const matches = searchCalculators(query);
 
   function openSearch() {
@@ -37,6 +38,7 @@ export function QuickSearch() {
       }
     }
     document.addEventListener("keydown", shortcut);
+    startTransition(() => setReady(true));
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
 
@@ -45,6 +47,7 @@ export function QuickSearch() {
       <button
         className={styles.search}
         type="button"
+        disabled={!ready}
         onClick={openSearch}
         aria-haspopup="dialog"
         aria-label="Search calculators"

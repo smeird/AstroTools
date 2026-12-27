@@ -2,6 +2,7 @@
 
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
@@ -192,7 +193,10 @@ export function ResolutionAndSamplingCalculator() {
         equipmentLabel={equipmentLabel}
       />
 
-      <div className={styles.workspace} id="calculator-workspace" tabIndex={-1}>
+      <CalculatorWorkspace
+        className={styles.workspace}
+        ready={persistedStateLoaded}
+      >
         <section className={styles.panel} aria-labelledby="inputs-title">
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>
@@ -388,7 +392,7 @@ export function ResolutionAndSamplingCalculator() {
             </p>
           )}
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

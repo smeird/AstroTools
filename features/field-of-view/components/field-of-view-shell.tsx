@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { FieldOfViewShareNotice } from "../schemas/shareable-state";
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 
@@ -7,6 +8,7 @@ import type { SelectedOptics } from "@/components/diagrams/selected-optics";
 import styles from "./field-of-view-shell.module.css";
 
 interface FieldOfViewShellProps {
+  ready: boolean;
   optics: SelectedOptics;
   controls: ReactNode;
   equations: ReactNode;
@@ -17,6 +19,7 @@ interface FieldOfViewShellProps {
 }
 
 export function FieldOfViewShell({
+  ready,
   optics,
   controls,
   equations,
@@ -48,7 +51,7 @@ export function FieldOfViewShell({
         </aside>
       ) : null}
 
-      <div className={styles.workspace} id="calculator-workspace" tabIndex={-1}>
+      <CalculatorWorkspace className={styles.workspace} ready={ready}>
         <div className={styles.controls}>{controls}</div>
         <div className={styles.workspaceMain}>
           <div className={styles.summary}>{summary}</div>
@@ -58,7 +61,7 @@ export function FieldOfViewShell({
             <div className={styles.equations}>{equations}</div>
           ) : null}
         </div>
-      </div>
+      </CalculatorWorkspace>
     </>
   );
 }

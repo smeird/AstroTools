@@ -90,9 +90,12 @@ Calculator headings use the registry name. **Jump to inputs** moves focus past
 the explanation and figure to the interactive workspace. **About this
 calculation** gives the formula, confidence, input sources and related tools.
 
-Advanced planning inputs become editable once the browser has restored the saved
-settings and equipment. This prevents an early edit being overwritten. If
-browser storage is unavailable, these calculators work in memory.
+Each calculator uses the same native fieldset for its inputs and results. The
+results remain readable during loading. Controls become editable after the
+browser has restored saved equipment and settings, so an early edit cannot be
+overwritten. The search button becomes available when its keyboard shortcut is
+registered. Advanced planning calculators can also run in memory when the
+browser blocks storage.
 
 Field of View places its controls next to results when the available content
 width exceeds 54rem. At narrower widths the same DOM becomes a single column in

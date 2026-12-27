@@ -3,6 +3,7 @@
 import { Fragment, startTransition, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 
+import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { NumericInput } from "@/components/design-system/numeric-input";
@@ -221,7 +222,7 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
         appliedFields={equipmentFields}
         equipmentLabel={rigLabel}
       />
-      <div className={styles.workspace} id="calculator-workspace" tabIndex={-1}>
+      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
         <section className={styles.panel} aria-labelledby={`${kind}-inputs`}>
           <div className={styles.panelHeader}>
             <p className="eyebrow">Inputs</p>
@@ -235,7 +236,6 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
                 label={field.label}
                 name={field.key}
                 unit={field.unit}
-                disabled={!loaded}
                 {...(field.min === undefined ? {} : { min: field.min })}
                 {...(field.max === undefined ? {} : { max: field.max })}
                 step="any"
@@ -303,7 +303,7 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
           ) : null}
           <p className={styles.note}>{definition.note}</p>
         </section>
-      </div>
+      </CalculatorWorkspace>
     </main>
   );
 }

@@ -6,6 +6,24 @@ import {
 } from "../../lib/calculator-registry";
 import { openWorkspace } from "./workspace-navigation";
 
+test("the initial page shows results before controls accept edits", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await page.goto("/calculators/modifier-effects");
+    await expect(page.getByText("700 mm", { exact: false })).toBeVisible();
+    await expect(
+      page.getByRole("spinbutton", { name: "Modifier factor" }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Search calculators" }),
+    ).toBeDisabled();
+  } finally {
+    await page.close();
+  }
+});
+
 test("the workspace reaches every calculator, indicates the current page and closes after navigation", async ({
   page,
 }) => {
@@ -51,6 +69,7 @@ test("the keyboard finder handles no matches, cancellation and navigation", asyn
 }) => {
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Search calculators" });
+  await expect(trigger).toBeEnabled();
   await trigger.focus();
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog", { name: "Search calculators" });
