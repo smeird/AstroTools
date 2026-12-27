@@ -89,7 +89,7 @@ describe("FieldOfViewLab", () => {
     expect(liveRegions[0]).toHaveTextContent("2.24° × 1.50°");
     expect(liveRegions[1]).toHaveTextContent("");
     expect(screen.getByTestId("framing-live-status")).toHaveTextContent(
-      /andromeda galaxy \(m31\): extends beyond the centred sensor frame/i,
+      /andromeda galaxy \(m31\) extends beyond the centred sensor frame/i,
     );
     expect(screen.getByTestId("framing-fit-status")).toHaveTextContent(
       "Centred total clearance: -37.8′ horizontal, -1.90° vertical.",

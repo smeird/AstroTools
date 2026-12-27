@@ -1,9 +1,21 @@
 # Advanced planning calculators
 
-Work Package 30 adds twelve local specialist calculators. They share the same
-page grammar: compact technical figure, bounded numeric inputs, immediately
-updated results, native MathML, a plain-language formula description and a
-visible modelling caveat.
+The twelve specialist calculators from Work Package 30 show inputs and results
+side by side when space permits. On phones, results follow the inputs. The main
+answer comes first, with related limits and estimates beside or below it. The
+governing equation, its plain-language explanation and a modelling note follow
+the values. The technical diagram follows the workspace.
+
+- Filter exposure pairs each channel’s priority and transmission in reading
+  order. The corresponding results pair its time allocation and frame count.
+- Integration shows the number of frames to capture for the whole target,
+  including rejection allowance. Remaining accepted time accounts for the data
+  already collected.
+- A missing value, a value outside its bounds or a fractional count hides the
+  estimates. The result panel links to the first field to correct. Enter zero
+  explicitly where permitted, such as when no rejection is expected.
+- Imaging window links to Tonight’s Planner after the estimate for a
+  date-specific check of visibility and sky conditions.
 
 The calculation functions live in `lib/calculations/advanced-planning.ts` and
 have no React, browser, database or framework dependencies. UI definitions in

@@ -10,19 +10,34 @@ export interface NumericInputProps extends FieldProps {
   name: string;
   value: string;
   readOnly?: boolean;
-  min?: number;
-  max?: number;
-  step?: number | "any";
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | "any" | undefined;
   unit?: string;
   unitLabel?: string;
   onValueChange(value: string): void;
+}
+
+export function numericIssue({
+  value,
+  min,
+  max,
+  step,
+}: Pick<NumericInputProps, "value" | "min" | "max" | "step">) {
+  if (typeof value !== "string" || !value.trim()) return "Enter a number.";
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "Enter a number.";
+  if (min !== undefined && amount < min) return "Enter " + min + " or more.";
+  if (max !== undefined && amount > max) return "Enter " + max + " or less.";
+  if (step === 1 && !Number.isInteger(amount)) return "Enter a whole number.";
+  return undefined;
 }
 
 export function NumericInput({
   id,
   label,
   description,
-  error,
+  error: suppliedError,
   disabled,
   required,
   name,
@@ -35,6 +50,11 @@ export function NumericInput({
   unitLabel,
   onValueChange,
 }: NumericInputProps) {
+  const error =
+    suppliedError ??
+    (required && !disabled && !readOnly
+      ? numericIssue({ value, min, max, step })
+      : undefined);
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const descriptionId = `${inputId}-description`;
@@ -50,7 +70,7 @@ export function NumericInput({
     [unit ? unitId : null, messageIds].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className={styles.field}>
+    <div className={styles.field} data-numeric-field="">
       <div className={styles.labelRow}>
         <label className={styles.label} htmlFor={inputId}>
           {label}

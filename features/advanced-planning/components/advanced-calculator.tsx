@@ -1,12 +1,15 @@
 "use client";
 
-import { Fragment, startTransition, useEffect, useMemo, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  NumericInput,
+  numericIssue,
+} from "@/components/design-system/numeric-input";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
 import { MathExpression } from "@/components/equations";
 import {
@@ -20,7 +23,8 @@ import {
   type AdvancedCalculatorKind,
   type AdvancedField,
 } from "../advanced-calculator-definitions";
-import styles from "./advanced-calculator.module.css";
+import layout from "@/components/design-system/calculator-workspace.module.css";
+import { AdvancedFormula } from "./advanced-formula";
 
 const savedSettings = z.object({
   version: z.literal(1),
@@ -57,69 +61,6 @@ function sharedValue(
     default:
       return null;
   }
-}
-
-function Formula({ kind }: { kind: AdvancedCalculatorKind }) {
-  const equations: Record<AdvancedCalculatorKind, readonly string[]> = {
-    "optimal-sub-exposure": ["t", "=", "kR", "²", "/", "(S", "+", "D)"],
-    "integration-planner": ["SNR", "∝", "√T"],
-    "filter-exposure-planner": [
-      "T",
-      "=",
-      "T",
-      "×",
-      "(w",
-      "/",
-      "η)",
-      "/",
-      "Σ(w/η)",
-    ],
-    "star-saturation": ["t", "=", "W(1", "−", "h)", "/", "F"],
-    "guiding-exposure": [
-      "SNR",
-      "=",
-      "Ft",
-      "/",
-      "√((F",
-      "+",
-      "B)t",
-      "+",
-      "R",
-      "²)",
-    ],
-    "plate-solving-scale": ["s", "=", "206.265p", "/", "f"],
-    "imaging-window": [
-      "cos",
-      "H",
-      "=",
-      "(sin",
-      "a",
-      "−",
-      "sin",
-      "φ",
-      "sin",
-      "δ)",
-      "/",
-      "(cos",
-      "φ",
-      "cos",
-      "δ)",
-    ],
-    "atmospheric-extinction": ["Δm", "=", "kX", ";", "T", "=", "10", "⁻⁰·⁴Δᵐ"],
-    "calibration-frames": ["σ", "=", "σ", "/", "√N"],
-    "drizzle-planner": ["N", "=", "N", "×", "d", "²"],
-    "field-rotation": ["Δs", "=", "rθ"],
-    "autofocus-planning": ["CFZ", "≈", "2.2λN", "²"],
-  };
-  return (
-    <mrow>
-      {equations[kind].map((part, index) => (
-        <Fragment key={`${part}-${index}`}>
-          <mi>{part}</mi>
-        </Fragment>
-      ))}
-    </mrow>
-  );
 }
 
 function formatValue(value: number | boolean | string, digits = 2) {
@@ -202,7 +143,11 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
     }
   }, [loaded, persistenceKey, values]);
 
+  const invalidField = definition.fields.find((field) =>
+    numericIssue({ ...field, value: values[field.key] ?? "" }),
+  );
   const results = useMemo(() => {
+    if (invalidField) return null;
     try {
       return definition.calculate(
         Object.fromEntries(
@@ -212,31 +157,22 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
     } catch {
       return null;
     }
-  }, [definition, values]);
+  }, [definition, invalidField, values]);
 
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
-      <CalculatorExplainer slug={kind} guidance={definition.note} />
-      {kind === "imaging-window" && (
-        <div className="session-handoff">
-          <a href="/planner">
-            Calculate tonight’s times for a date and location →
-          </a>
-          <a href="/planner#sky">Check light pollution and Moon impact →</a>
-        </div>
-      )}
-      <CalculatorLineDiagram kind={kind} />
+    <main id="main-content" className={layout.page} tabIndex={-1}>
+      <CalculatorExplainer slug={kind} />
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}
         equipmentLabel={rigLabel}
       />
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
-        <section className={styles.panel} aria-labelledby={`${kind}-inputs`}>
-          <div className={styles.panelHeader}>
+      <CalculatorWorkspace ready={loaded}>
+        <section className={layout.panel} aria-labelledby={`${kind}-inputs`}>
+          <div className={layout.panelHeader}>
             <p className="eyebrow">Inputs</p>
             <h2 id={`${kind}-inputs`}>{definition.inputTitle}</h2>
           </div>
-          <div className={styles.inputGrid}>
+          <div className={layout.inputGrid}>
             {definition.fields.map((field) => (
               <NumericInput
                 key={field.key}
@@ -246,7 +182,8 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
                 unit={field.unit}
                 {...(field.min === undefined ? {} : { min: field.min })}
                 {...(field.max === undefined ? {} : { max: field.max })}
-                step="any"
+                step={field.step ?? "any"}
+                required
                 value={values[field.key] ?? ""}
                 onValueChange={(value) =>
                   setValues((current) => ({ ...current, [field.key]: value }))
@@ -255,16 +192,30 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
             ))}
           </div>
         </section>
-        <section className={styles.panel} aria-labelledby={`${kind}-results`}>
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+        <section
+          className={layout.panel}
+          id="calculator-results"
+          tabIndex={-1}
+          aria-labelledby={`${kind}-results`}
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id={`${kind}-results`}>{definition.resultTitle}</h2>
           </div>
           {results ? (
-            <dl className={styles.results}>
+            <dl
+              className={layout.results}
+              data-equal={kind === "filter-exposure-planner" ? true : undefined}
+              data-primary-wide={
+                kind === "plate-solving-scale" ||
+                kind === "atmospheric-extinction"
+                  ? true
+                  : undefined
+              }
+            >
               {results.map((result, index) => (
                 <div
-                  className={styles.resultCard}
+                  className={layout.resultCard}
                   key={`${result.label}-${index}`}
                 >
                   <dt>{result.label}</dt>
@@ -276,42 +227,37 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
               ))}
             </dl>
           ) : (
-            <p className={styles.invalid}>
-              Enter values within the labelled physical limits.
+            <p className={layout.invalid} role="alert">
+              {invalidField ? (
+                <a href={`#${kind}-${invalidField.key}`}>
+                  Check {invalidField.label}
+                </a>
+              ) : (
+                "Check the input values to calculate results."
+              )}
             </p>
           )}
-          <div className={styles.formula}>
+          <div className={layout.formula}>
             <h3>Governing equation</h3>
             <MathExpression label={definition.formulaLabel}>
-              <Formula kind={kind} />
+              <AdvancedFormula kind={kind} />
             </MathExpression>
             <p>
               <strong>In words:</strong> {definition.formulaWords}
             </p>
           </div>
-          {results ? (
-            <div className={styles.working}>
-              <h3>Show the working</h3>
-              <p>
-                The calculator applies the equation above to the values
-                currently entered, without rounding until this display.
-              </p>
-              <dl>
-                {results.map((result, index) => (
-                  <div key={`${result.label}-${index}`}>
-                    <dt>{result.label}</dt>
-                    <dd>
-                      {formatValue(result.value, result.digits)}
-                      {result.unit ? ` ${result.unit}` : ""}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+          <p className={layout.note}>{definition.note}</p>
+          {kind === "imaging-window" && (
+            <div className="session-handoff">
+              <a href="/planner">
+                Calculate tonight’s times for a date and location →
+              </a>
+              <a href="/planner#sky">Check light pollution and Moon impact →</a>
             </div>
-          ) : null}
-          <p className={styles.note}>{definition.note}</p>
+          )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind={kind} />
     </main>
   );
 }

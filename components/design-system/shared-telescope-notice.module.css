@@ -1,7 +1,9 @@
 .notice {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0.2rem var(--space-3);
+  font-size: 0.9rem;
+  line-height: 1.4;
   align-items: baseline;
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -18,6 +20,6 @@
 
 .detail {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: inherit;
   font-size: var(--font-size-small);
 }

@@ -63,6 +63,8 @@ import {
   CalculationEquations,
 } from "./calculation-equations";
 import { EquipmentConfigurationPanel } from "./equipment-configuration-panel";
+import layout from "@/components/design-system/calculator-workspace.module.css";
+import shell from "./field-of-view-shell.module.css";
 import styles from "./field-of-view-lab.module.css";
 import { FieldOfViewShell } from "./field-of-view-shell";
 import { ShareConfiguration } from "./share-configuration";
@@ -255,44 +257,59 @@ export function FieldOfViewLab({
     />
   );
 
+  const correction =
+    telescopeInputs.apertureMm === null
+      ? { href: "#aperture", label: "Aperture" }
+      : telescopeInputs.nativeFocalLengthMm === null
+        ? state.telescope.focalLengthMode === "direct"
+          ? { href: "#focal-length", label: "Native focal length" }
+          : { href: "#focal-ratio", label: "Native focal ratio" }
+        : !opticalMultipliers
+          ? { href: "#modifiers-title", label: "Optical modifiers" }
+          : { href: "#camera-title", label: "Camera" };
+
   const summary = (
-    <section className={styles.summary} aria-labelledby="current-field-title">
-      <span aria-hidden="true" className={styles.summaryMark}>
-        FOV
-      </span>
+    <section
+      id="calculator-results"
+      tabIndex={-1}
+      className={layout.panel}
+      aria-labelledby="current-field-title"
+    >
+      <div className={layout.panelHeader}>
+        <p className="eyebrow">Results</p>
+        <h2 id="current-field-title">Current field</h2>
+      </div>
       <div
         aria-atomic="true"
         aria-live="polite"
         data-testid="primary-result"
         role="status"
+        className={result ? styles.summary : layout.invalid}
+        aria-labelledby="current-field-title"
       >
-        <span className={styles.summaryLabel} id="current-field-title">
-          Current field
-        </span>
-        <p className={styles.summaryValue}>
-          {result ? (
-            <>
-              <AccessibleAngularPair
+        {result ? (
+          <p className={styles.summaryValue}>
+            <AccessibleAngularPair
+              horizontalDeg={result.fieldOfViewDeg.horizontalDeg}
+              verticalDeg={result.fieldOfViewDeg.verticalDeg}
+            />
+            <span className={styles.summarySecondary}>
+              <AccessibleArcminutePair
                 horizontalDeg={result.fieldOfViewDeg.horizontalDeg}
                 verticalDeg={result.fieldOfViewDeg.verticalDeg}
               />
-              <span className={styles.summarySecondary}>
-                <AccessibleArcminutePair
-                  horizontalDeg={result.fieldOfViewDeg.horizontalDeg}
-                  verticalDeg={result.fieldOfViewDeg.verticalDeg}
-                />
-              </span>
-            </>
-          ) : (
-            <span>Complete the labelled setup to restore results.</span>
-          )}
-        </p>
+            </span>
+          </p>
+        ) : (
+          <div>
+            Complete the labelled setup to restore results.
+            <br />
+            <a href={correction.href}>Check {correction.label}</a>
+          </div>
+        )}
         {selectedTargetLabel && framingGeometry ? (
-          <span
-            className={styles.visuallyHidden}
-            data-testid="framing-live-status"
-          >
-            {selectedTargetLabel}:{" "}
+          <span className={styles.targetFit} data-testid="framing-live-status">
+            <strong>{selectedTargetLabel}</strong>{" "}
             {framingGeometry.centeredTargetFit.fits
               ? "fits within the centred sensor frame"
               : "extends beyond the centred sensor frame"}
@@ -376,6 +393,11 @@ export function FieldOfViewLab({
           />
         </dl>
       ) : null}
+      <nav className={shell.links} aria-label="Field of View results">
+        <a href="#framing-title">Simulator</a>
+        <a href="#results-title">Imaging results</a>
+        {result && <a href="#equations-title">Equations</a>}
+      </nav>
       <ShareConfiguration state={state} />
     </section>
   );
@@ -397,9 +419,10 @@ export function FieldOfViewLab({
       data-testid="imaging-results"
     >
       <div className={styles.sectionHeader}>
-        <p className="eyebrow">Calculated now</p>
-        <h2 id="results-title">Imaging results</h2>
-        <p>Full precision is retained; values below are rounded for display.</p>
+        <h2 id="results-title" tabIndex={-1}>
+          Imaging results
+        </h2>
+        <p>Values are rounded for display only.</p>
       </div>
       {result ? (
         <ResultGrid>

@@ -406,3 +406,40 @@
     outline-offset: -2px;
   }
 }
+
+/* Calculator columns can be narrow. Keep the unit in its own space next to
+   the editable number so neither can cover the other. */
+:global(#calculator-workspace) [data-numeric-field] .unit {
+  display: none;
+}
+:global(#calculator-workspace) .numberControlWithUnit {
+  display: flex;
+  align-items: center;
+  background: var(--color-surface-input);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border-control);
+}
+:global(#calculator-workspace) .numberControlWithUnit:has(input[readonly]) {
+  border-style: dashed;
+}
+:global(#calculator-workspace)
+  .numberControlWithUnit:has([aria-invalid="true"]) {
+  border-color: var(--color-error-border);
+}
+:global(#calculator-workspace) .numberControlWithUnit .input {
+  padding-right: 0.15rem;
+  border: 0;
+  min-width: 0;
+}
+:global(#calculator-workspace) .numberUnit {
+  position: static;
+  transform: none;
+  padding: 0 0.7rem 0 0.25rem;
+  color: var(--signal);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+:global(#calculator-workspace) [data-numeric-field] .label {
+  font-size: 0.875rem;
+  font-weight: 550;
+}

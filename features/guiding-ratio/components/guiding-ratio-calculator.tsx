@@ -2,11 +2,16 @@
 
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  CalculatorFields,
+  readFields,
+  InvalidResult,
+} from "@/components/design-system/calculator-fields";
 import { MathExpression } from "@/components/equations";
 import {
   applySharedCameraWhenChanged,
@@ -41,15 +46,71 @@ const defaults: GuidingRatioValues = {
   guideBinning: "1",
 };
 
-const number = (value: string) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-};
 const format = (value: number, digits = 2) =>
   value.toLocaleString("en-GB", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
+
+const imagingFields = [
+  {
+    id: "imaging-focal",
+    label: "Imaging focal length",
+    name: "imagingFocalLengthMm",
+    unit: "mm",
+    min: 1,
+    max: 100000,
+    step: "any",
+  },
+  {
+    id: "imaging-pixel",
+    label: "Imaging pixel pitch",
+    name: "imagingPixelSizeUm",
+    unit: "µm",
+    min: 0.1,
+    max: 100,
+    step: "any",
+  },
+  {
+    id: "imaging-binning",
+    label: "Imaging binning",
+    name: "imagingBinning",
+    unit: "×",
+    min: 1,
+    max: 4,
+    step: 1,
+  },
+] as const;
+const guideFields = [
+  {
+    id: "guide-focal",
+    label: "Guide focal length",
+    name: "guideFocalLengthMm",
+    unit: "mm",
+    min: 1,
+    max: 100000,
+    step: "any",
+  },
+  {
+    id: "guide-pixel",
+    label: "Guide pixel pitch",
+    name: "guidePixelSizeUm",
+    unit: "µm",
+    min: 0.1,
+    max: 100,
+    step: "any",
+  },
+  {
+    id: "guide-binning",
+    label: "Guide binning",
+    name: "guideBinning",
+    unit: "×",
+    min: 1,
+    max: 4,
+    step: 1,
+  },
+] as const;
+const fields = [...imagingFields, ...guideFields];
 
 export function GuidingRatioCalculator() {
   const [values, setValues] = useState(defaults);
@@ -151,141 +212,80 @@ export function GuidingRatioCalculator() {
       );
   }, [loaded, values]);
 
+  const { input, error } = useMemo(() => readFields(fields, values), [values]);
   const result = useMemo(() => {
-    const input = {
-      imagingFocalLengthMm: number(values.imagingFocalLengthMm),
-      imagingPixelSizeUm: number(values.imagingPixelSizeUm),
-      imagingBinning: number(values.imagingBinning),
-      guideFocalLengthMm: number(values.guideFocalLengthMm),
-      guidePixelSizeUm: number(values.guidePixelSizeUm),
-      guideBinning: number(values.guideBinning),
-    };
-    if (Object.values(input).some((value) => value === null)) return null;
-    return calculateGuidingRatio(input as Record<keyof typeof input, number>);
-  }, [values]);
+    if (!input) return null;
+    return calculateGuidingRatio(input);
+  }, [input]);
   const update = (field: keyof GuidingRatioValues) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }));
 
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="guiding-ratio"
         guidance="Enter your guide scope’s focal length and guide camera’s pixel pitch alongside the main camera settings."
       />
-      <CalculatorLineDiagram kind="guiding-ratio" />
+
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}
         equipmentLabel={equipmentLabel}
       />
 
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
-        <section className={styles.panel} aria-labelledby="guiding-inputs">
-          <div className={styles.panelHeader}>
+      <CalculatorWorkspace ready={loaded}>
+        <section className={layout.panel} aria-labelledby="guiding-inputs">
+          <div className={layout.panelHeader}>
             <p className="eyebrow">Inputs</p>
             <h2 id="guiding-inputs">Two optical paths</h2>
           </div>
           <div className={styles.inputGroup}>
             <h3>Main imaging train</h3>
-            <div className={styles.inputGrid}>
-              <NumericInput
-                id="imaging-focal"
-                label="Imaging focal length"
-                name="imagingFocalLengthMm"
-                unit="mm"
-                min={1}
-                max={100000}
-                step="any"
-                value={values.imagingFocalLengthMm}
-                onValueChange={update("imagingFocalLengthMm")}
-              />
-              <NumericInput
-                id="imaging-pixel"
-                label="Imaging pixel pitch"
-                name="imagingPixelSizeUm"
-                unit="µm"
-                min={0.1}
-                max={100}
-                step="any"
-                value={values.imagingPixelSizeUm}
-                onValueChange={update("imagingPixelSizeUm")}
-              />
-              <NumericInput
-                id="imaging-binning"
-                label="Imaging binning"
-                name="imagingBinning"
-                unit="×"
-                min={1}
-                max={4}
-                step={1}
-                value={values.imagingBinning}
-                onValueChange={update("imagingBinning")}
-              />
-            </div>
+            <CalculatorFields
+              fields={imagingFields}
+              values={values}
+              update={update}
+            />
           </div>
           <div className={styles.inputGroup}>
             <h3>Guide train</h3>
-            <div className={styles.inputGrid}>
-              <NumericInput
-                id="guide-focal"
-                label="Guide focal length"
-                name="guideFocalLengthMm"
-                unit="mm"
-                min={1}
-                max={100000}
-                step="any"
-                value={values.guideFocalLengthMm}
-                onValueChange={update("guideFocalLengthMm")}
-              />
-              <NumericInput
-                id="guide-pixel"
-                label="Guide pixel pitch"
-                name="guidePixelSizeUm"
-                unit="µm"
-                min={0.1}
-                max={100}
-                step="any"
-                value={values.guidePixelSizeUm}
-                onValueChange={update("guidePixelSizeUm")}
-              />
-              <NumericInput
-                id="guide-binning"
-                label="Guide binning"
-                name="guideBinning"
-                unit="×"
-                min={1}
-                max={4}
-                step={1}
-                value={values.guideBinning}
-                onValueChange={update("guideBinning")}
-              />
-            </div>
+            <CalculatorFields
+              fields={guideFields}
+              values={values}
+              update={update}
+            />
           </div>
         </section>
 
-        <section className={styles.panel} aria-labelledby="guiding-results">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
-            <h2 id="guiding-results">Scale and demand</h2>
+        <section
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
+          aria-labelledby="guiding-results"
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
+            <h2 id="guiding-results">Guiding accuracy</h2>
           </div>
           {result ? (
             <>
-              <dl className={styles.results}>
-                <div className={styles.resultCard}>
-                  <dt>Imaging scale</dt>
-                  <dd>{format(result.imagingScaleArcsecPerPixel, 3)}″ / px</dd>
-                </div>
-                <div className={styles.resultCard}>
-                  <dt>Guide scale</dt>
-                  <dd>{format(result.guideScaleArcsecPerPixel, 3)}″ / px</dd>
-                </div>
-                <div className={styles.resultCard}>
+              <dl className={layout.results}>
+                <div className={layout.resultCard}>
                   <dt>Guide : imaging ratio</dt>
                   <dd>
                     {format(result.guideToImagingRatio, 2)} : 1
                     <span>angular scale per pixel</span>
                   </dd>
                 </div>
-                <div className={styles.resultCard}>
+                <div className={layout.resultCard}>
+                  <dt>Imaging scale</dt>
+                  <dd>{format(result.imagingScaleArcsecPerPixel, 3)}″ / px</dd>
+                </div>
+                <div className={layout.resultCard}>
+                  <dt>Guide scale</dt>
+                  <dd>{format(result.guideScaleArcsecPerPixel, 3)}″ / px</dd>
+                </div>
+
+                <div className={layout.resultCard}>
                   <dt>Half-pixel demand</dt>
                   <dd>
                     {format(result.guideCentroidPixelsForHalfImagingPixel, 3)}{" "}
@@ -296,7 +296,7 @@ export function GuidingRatioCalculator() {
                   </dd>
                 </div>
               </dl>
-              <div className={styles.formula}>
+              <div className={layout.formula}>
                 <h3>Equations</h3>
                 <MathExpression label="Image scale for each optical path">
                   <mrow>
@@ -335,7 +335,7 @@ export function GuidingRatioCalculator() {
                   pixel, so the ratio alone is not a pass/fail rule.
                 </p>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 Guide-star signal, seeing, exposure time, mount response,
                 flexure, calibration and software settings often matter more
                 than a single ratio. An off-axis guider can also avoid
@@ -343,12 +343,13 @@ export function GuidingRatioCalculator() {
               </p>
             </>
           ) : (
-            <p className={styles.note}>
+            <InvalidResult error={error}>
               Enter a positive value in every field to calculate the result.
-            </p>
+            </InvalidResult>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="guiding-ratio" />
     </main>
   );
 }

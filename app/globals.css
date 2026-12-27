@@ -76,11 +76,21 @@ a {
   color: inherit;
 }
 
-#calculator-workspace {
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+/* In a stacked calculator, keep the section links within reach. In the
+   two-column layout, let them scroll away so both panels stay unobstructed.
+   Match the breakpoint in calculator-workspace.module.css. */
+@media (min-height: 32rem) {
+  @container (max-width: 54rem) {
+    main:has(#calculator-workspace) > * {
+      --calculator-nav-position: sticky;
+      --calculator-jump-height: 3.5rem;
+    }
+  }
+}
+
+main:has(#calculator-workspace)
+  :where([id], input, button, select, summary, a, [tabindex]) {
+  scroll-margin-top: var(--calculator-jump-height, 0px);
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {

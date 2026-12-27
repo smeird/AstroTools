@@ -289,7 +289,9 @@ export function TargetFramingSimulator({
     >
       <div className={styles.sectionHeader}>
         <p className="eyebrow">Proportional sky geometry</p>
-        <h2 id="framing-title">Target framing simulator</h2>
+        <h2 id="framing-title" tabIndex={-1}>
+          Target framing simulator
+        </h2>
         <p>
           Compare the catalogue target footprint with the exact sensor field.
           North is up and east is left. Catalogue position angles run east from

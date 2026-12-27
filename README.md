@@ -10,6 +10,10 @@ the menu at the top left.
 - **All calculators** lets you filter by discipline, search by result and browse
   the quantity index. Back restores the search and discipline you were using.
   Related tools appear beside each calculator’s explanation.
+- **Inputs** and **Results** move between the two parts of every calculator. On
+  phones, use these links to check an answer or return to editing. **Diagram**
+  jumps to the illustration where available. Expand **About this calculation**
+  for guidance and input sources.
 - **Ctrl+K** or **⌘K** opens quick search anywhere. Try `pixel scale`,
   `compare rigs`, `M31` or `saved sessions`. On phones, tap the magnifying
   glass.

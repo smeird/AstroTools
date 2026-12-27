@@ -25,41 +25,22 @@
 }
 
 .summary {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  padding: var(--space-4) var(--space-5);
-  gap: var(--space-4);
-  align-items: center;
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-panel);
-  background: var(--color-accent-soft);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--signal) 48%, var(--line));
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--signal) 7%, var(--color-surface-input));
 }
-
-.summaryMark {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border: 1px solid var(--color-accent);
-  border-radius: 50%;
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-meta);
-}
-
-.summaryLabel {
+.targetFit {
   display: block;
-  margin-bottom: var(--space-1);
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-meta);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  margin-top: var(--space-2);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-soft);
 }
-
 .summaryValue {
   margin: 0;
-  color: var(--color-text);
+  color: var(--signal);
+  font-weight: 560;
   font-family: var(--font-heading);
   font-size: clamp(1.35rem, 3vw, 2.1rem);
   letter-spacing: -0.025em;
@@ -79,7 +60,7 @@
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
+  margin: var(--space-3) 0 0;
   gap: var(--space-3);
 }
 
@@ -120,10 +101,6 @@
 
 @media (max-width: 450px) {
   .resultsPanel {
-    padding: var(--space-4);
-  }
-
-  .summary {
     padding: var(--space-4);
   }
 

@@ -38,3 +38,23 @@ test("mosaic planning has no narrow overflow", async ({ page }) => {
     ),
   ).toBe(true);
 });
+
+test("a missing overlap links to the input and is distinct from zero", async ({
+  page,
+}) => {
+  await page.goto("/calculators/mosaic-planning");
+  const overlap = page.getByRole("spinbutton", { name: "Panel overlap" });
+  const plan = page.getByRole("region", { name: "Panel plan" });
+  await overlap.fill("");
+  await expect(overlap).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("link", { name: "Jump to results" }).click();
+  await expect(plan).toBeFocused();
+  await expect(plan.getByText("Total integration")).toHaveCount(0);
+  await plan.getByRole("link", { name: "Check Panel overlap" }).click();
+  await expect(overlap).toBeFocused();
+  await overlap.fill("100");
+  await expect(overlap).toHaveAccessibleDescription(/less than 100%/);
+  await overlap.fill("0");
+  await expect(overlap).toHaveAttribute("aria-invalid", "false");
+  await expect(plan.getByText("Total integration")).toBeVisible();
+});

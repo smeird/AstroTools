@@ -2,11 +2,16 @@
 
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
 import { CalculatorLineDiagram } from "@/components/diagrams/calculator-line-diagram";
-import { NumericInput } from "@/components/design-system/numeric-input";
+import {
+  CalculatorFields,
+  readFields,
+  InvalidResult,
+} from "@/components/design-system/calculator-fields";
 import { MathExpression } from "@/components/equations";
 import {
   applySharedCameraWhenChanged,
@@ -36,16 +41,61 @@ const defaults: SensorTiltValues = {
   adjusterSpacingMm: "50",
 };
 
-const finite = (value: string) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-};
-
 const format = (value: number, digits = 3) =>
   value.toLocaleString("en-GB", {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
   });
+
+const fields = [
+  {
+    id: "tilt-sensor-width",
+    label: "Sensor width",
+    name: "sensorWidthMm",
+    unit: "mm",
+    min: 0.1,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "tilt-sensor-height",
+    label: "Sensor height",
+    name: "sensorHeightMm",
+    unit: "mm",
+    min: 0.1,
+    max: 1000,
+    step: "any",
+  },
+  {
+    id: "tilt-horizontal-focus",
+    label: "Left-to-right focus difference",
+    name: "horizontalFocusDifferenceUm",
+    unit: "µm",
+    min: -10000,
+    max: 10000,
+    step: "any",
+  },
+  {
+    id: "tilt-vertical-focus",
+    label: "Top-to-bottom focus difference",
+    name: "verticalFocusDifferenceUm",
+    unit: "µm",
+    min: -10000,
+    max: 10000,
+    step: "any",
+  },
+  {
+    id: "tilt-adjuster-spacing",
+    label: "Centre-to-adjuster distance",
+    name: "adjusterSpacingMm",
+    unit: "mm",
+    min: 0.1,
+    max: 1000,
+    step: "any",
+    description:
+      "Radial distance from the optical axis to the adjustment point.",
+  },
+] as const;
 
 export function SensorTiltCalculator() {
   const [values, setValues] = useState(defaults);
@@ -112,25 +162,11 @@ export function SensorTiltCalculator() {
     }
   }, [loaded, values]);
 
+  const { input, error } = useMemo(() => readFields(fields, values), [values]);
   const result = useMemo(() => {
-    const input = {
-      sensorWidthMm: finite(values.sensorWidthMm),
-      sensorHeightMm: finite(values.sensorHeightMm),
-      horizontalFocusDifferenceUm: finite(values.horizontalFocusDifferenceUm),
-      verticalFocusDifferenceUm: finite(values.verticalFocusDifferenceUm),
-      adjusterSpacingMm: finite(values.adjusterSpacingMm),
-    };
-    if (
-      Object.values(input).some((value) => value === null) ||
-      (input.sensorWidthMm ?? 0) <= 0 ||
-      (input.sensorHeightMm ?? 0) <= 0 ||
-      (input.adjusterSpacingMm ?? 0) <= 0
-    )
-      return null;
-    return calculateSensorTilt(
-      input as Parameters<typeof calculateSensorTilt>[0],
-    );
-  }, [values]);
+    if (!input) return null;
+    return calculateSensorTilt(input);
+  }, [input]);
 
   const update = (field: keyof SensorTiltValues) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }));
@@ -140,94 +176,74 @@ export function SensorTiltCalculator() {
     : "";
 
   return (
-    <main id="main-content" className={styles.page} tabIndex={-1}>
+    <main id="main-content" className={layout.page} tabIndex={-1}>
       <CalculatorExplainer
         slug="sensor-tilt"
         guidance="Use measured focus offsets and the physical spacing of your tilt plate’s adjusters."
       />
-      <CalculatorLineDiagram kind="sensor-tilt" />
+
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}
         equipmentLabel={equipmentLabel}
       />
 
-      <CalculatorWorkspace className={styles.workspace} ready={loaded}>
-        <section className={styles.panel} aria-labelledby="tilt-inputs-title">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Measurements</p>
+      <CalculatorWorkspace ready={loaded}>
+        <section className={layout.panel} aria-labelledby="tilt-inputs-title">
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Inputs</p>
             <h2 id="tilt-inputs-title">Sensor and focus plane</h2>
             <p>
               Positive means the right or bottom edge focuses farther away;
               negative reverses that direction.
             </p>
           </div>
-          <div className={styles.inputGrid}>
-            <NumericInput
-              id="tilt-sensor-width"
-              label="Sensor width"
-              name="sensorWidthMm"
-              unit="mm"
-              min={0.1}
-              max={1000}
-              step="any"
-              value={values.sensorWidthMm}
-              onValueChange={update("sensorWidthMm")}
-            />
-            <NumericInput
-              id="tilt-sensor-height"
-              label="Sensor height"
-              name="sensorHeightMm"
-              unit="mm"
-              min={0.1}
-              max={1000}
-              step="any"
-              value={values.sensorHeightMm}
-              onValueChange={update("sensorHeightMm")}
-            />
-            <NumericInput
-              id="tilt-horizontal-focus"
-              label="Left-to-right focus difference"
-              name="horizontalFocusDifferenceUm"
-              unit="µm"
-              min={-10000}
-              max={10000}
-              step="any"
-              value={values.horizontalFocusDifferenceUm}
-              onValueChange={update("horizontalFocusDifferenceUm")}
-            />
-            <NumericInput
-              id="tilt-vertical-focus"
-              label="Top-to-bottom focus difference"
-              name="verticalFocusDifferenceUm"
-              unit="µm"
-              min={-10000}
-              max={10000}
-              step="any"
-              value={values.verticalFocusDifferenceUm}
-              onValueChange={update("verticalFocusDifferenceUm")}
-            />
-            <NumericInput
-              id="tilt-adjuster-spacing"
-              label="Centre-to-adjuster distance"
-              name="adjusterSpacingMm"
-              unit="mm"
-              min={0.1}
-              max={1000}
-              step="any"
-              value={values.adjusterSpacingMm}
-              onValueChange={update("adjusterSpacingMm")}
-              description="Radial distance from the optical axis to the adjustment point."
-            />
-          </div>
+          <CalculatorFields fields={fields} values={values} update={update} />
         </section>
 
-        <section className={styles.panel} aria-labelledby="tilt-results-title">
-          <div className={styles.panelHeader}>
-            <p className="eyebrow">Calculated now</p>
+        <section
+          id="calculator-results"
+          tabIndex={-1}
+          className={layout.panel}
+          aria-labelledby="tilt-results-title"
+        >
+          <div className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
             <h2 id="tilt-results-title">Plane tilt and correction</h2>
           </div>
           {result ? (
             <>
+              <div className={layout.results} data-primary-wide>
+                <dl className={layout.resultCard}>
+                  <dt>Combined plane tilt</dt>
+                  <dd>
+                    {format(result.combinedTiltDeg, 4)}°
+                    <span>{format(result.combinedTiltArcmin, 2)} arcmin</span>
+                  </dd>
+                </dl>
+                <dl className={layout.resultCard}>
+                  <dt>Adjuster correction</dt>
+                  <dd>
+                    {format(result.correctionAtAdjusterUm, 1)} µm
+                    <span>
+                      at {format(Number(values.adjusterSpacingMm), 1)} mm
+                    </span>
+                  </dd>
+                </dl>
+                <dl className={layout.resultCard}>
+                  <dt>Horizontal tilt</dt>
+                  <dd>{format(result.horizontalTiltDeg, 4)}°</dd>
+                </dl>
+                <dl className={layout.resultCard}>
+                  <dt>Vertical tilt</dt>
+                  <dd>{format(result.verticalTiltDeg, 4)}°</dd>
+                </dl>
+                <dl className={layout.resultCard}>
+                  <dt>Corner-to-corner focus delta</dt>
+                  <dd>
+                    {format(result.cornerToCornerFocusDifferenceUm, 1)} µm
+                  </dd>
+                </dl>
+              </div>
               <div className={styles.liveStudy} aria-hidden="true">
                 <div
                   className={styles.sensorPlane}
@@ -243,39 +259,7 @@ export function SensorTiltCalculator() {
                 Combined tilt is {format(result.combinedTiltArcmin, 2)} arcmin;{" "}
                 {direction}
               </p>
-              <div className={styles.results}>
-                <dl className={styles.card}>
-                  <dt>Combined plane tilt</dt>
-                  <dd>
-                    {format(result.combinedTiltDeg, 4)}°
-                    <span>{format(result.combinedTiltArcmin, 2)} arcmin</span>
-                  </dd>
-                </dl>
-                <dl className={styles.card}>
-                  <dt>Adjuster correction</dt>
-                  <dd>
-                    {format(result.correctionAtAdjusterUm, 1)} µm
-                    <span>
-                      at {format(Number(values.adjusterSpacingMm), 1)} mm
-                    </span>
-                  </dd>
-                </dl>
-                <dl className={styles.card}>
-                  <dt>Horizontal tilt</dt>
-                  <dd>{format(result.horizontalTiltDeg, 4)}°</dd>
-                </dl>
-                <dl className={styles.card}>
-                  <dt>Vertical tilt</dt>
-                  <dd>{format(result.verticalTiltDeg, 4)}°</dd>
-                </dl>
-                <dl className={styles.card}>
-                  <dt>Corner-to-corner focus delta</dt>
-                  <dd>
-                    {format(result.cornerToCornerFocusDifferenceUm, 1)} µm
-                  </dd>
-                </dl>
-              </div>
-              <div className={styles.equation}>
+              <div className={layout.formula}>
                 <h3>Model</h3>
                 <MathExpression label="Horizontal and vertical tilt">
                   <mrow>
@@ -355,20 +339,21 @@ export function SensorTiltCalculator() {
                   slopes combine into the magnitude of the tilted plane.
                 </p>
               </div>
-              <p className={styles.note}>
+              <p className={layout.note}>
                 This is a geometric plane estimate. Focus measurements can also
                 include field curvature, optical aberration, sag, seeing, and
                 measurement noise. Confirm corrections with repeated exposures.
               </p>
             </>
           ) : (
-            <p className={styles.note}>
+            <InvalidResult error={error}>
               Enter positive sensor dimensions and adjuster spacing, with finite
               focus differences, to calculate the tilt.
-            </p>
+            </InvalidResult>
           )}
         </section>
       </CalculatorWorkspace>
+      <CalculatorLineDiagram kind="sensor-tilt" />
     </main>
   );
 }

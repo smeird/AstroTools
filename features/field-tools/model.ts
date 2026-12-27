@@ -18,6 +18,9 @@ export const tools = {
     name: "Power & Battery",
     schema: powerSchema,
     title: "Battery and session",
+    groupStart: "mountW",
+    groupTitle: "Average device draw",
+    resultTitle: "Energy budget",
     guidance:
       "Use the average draw at the equipment, including dew heater duty cycles and cooling. Enter zero for devices you leave at home.",
     fields: [
@@ -37,7 +40,10 @@ export const tools = {
   "mount-payload": {
     name: "Mount Payload",
     schema: payloadSchema,
-    title: "Mount and accessories",
+    title: "Mount rating",
+    groupStart: "telescopeKg",
+    groupTitle: "Mounted equipment",
+    resultTitle: "Payload balance",
     guidance:
       "Use your mount’s imaging rating and weigh each item as mounted. Include counterweights only if the manufacturer counts them.",
     fields: [
@@ -54,7 +60,10 @@ export const tools = {
   "filter-compatibility": {
     name: "Filter Compatibility",
     schema: filterSchema,
-    title: "Sensor and filter",
+    title: "Sensor and optics",
+    groupStart: "distanceMm",
+    groupTitle: "Filter dimensions",
+    resultTitle: "Filter coverage",
     guidance:
       "Measure the clear opening inside the filter cell and the distance from the filter to the sensor. Use the focal ratio after reducers and Barlows.",
     fields: [
@@ -128,13 +137,11 @@ export function example(
   return values;
 }
 
-const draftSchema = z.record(
-  z.string().max(40),
-  z
-    .string()
-    .max(64)
-    .regex(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/),
-);
+export const measurement = z
+  .string()
+  .max(64)
+  .regex(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/);
+const draftSchema = z.record(z.string().max(40), measurement);
 
 function numbers(draft: Draft) {
   const parsed = draftSchema.safeParse(draft);

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useHydrated } from "@/components/design-system/use-hydrated";
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { CalculatorWorkspace } from "@/components/design-system/calculator-workspace";
+import layout from "@/components/design-system/calculator-workspace.module.css";
 import { MathExpression } from "@/components/equations";
 import {
   MAX_FITS_BYTES,
@@ -57,6 +58,12 @@ function Preview({ result }: { result: Result }) {
 }
 
 function Measurements({ result: r }: { result: Result }) {
+  const readings = [
+    ["Median FWHM", r.stars.fwhm ? fmt(r.stars.fwhm) + " px" : "Unavailable"],
+    ["Star candidates", String(r.stars.count)],
+    ["Noise estimate", fmt(r.noise, 3) + " " + r.unit],
+    ["Median level", fmt(r.background, 3) + " " + r.unit],
+  ];
   const rows = [
     ["Object", r.object || "Unspecified"],
     ["Image size", r.width + " × " + r.height + " px"],
@@ -72,15 +79,17 @@ function Measurements({ result: r }: { result: Result }) {
         : "Unavailable",
     ],
     ["Sampled pixels", fmt(r.samples)],
-    ["Median level", fmt(r.background, 3) + " " + r.unit],
-    ["Noise estimate", fmt(r.noise, 3) + " " + r.unit],
-    ["Star candidates", String(r.stars.count)],
-    ["Median FWHM", r.stars.fwhm ? fmt(r.stars.fwhm) + " px" : "Unavailable"],
   ];
   return (
-    <section className={styles.panel} aria-labelledby="measurements">
-      <p className="eyebrow">Primary image</p>
-      <h2 id="measurements">Frame measurements</h2>
+    <>
+      <dl className={layout.results}>
+        {readings.map(([label, value]) => (
+          <div className={layout.resultCard} key={label}>
+            <dt>{label}</dt>
+            <dd dir="auto">{value}</dd>
+          </div>
+        ))}
+      </dl>
       <dl className={styles.list}>
         {rows.map(([key, value]) => (
           <div key={key}>
@@ -136,7 +145,7 @@ function Measurements({ result: r }: { result: Result }) {
         widths usually indicate tighter stars. Seeing, focus, saturation,
         guiding and sampling all affect this number.
       </p>
-    </section>
+    </>
   );
 }
 
@@ -144,11 +153,13 @@ export function FitsAnalyser() {
   const hydrated = useHydrated();
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fileName, setFileName] = useState("");
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const task = useRef(0);
   const reset = () => {
     task.current++;
+    setFileName("");
     setBusy(false);
     setResult(null);
     setError("");
@@ -157,6 +168,7 @@ export function FitsAnalyser() {
 
   const inspect = async (file: File) => {
     const current = ++task.current;
+    setFileName(file.name);
     setError("");
     setResult(null);
     setBusy(true);
@@ -179,15 +191,17 @@ export function FitsAnalyser() {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className={styles.page}>
+    <main id="main-content" tabIndex={-1} className={layout.page}>
       <CalculatorExplainer
         slug="fits-analyser"
         guidance="The file stays on this device. No image, file name or analysis is uploaded or saved by Astrotools."
       />
-      <CalculatorWorkspace ready={hydrated} className={styles.grid}>
-        <section className={styles.panel} aria-labelledby="source">
-          <p className="eyebrow">Local analysis</p>
-          <h2 id="source">Inspect a FITS frame</h2>
+      <CalculatorWorkspace ready={hydrated}>
+        <section className={layout.panel} aria-labelledby="source">
+          <header className={layout.panelHeader}>
+            <p className="eyebrow">Inputs</p>
+            <h2 id="source">Inspect a FITS frame</h2>
+          </header>
           <div
             className={styles.drop}
             onDragOver={(event) => event.preventDefault()}
@@ -200,26 +214,29 @@ export function FitsAnalyser() {
               }
             }}
           >
-            <label htmlFor="fits-frame">Choose or drop a FITS file</label>
-            <input
-              ref={fileInput}
-              id="fits-frame"
-              type="file"
-              accept=".fit,.fits,.fts"
-              aria-describedby="fits-limit"
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                if (file) void inspect(file);
-                else reset();
-              }}
-            />
+            <label className={styles.picker} htmlFor="fits-frame">
+              Choose or drop a FITS file
+              <input
+                ref={fileInput}
+                id="fits-frame"
+                type="file"
+                accept=".fit,.fits,.fts"
+                aria-describedby="fits-limit"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) void inspect(file);
+                  else reset();
+                }}
+              />
+            </label>
+            {fileName && <bdi className={styles.fileName}>{fileName}</bdi>}
             <p id="fits-limit" className={styles.caption}>
               Up to 128 MiB. Use a 2D uncompressed primary image with BITPIX 8,
               16, 32, −32 or −64. Additional extensions are ignored.
             </p>
           </div>
           {error && (
-            <p className={styles.warning} role="alert">
+            <p className={layout.invalid} role="alert">
               {error}
             </p>
           )}
@@ -228,19 +245,53 @@ export function FitsAnalyser() {
               {busy ? "Reading locally…" : result ? "Frame analysed" : ""}
             </span>
             {(error || busy || result) && (
-              <button type="button" onClick={reset}>
+              <button
+                type="button"
+                onClick={() => {
+                  reset();
+                  fileInput.current?.focus();
+                }}
+              >
                 Clear frame
               </button>
             )}
           </div>
           {result && <Preview result={result} />}
         </section>
-        {result ? (
-          <Measurements result={result} />
-        ) : (
-          <section className={styles.panel}>
-            <p className="eyebrow">Measurements</p>
-            <h2>What to look for</h2>
+        <section
+          className={layout.panel}
+          id="calculator-results"
+          tabIndex={-1}
+          aria-labelledby="measurements"
+          aria-busy={busy}
+        >
+          <header className={layout.panelHeader}>
+            <p className="eyebrow">Results</p>
+            <h2 id="measurements">
+              {result
+                ? "Frame measurements"
+                : busy
+                  ? "Reading frame…"
+                  : error
+                    ? "Check the file"
+                    : "What to look for"}
+            </h2>
+          </header>
+          {result ? (
+            <Measurements result={result} />
+          ) : error ? (
+            <>
+              <p className={styles.warning}>
+                No measurements are available. Check the file warning under
+                Inputs.
+              </p>
+              <a className={styles.link} href="#fits-frame">
+                Choose another file ↑
+              </a>
+            </>
+          ) : busy ? (
+            <p className={styles.caption}>Analysing on this device…</p>
+          ) : (
             <dl className={styles.guide}>
               <div>
                 <dt>Image scale</dt>
@@ -265,8 +316,8 @@ export function FitsAnalyser() {
                 </dd>
               </div>
             </dl>
-          </section>
-        )}
+          )}
+        </section>
       </CalculatorWorkspace>
       <details className={styles.methods}>
         <summary>How the measurements work</summary>

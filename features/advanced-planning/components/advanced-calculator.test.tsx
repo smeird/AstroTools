@@ -81,11 +81,64 @@ describe("advanced calculator pages", () => {
       expect(
         container.querySelector(`[data-calculator-diagram="${kind}"]`),
       ).toBeInTheDocument();
-      expect(container.querySelector(`#${kind}-results`)).toHaveTextContent(
-        definition.resultTitle,
+      const output = container.querySelector("#calculator-results");
+      expect(output).toHaveAccessibleName(definition.resultTitle);
+      const labels = Array.from(
+        output!.querySelectorAll("dt"),
+        (node) => node.textContent,
       );
+      expect(labels.length).toBeGreaterThan(0);
+      expect(new Set(labels).size).toBe(labels.length);
     },
   );
+
+  it("pairs each filter priority with its own transmission, in reading order", () => {
+    render(<AdvancedCalculator kind="filter-exposure-planner" />);
+    expect(
+      screen
+        .getAllByRole("spinbutton")
+        .map((input) => input.getAttribute("name")),
+    ).toEqual([
+      "totalHours",
+      "subExposureSeconds",
+      "channel1Weight",
+      "channel1TransmissionPercent",
+      "channel2Weight",
+      "channel2TransmissionPercent",
+      "channel3Weight",
+      "channel3TransmissionPercent",
+    ]);
+  });
+
+  it("distinguishes a cleared rejection field from zero rejected frames", () => {
+    const { container } = render(
+      <AdvancedCalculator kind="integration-planner" />,
+    );
+    const rejection = screen.getByLabelText("Expected rejection");
+    fireEvent.change(rejection, { target: { value: "" } });
+    expect(rejection).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("alert")).toHaveTextContent("Expected rejection");
+    expect(container.querySelector("#calculator-results dd")).toBeNull();
+    fireEvent.change(rejection, { target: { value: "0" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(container.querySelector("#calculator-results dt")).toHaveTextContent(
+      "Frames to capture",
+    );
+    expect(container.querySelector("#calculator-results dd")).toHaveTextContent(
+      "160",
+    );
+  });
+
+  it("provides a structured fraction for the altitude limit and rejects out of range latitude", () => {
+    const { container } = render(<AdvancedCalculator kind="imaging-window" />);
+    expect(
+      container.querySelector("#calculator-results math mfrac"),
+    ).not.toBeNull();
+    const latitude = screen.getByLabelText("Site latitude");
+    fireEvent.change(latitude, { target: { value: "95" } });
+    expect(latitude).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("alert")).toHaveTextContent("Site latitude");
+  });
 
   it("labels whether the saved rig contributes fields", async () => {
     window.localStorage.setItem(

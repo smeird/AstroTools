@@ -1839,6 +1839,36 @@ Done when
 • Equipment, target previews and planning have clear next and return actions.
 • Automated browser, accessibility and production checks pass through release.
 
+Post-release work package 36: Consistent calculator layouts
+
+Goal
+
+Make inputs and results easy to identify, edit and revisit across all 27
+calculators at desktop, tablet and phone widths.
+
+Context
+
+This package updates the figure order from work package 29. The 23 technical
+illustrations follow the controls and results and remain directly reachable.
+The four field tools retain their task-specific checks and previews.
+
+Constraints
+
+Keep calculation models, precision, saved setups, units and route names
+unchanged. Keep editing local, preserve accessible descriptions and prevent
+incomplete numeric entries from being interpreted as zero.
+
+Done when
+
+• All calculators share keyboard-accessible Inputs and Results destinations,
+  with a Diagram destination where applicable.
+• Wide screens pair inputs with results. Narrow screens present them in that
+  reading order without horizontal page scrolling.
+• Primary results are easy to distinguish, and users can return from an error
+  to the relevant input without losing other values.
+• Browser, accessibility, unit, integration and production checks pass and
+  the approved release is verified through nginx.
+
 16. Release 1 acceptance criteria
 
 The release is acceptable only when all statements are true:

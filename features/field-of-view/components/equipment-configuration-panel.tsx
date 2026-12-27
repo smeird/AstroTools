@@ -43,6 +43,8 @@ import type {
   TelescopeDto,
 } from "../services/catalogue-types";
 
+import layout from "@/components/design-system/calculator-workspace.module.css";
+import shell from "./field-of-view-shell.module.css";
 import styles from "./equipment-configuration-panel.module.css";
 
 const EQUIPMENT_MODE_OPTIONS = [
@@ -378,14 +380,32 @@ export function EquipmentConfigurationPanel({
   }
 
   return (
-    <section className={styles.panel} aria-labelledby="equipment-title">
-      <div className={styles.panelHeader}>
-        <p className="eyebrow">Your imaging train</p>
-        <h2 id="equipment-title">Configure the optical path</h2>
-        <p>
-          Start from verified presets or enter every value manually. Focal
-          length remains the primary field-of-view input.
+    <section
+      className={scope === "complete" ? layout.panel : styles.panel}
+      aria-labelledby="equipment-title"
+    >
+      <div
+        className={
+          scope === "complete" ? layout.panelHeader : styles.panelHeader
+        }
+      >
+        <p className="eyebrow">
+          {scope === "complete" ? "Inputs" : "Your imaging train"}
         </p>
+        <h2 id="equipment-title">Configure the optical path</h2>
+        {scope === "complete" ? (
+          <nav className={shell.links} aria-label="Input sections">
+            <a href="#modifiers-title">Modifiers</a>
+            <a href="#camera-title">Camera</a>
+            <a href="#conditions-title">Capture</a>
+            <a href="#target-title">Target</a>
+          </nav>
+        ) : (
+          <p>
+            Start from verified presets or enter every value manually. Focal
+            length remains the primary field-of-view input.
+          </p>
+        )}
       </div>
 
       {catalogueUnavailable ? (
@@ -605,7 +625,9 @@ export function EquipmentConfigurationPanel({
           <div className={styles.subsectionHeader}>
             <span className={styles.step}>02</span>
             <div>
-              <h3 id="modifiers-title">Optical modifiers</h3>
+              <h3 id="modifiers-title" tabIndex={-1}>
+                Optical modifiers
+              </h3>
               <p>
                 {state.telescope.mode === "preset" &&
                 state.telescope.lastPreset?.slug ===
@@ -819,7 +841,9 @@ export function EquipmentConfigurationPanel({
           <div className={styles.subsectionHeader}>
             <span className={styles.step}>03</span>
             <div>
-              <h3 id="camera-title">Camera</h3>
+              <h3 id="camera-title" tabIndex={-1}>
+                Camera
+              </h3>
               <p>Use physical sensor dimensions or derive them from pixels.</p>
             </div>
           </div>
@@ -1048,7 +1072,9 @@ export function EquipmentConfigurationPanel({
           <div className={styles.subsectionHeader}>
             <span className={styles.step}>04</span>
             <div>
-              <h3 id="conditions-title">Capture conditions</h3>
+              <h3 id="conditions-title" tabIndex={-1}>
+                Capture conditions
+              </h3>
               <p>Describe effective pixels and the seeing at your site.</p>
             </div>
           </div>
@@ -1083,7 +1109,9 @@ export function EquipmentConfigurationPanel({
             <div className={styles.subsectionHeader}>
               <span className={styles.step}>05</span>
               <div>
-                <h3 id="target-title">Target</h3>
+                <h3 id="target-title" tabIndex={-1}>
+                  Target
+                </h3>
                 <p>
                   Choose the object that the proportional simulator will frame.
                 </p>

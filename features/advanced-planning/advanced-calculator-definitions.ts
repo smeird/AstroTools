@@ -34,6 +34,7 @@ export interface AdvancedField {
   readonly defaultValue: string;
   readonly min?: number;
   readonly max?: number;
+  readonly step?: 1;
   readonly shared?:
     "focalLengthMm" | "pixelSizeUm" | "widthPx" | "heightPx" | "focalRatio";
 }
@@ -64,7 +65,7 @@ const field = (
   label: string,
   unit: string,
   defaultValue: string,
-  options: Pick<AdvancedField, "min" | "max" | "shared"> = {},
+  options: Pick<AdvancedField, "min" | "max" | "shared" | "step"> = {},
 ): AdvancedField => ({ key, label, unit, defaultValue, ...options });
 
 export const advancedCalculatorDefinitions: Record<
@@ -81,7 +82,7 @@ export const advancedCalculatorDefinitions: Record<
     formulaLabel: "Background-limited exposure",
     formulaWords:
       "Minimum time equals the selected sky-noise multiple times read-noise variance, divided by the combined sky and dark-current rate.",
-    note: "A measured background electron rate is more reliable than a Bortle-only estimate. The recommendation is a planning bound, not a guarantee against saturation across the whole field.",
+    note: "Use a measured sky rate and a bright-star peak from a test frame. If the saturation ceiling falls below the minimum useful exposure, one exposure cannot meet both limits.",
     fields: [
       field("readNoiseE", "Read noise", "e⁻", "1.5", { min: 0.01 }),
       field("skyRateEPerPixelS", "Measured sky rate", "e⁻/px/s", "0.2", {
@@ -106,16 +107,6 @@ export const advancedCalculatorDefinitions: Record<
       const r = calculateOptimalSubExposure(v as never);
       return [
         {
-          label: "Minimum useful exposure",
-          value: r.minimumSeconds,
-          unit: "s",
-        },
-        {
-          label: "Saturation ceiling",
-          value: r.saturationLimitedSeconds,
-          unit: "s",
-        },
-        {
           label: "Recommended sub-exposure",
           value: r.recommendedSeconds,
           unit: "s",
@@ -125,6 +116,16 @@ export const advancedCalculatorDefinitions: Record<
           value: r.constrainedBySaturation
             ? "Star saturation"
             : "Background noise",
+        },
+        {
+          label: "Minimum useful exposure",
+          value: r.minimumSeconds,
+          unit: "s",
+        },
+        {
+          label: "Saturation ceiling",
+          value: r.saturationLimitedSeconds,
+          unit: "s",
         },
       ];
     },
@@ -139,7 +140,7 @@ export const advancedCalculatorDefinitions: Record<
     formulaLabel: "Stack signal-to-noise scaling",
     formulaWords:
       "For comparable calibrated frames, signal-to-noise improves with the square root of total accepted integration time.",
-    note: "The square-root comparison assumes comparable sky, transparency, framing and calibration quality across the combined data.",
+    note: "Frame counts and capture time cover the full target. Already accepted data reduces the remaining integration time. The SNR estimate assumes similar sky and calibration conditions.",
     fields: [
       field("totalHours", "Target integration", "h", "8", { min: 0.01 }),
       field("subExposureSeconds", "Sub-exposure", "s", "180", { min: 0.1 }),
@@ -154,14 +155,14 @@ export const advancedCalculatorDefinitions: Record<
     calculate: (v) => {
       const r = calculateIntegrationPlan(v as never);
       return [
-        { label: "Accepted frames needed", value: r.acceptedFrames, digits: 0 },
         { label: "Frames to capture", value: r.captureFrames, digits: 0 },
+        { label: "Planned capture time", value: r.captureHours, unit: "h" },
+        { label: "Accepted frames needed", value: r.acceptedFrames, digits: 0 },
         {
           label: "Rejection allowance",
           value: r.rejectedFramesAllowance,
           digits: 0,
         },
-        { label: "Planned capture time", value: r.captureHours, unit: "h" },
         {
           label: "Remaining accepted time",
           value: r.remainingHours,
@@ -185,16 +186,11 @@ export const advancedCalculatorDefinitions: Record<
     formulaLabel: "Transmission-adjusted allocation",
     formulaWords:
       "Each channel receives time in proportion to its requested weight divided by its fractional transmission.",
-    note: "Transmission is a useful first-order weighting term; target spectrum, sensor quantum efficiency, gradients and moonlight can justify a different allocation.",
+    note: "Each channel rounds up to a whole frame, so capture may take longer than the requested integration. Check the allocation against the target spectrum, sensor response and moonlight.",
     fields: [
       field("totalHours", "Total integration", "h", "9", { min: 0.01 }),
+      field("subExposureSeconds", "Sub-exposure", "s", "300", { min: 0.1 }),
       field("channel1Weight", "Channel 1 priority", "weight", "1", {
-        min: 0.01,
-      }),
-      field("channel2Weight", "Channel 2 priority", "weight", "1", {
-        min: 0.01,
-      }),
-      field("channel3Weight", "Channel 3 priority", "weight", "1", {
         min: 0.01,
       }),
       field(
@@ -204,6 +200,9 @@ export const advancedCalculatorDefinitions: Record<
         "90",
         { min: 0.1, max: 100 },
       ),
+      field("channel2Weight", "Channel 2 priority", "weight", "1", {
+        min: 0.01,
+      }),
       field(
         "channel2TransmissionPercent",
         "Channel 2 transmission",
@@ -211,6 +210,9 @@ export const advancedCalculatorDefinitions: Record<
         "70",
         { min: 0.1, max: 100 },
       ),
+      field("channel3Weight", "Channel 3 priority", "weight", "1", {
+        min: 0.01,
+      }),
       field(
         "channel3TransmissionPercent",
         "Channel 3 transmission",
@@ -218,7 +220,6 @@ export const advancedCalculatorDefinitions: Record<
         "80",
         { min: 0.1, max: 100 },
       ),
-      field("subExposureSeconds", "Sub-exposure", "s", "300", { min: 0.1 }),
     ],
     calculate: (v) => {
       const r = calculateFilterAllocation(v as never);
@@ -241,7 +242,7 @@ export const advancedCalculatorDefinitions: Record<
     resultTitle: "Highlight headroom",
     formulaLabel: "Pixel-well filling",
     formulaWords:
-      "Peak electrons equal the measured peak electron rate multiplied by exposure time.",
+      "Divide the well capacity left after reserving headroom by the measured peak rate to find the exposure limit.",
     note: "Seeing, focus, guiding, filter choice and sub-pixel star position redistribute light, so validate the prediction with a representative test frame.",
     fields: [
       field("fullWellE", "Full-well capacity", "e⁻", "40000", { min: 1 }),
@@ -258,23 +259,23 @@ export const advancedCalculatorDefinitions: Record<
     calculate: (v) => {
       const r = calculateStarSaturation(v as never);
       return [
-        { label: "Usable well", value: r.usableWellE, unit: "e⁻" },
+        {
+          label: "Headroom status",
+          value: r.saturated ? "Exceeded" : "Available",
+        },
         {
           label: "Saturation-limited exposure",
           value: r.saturationSeconds,
           unit: "s",
         },
+        { label: "Usable well", value: r.usableWellE, unit: "e⁻" },
+        { label: "Well used", value: r.wellPercent, unit: "%" },
         {
           label: "Predicted peak electrons",
           value: r.predictedElectrons,
           unit: "e⁻",
         },
         { label: "Predicted peak ADU", value: r.predictedAdu, unit: "ADU" },
-        { label: "Well used", value: r.wellPercent, unit: "%" },
-        {
-          label: "Headroom status",
-          value: r.saturated ? "Exceeded" : "Available",
-        },
       ];
     },
   },
@@ -288,7 +289,7 @@ export const advancedCalculatorDefinitions: Record<
     formulaLabel: "Guide-star signal-to-noise",
     formulaWords:
       "Guide-star signal grows with time while photon noise, sky noise and read noise determine the centroid measurement quality.",
-    note: "The mount error rate is a local slope, not total periodic error. Multi-star guiding and seeing usually favour a cadence range rather than one exact value.",
+    note: "Use the local slope of the mount error curve. If the SNR minimum exceeds the motion limit, try a brighter guide star or a lower SNR target.",
     fields: [
       field("guideStarRateEPerS", "Guide-star signal rate", "e⁻/s", "500", {
         min: 0.001,
@@ -308,12 +309,6 @@ export const advancedCalculatorDefinitions: Record<
     calculate: (v) => {
       const r = calculateGuidingExposure(v as never);
       return [
-        { label: "SNR-limited minimum", value: r.minimumSeconds, unit: "s" },
-        {
-          label: "Motion-limited maximum",
-          value: r.motionLimitedSeconds,
-          unit: "s",
-        },
         {
           label: "Recommended guide exposure",
           value: r.recommendedSeconds,
@@ -322,6 +317,12 @@ export const advancedCalculatorDefinitions: Record<
         {
           label: "Requested SNR is feasible",
           value: r.feasible ? "Yes" : "No",
+        },
+        { label: "SNR-limited minimum", value: r.minimumSeconds, unit: "s" },
+        {
+          label: "Motion-limited maximum",
+          value: r.motionLimitedSeconds,
+          unit: "s",
         },
       ];
     },
@@ -336,7 +337,7 @@ export const advancedCalculatorDefinitions: Record<
     formulaLabel: "Image scale",
     formulaWords:
       "Arcseconds per pixel equal 206.265 times pixel pitch in micrometres divided by focal length in millimetres.",
-    note: "Use the actual solved or measured focal length when available; reducer spacing and focus position can shift the nominal scale.",
+    note: "Use the minimum and maximum scale as solver bounds. Enter the measured focal length if available, since reducer spacing and focus can change it.",
     fields: [
       field("focalLengthMm", "Effective focal length", "mm", "500", {
         min: 1,
@@ -348,10 +349,12 @@ export const advancedCalculatorDefinitions: Record<
       }),
       field("widthPx", "Image width", "px", "6248", {
         min: 1,
+        step: 1,
         shared: "widthPx",
       }),
       field("heightPx", "Image height", "px", "4176", {
         min: 1,
+        step: 1,
         shared: "heightPx",
       }),
       field("scaleTolerancePercent", "Search tolerance", "%", "10", {
@@ -363,8 +366,6 @@ export const advancedCalculatorDefinitions: Record<
       const r = calculatePlateSolvingScale(v as never);
       return [
         { label: "Image scale", value: r.imageScaleArcsecPerPx, unit: "″/px" },
-        { label: "Field width", value: r.fieldWidthDeg, unit: "°" },
-        { label: "Field height", value: r.fieldHeightDeg, unit: "°" },
         {
           label: "Solver scale minimum",
           value: r.searchScaleMin,
@@ -375,6 +376,8 @@ export const advancedCalculatorDefinitions: Record<
           value: r.searchScaleMax,
           unit: "″/px",
         },
+        { label: "Field width", value: r.fieldWidthDeg, unit: "°" },
+        { label: "Field height", value: r.fieldHeightDeg, unit: "°" },
       ];
     },
   },
@@ -388,7 +391,7 @@ export const advancedCalculatorDefinitions: Record<
     formulaLabel: "Altitude hour angle",
     formulaWords:
       "The altitude limit determines a symmetric hour-angle interval from site latitude and target declination.",
-    note: "This geometric planner does not yet model a specific date, horizon profile, Moon separation, weather or meridian-flip downtime.",
+    note: "The usable window assumes darkness overlaps the time above your altitude limit. Check the actual date, horizon, Moon and any meridian flip before scheduling.",
     fields: [
       field("latitudeDeg", "Site latitude", "°", "52", { min: -90, max: 90 }),
       field("declinationDeg", "Target declination", "°", "30", {
@@ -408,16 +411,16 @@ export const advancedCalculatorDefinitions: Record<
     calculate: (v) => {
       const r = calculateImagingWindow(v as never);
       return [
-        {
-          label: "Above altitude limit",
-          value: r.aboveAltitudeHours,
-          unit: "h",
-        },
         { label: "Usable dark window", value: r.usableHours, unit: "h" },
         {
           label: "Complete exposure blocks",
           value: r.possibleExposures,
           digits: 0,
+        },
+        {
+          label: "Above altitude limit",
+          value: r.aboveAltitudeHours,
+          unit: "h",
         },
         {
           label: "Target geometry",
@@ -458,13 +461,13 @@ export const advancedCalculatorDefinitions: Record<
     calculate: (v) => {
       const r = calculateAtmosphericExtinction(v as never);
       return [
-        { label: "Pressure-adjusted airmass", value: r.airmass },
-        { label: "Extinction", value: r.extinctionMag, unit: "mag" },
         {
           label: "Remaining transmission",
           value: r.transmissionPercent,
           unit: "%",
         },
+        { label: "Extinction", value: r.extinctionMag, unit: "mag" },
+        { label: "Pressure-adjusted airmass", value: r.airmass },
       ];
     },
   },
@@ -480,10 +483,16 @@ export const advancedCalculatorDefinitions: Record<
       "Independent random noise in a combined master falls in proportion to one divided by the square root of the frame count.",
     note: "This count model covers random noise only. Flats still need appropriate illumination and ADU, while darks must match temperature, exposure, gain and sensor mode.",
     fields: [
-      field("lightFrames", "Light frames", "frames", "100", { min: 1 }),
-      field("darkFrames", "Dark frames", "frames", "25", { min: 1 }),
-      field("flatFrames", "Flat frames", "frames", "25", { min: 1 }),
-      field("biasFrames", "Bias/dark-flat frames", "frames", "25", { min: 1 }),
+      field("lightFrames", "Light frames", "frames", "100", {
+        min: 1,
+        step: 1,
+      }),
+      field("darkFrames", "Dark frames", "frames", "25", { min: 1, step: 1 }),
+      field("flatFrames", "Flat frames", "frames", "25", { min: 1, step: 1 }),
+      field("biasFrames", "Bias/dark-flat frames", "frames", "25", {
+        min: 1,
+        step: 1,
+      }),
       field("frameSizeMb", "Size per frame", "MB", "50", { min: 0.01 }),
       field(
         "targetMasterNoisePercent",
@@ -539,22 +548,36 @@ export const advancedCalculatorDefinitions: Record<
     fields: [
       field("widthPx", "Native width", "px", "6248", {
         min: 1,
+        step: 1,
         shared: "widthPx",
       }),
       field("heightPx", "Native height", "px", "4176", {
         min: 1,
+        step: 1,
         shared: "heightPx",
       }),
       field("drizzleFactor", "Drizzle factor", "×", "2", { min: 1, max: 4 }),
-      field("frameCount", "Accepted frames", "frames", "40", { min: 1 }),
+      field("frameCount", "Accepted frames", "frames", "40", {
+        min: 1,
+        step: 1,
+      }),
       field("ditherPositions", "Distinct dither positions", "positions", "4", {
         min: 1,
+        step: 1,
       }),
-      field("bytesPerPixel", "Working bytes per pixel", "B", "4", { min: 1 }),
+      field("bytesPerPixel", "Working bytes per pixel", "B", "4", {
+        min: 1,
+        step: 1,
+      }),
     ],
     calculate: (v) => {
       const r = calculateDrizzlePlan(v as never);
       return [
+        {
+          label: "Sampling heuristic",
+          value: r.adequatelySampled ? "Supported" : "Add frames or dithers",
+        },
+        { label: "Output size", value: r.outputMegapixels, unit: "MP" },
         {
           label: "Output width",
           value: r.outputWidthPx,
@@ -567,15 +590,8 @@ export const advancedCalculatorDefinitions: Record<
           unit: "px",
           digits: 0,
         },
-        { label: "Output size", value: r.outputMegapixels, unit: "MP" },
-        { label: "Estimated working set", value: r.workingSetGb, unit: "GiB" },
         { label: "Samples per output pixel", value: r.samplesPerOutputPixel },
-        {
-          label: "Sampling heuristic",
-          value: r.adequatelySampled
-            ? "Supported"
-            : "More frames/dithers advised",
-        },
+        { label: "Estimated working set", value: r.workingSetGb, unit: "GiB" },
       ];
     },
   },
@@ -607,15 +623,13 @@ export const advancedCalculatorDefinitions: Record<
       const r = calculateFieldRotation(v as never);
       return [
         {
-          label: "Edge motion rate",
-          value: r.edgeMotionArcsecPerS,
-          unit: "″/s",
-          digits: 4,
-        },
-        {
           label: "Maximum exposure",
           value: r.maximumExposureSeconds,
           unit: "s",
+        },
+        {
+          label: "Proposed exposure",
+          value: r.acceptable ? "Within limit" : "Exceeds limit",
         },
         {
           label: "Predicted edge trail",
@@ -623,8 +637,10 @@ export const advancedCalculatorDefinitions: Record<
           unit: "px",
         },
         {
-          label: "Proposed exposure",
-          value: r.acceptable ? "Within limit" : "Exceeds limit",
+          label: "Edge motion rate",
+          value: r.edgeMotionArcsecPerS,
+          unit: "″/s",
+          digits: 4,
         },
       ];
     },
@@ -653,13 +669,20 @@ export const advancedCalculatorDefinitions: Record<
         "1",
         { min: 0.001 },
       ),
-      field("samples", "Focus samples", "points", "9", { min: 3 }),
+      field("samples", "Focus samples", "points", "9", { min: 3, step: 1 }),
       field("temperatureChangeC", "Temperature change", "°C", "4"),
       field("expansionUmPerC", "Measured focus shift", "µm/°C", "5"),
     ],
     calculate: (v) => {
       const r = calculateAutofocusPlan(v as never);
       return [
+        {
+          label: "Suggested sample spacing",
+          value: r.sampleSpacingSteps,
+          unit: "steps",
+          digits: 0,
+        },
+        { label: "Total sweep", value: r.sweepSteps, unit: "steps", digits: 0 },
         {
           label: "Critical focus zone",
           value: r.criticalFocusZoneUm,
@@ -670,13 +693,6 @@ export const advancedCalculatorDefinitions: Record<
           value: r.criticalFocusZoneSteps,
           unit: "steps",
         },
-        {
-          label: "Suggested sample spacing",
-          value: r.sampleSpacingSteps,
-          unit: "steps",
-          digits: 0,
-        },
-        { label: "Total sweep", value: r.sweepSteps, unit: "steps", digits: 0 },
         {
           label: "Temperature compensation",
           value: r.temperatureCompensationSteps,
