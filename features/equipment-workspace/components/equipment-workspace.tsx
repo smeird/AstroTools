@@ -331,20 +331,26 @@ export function EquipmentWorkspace({
       </header>
 
       <div className={styles.workspace}>
-        <fieldset
+        {/* The jump target stays focusable while saved values load. */}
+        <div
+          role="group"
           id="equipment-inputs"
           tabIndex={-1}
           className={styles.configuration}
-          disabled={!persistedStateLoaded}
           aria-label="Equipment configuration"
         >
-          <EquipmentConfigurationPanel
-            catalogue={catalogue}
-            dispatch={dispatch}
-            scope="equipment"
-            state={state}
-          />
-        </fieldset>
+          <fieldset
+            className={styles.configuration}
+            disabled={!persistedStateLoaded}
+          >
+            <EquipmentConfigurationPanel
+              catalogue={catalogue}
+              dispatch={dispatch}
+              scope="equipment"
+              state={state}
+            />
+          </fieldset>
+        </div>
         <aside
           id="setup-check"
           tabIndex={-1}

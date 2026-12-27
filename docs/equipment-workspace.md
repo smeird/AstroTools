@@ -28,8 +28,10 @@ Changing equipment, expanding groups and filtering the list happen locally.
 The **Equipment pages** navigation connects **Current setup** (My Equipment),
 **Saved rigs** (My Rigs), **Compare** and **Compatibility**. It marks the
 current page and keeps all four destinations visible on small screens. On a
-narrow display, **Jump to inputs** focuses the equipment controls and **Setup
-check** goes straight to the summary. On wider screens they sit side by side.
+narrow display, **Jump to inputs** focuses the equipment group even while saved
+values load. The fields stay disabled until the current setup is ready. **Setup
+check** goes straight to the summary. On wider screens the controls and summary
+sit side by side.
 
 Once the browser restores a complete setup, Setup check links to the
 compatibility review, target catalogue and **View all calculations** report. The
