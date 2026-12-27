@@ -102,3 +102,64 @@ diagram, and description columns. Equations follow at full workspace width and
 balance their cards into two columns, or three columns from 2100 pixels, instead
 of producing a long narrow rail with empty space beside it. The document and
 keyboard order remain unchanged.
+
+## Deep-sky catalogue and personal fields
+
+`/targets` provides a local search over 176 fixed deep-sky objects including 107
+Messier objects. It supports catalogue designations, cross-identifiers, common
+names, constellation abbreviations and object types. The Sun and Moon remain
+available as illustrative size presets in Field of View. Their positions change,
+so they are excluded from this J2000 list.
+
+The landscape preview uses the browser's last active imaging train at 0° frame
+rotation. With no active train it labels a 600 mm example with a 23.5 × 15.7 mm
+sensor. The sensor and object share one angular scale. The dashed box represents
+the tested bounds. Stars are decorative, and ellipses and illustrations indicate
+angular size only.
+
+**Frame target** opens the Field of View lab with the existing rig, orientation
+and rotation. **Plan a session** loads the same coordinates in Tonight’s
+Planner. The saved list keeps up to 500 validated IDs in this browser under
+`astrotools.saved-targets.v1`. A custom field uses J2000 RA [0°, 360°),
+declination [−90°, 90°], width and height [0.001°, 180°] and the position angle
+of the width axis [0°, 180°). The custom field has no free-text label.
+
+### Data provenance and licence
+
+The numeric data in [openngc.ts](../features/targets/openngc.ts) is adapted from
+[Mattia Verga and contributors’ OpenNGC](https://github.com/mattiaverga/OpenNGC/tree/d839b002484f4de9b3c3ead060df2bf12bc1e072),
+verified on 27 December 2026. The adapted dataset is licensed under
+[Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Each record links back to its specific source row. The upstream
+[field guide](https://github.com/mattiaverga/OpenNGC/blob/d839b002484f4de9b3c3ead060df2bf12bc1e072/NGC_guide.txt)
+defines the units. The upstream repository credits the catalogue authors and
+underlying datasets.
+
+The adaptation selects records with coordinates and an angular extent,
+standardises identifiers, adds common search names, converts sexagesimal
+coordinates to degrees, and converts angular dimensions from arcminutes to
+degrees. A lone diameter supplies both axes. Unequal axes without a known
+position angle default to east–west with a visible qualification. Catalogue
+dimensions vary with wavelength, survey and surface-brightness limit. A cluster
+or bright core can cover much less sky than its surroundings.
+
+For M31, M42, M45 and NGC 2237 the existing illustrated dimensions and angles
+take precedence to preserve saved links. The PostgreSQL catalogue and original
+SVG credits remain unchanged. All other deep-sky outlines are generated from
+numeric data in the browser. There is no remote image service or additional
+runtime database grant.
+
+## Smart framing
+
+The assistant checks all distinct whole-degree rotations of the selected
+portrait or landscape frame. A rectangle repeats after 180°. Starting at the
+current slider position it maximises the smaller of horizontal and vertical
+total clearances. A tie keeps the closest equivalent position. The same
+four-corner projection and tolerance used by the simulator determine the fit.
+Zoom has no effect.
+
+If every angle crops, the result reports the total angular overflow on the more
+constrained axis. **Apply best rotation** changes only the sensor angle. **Plan
+a mosaic** carries the current angle's projected dimensions to
+[Mosaic Planning](mosaic-planning.md), so another angle can be tried before
+leaving the lab.

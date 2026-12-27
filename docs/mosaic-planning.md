@@ -11,3 +11,16 @@ Results include columns, rows, panel count, achieved coverage, overlap, edge
 margin and total integration. The plan assumes target and sensor axes are
 aligned; rotation, distortion, dithering, plate-solving error and stacking crops
 require additional margin.
+
+## Transfer from Field of View
+
+When opened from the framing simulator, the calculator uses the current
+effective focal length, sensor dimensions in the displayed orientation and the
+target's full extent projected onto those axes. It preserves the last overlap
+and time per panel. The mosaic grid remains rectangular in those axes. No
+additional rotation is applied.
+
+The transfer uses a bounded, validated `#framing=` URL fragment. Its numbers
+stay out of the HTTP request. Invalid fragments fall back to the normal local
+settings. Editing a value removes the transfer fragment so reloading preserves
+the new settings.

@@ -37,7 +37,7 @@ test("academic view persists and never changes consolidated results", async ({
     "data-view-mode",
     "academic",
   );
-  await expect(page.locator("section[id]")).toHaveCount(23);
+  await expect(page.locator("section[id]")).toHaveCount(27);
 });
 
 test("PDF export opens the browser print workflow", async ({ page }) => {
@@ -81,7 +81,7 @@ test("consolidated calculations expose every calculator or missing input", async
 }) => {
   await page.goto(equipment);
   await page.getByRole("link", { name: "View all calculations →" }).click();
-  await expect(page.locator("section[id]")).toHaveCount(23);
+  await expect(page.locator("section[id]")).toHaveCount(27);
   await expect(
     page.getByText(
       "Add guide-scope focal length and guide-camera pixel pitch.",

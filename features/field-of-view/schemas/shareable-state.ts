@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { findTarget } from "@/features/targets/catalogue";
 
 import {
   MAX_FOCAL_RATIO,
@@ -482,12 +483,12 @@ export function parseFieldOfViewShareState(
     invalidSettings,
     "astronomical target",
   );
-  const resolvedTargetSlug = catalogue.targets.some(
-    ({ slug }) => slug === targetSlug,
-  )
-    ? targetSlug
-    : (addInvalidSetting(invalidSettings, "astronomical target"),
-      defaultState.targetSlug);
+  const resolvedTargetSlug =
+    catalogue.targets.some(({ slug }) => slug === targetSlug) ||
+    findTarget(targetSlug)
+      ? targetSlug
+      : (addInvalidSetting(invalidSettings, "astronomical target"),
+        defaultState.targetSlug);
 
   const state: EquipmentConfigurationState = {
     telescope,

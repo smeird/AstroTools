@@ -394,6 +394,24 @@ export function HomeInstrumentPanel() {
           </div>
         </dl>
       )}
+      <nav className={styles.plan} aria-label="Plan your session">
+        <Link href="/targets" prefetch={false}>
+          <UiIcon name="targets" size={18} />
+          Browse targets
+        </Link>
+        <Link href="/planner" prefetch={false}>
+          <UiIcon name="planner" size={18} />
+          Plan tonight
+        </Link>
+        <Link href="/planner#sites" prefetch={false}>
+          <UiIcon name="equipment" size={18} />
+          Observing sites
+        </Link>
+        <Link href="/planner#sessions" prefetch={false}>
+          <UiIcon name="history" size={18} />
+          Saved sessions
+        </Link>
+      </nav>
       <Shortcuts />
       <section className={styles.train} aria-labelledby="train-title">
         <div>

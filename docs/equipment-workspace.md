@@ -71,3 +71,22 @@ only when each value is valid.
 Other than the optional user-authored rig label and observing-site measurements,
 the equipment URL contains no personal data, analytics identifier, secret, or
 opaque lookup key. Clearing browser storage does not affect a bookmarked URL.
+
+## My Rigs
+
+On My Equipment, enter a name and select **Save rig**. This takes an explicit
+snapshot of the setup, including the ordered modifiers and optional site
+readings. Further edits update the active equipment. Saving over a different
+setup under the same name requires **Replace saved rig**. The library stores up
+to 100 named copies under `astrotools.rigs.v1` in this browser.
+
+On `/rigs`, **Use rig** publishes a saved copy across calculators. **Rename**
+changes its label and **Duplicate** creates a separate copy. Removing a saved
+copy requires confirmation and leaves the active equipment intact. Per-rig
+power, payload and filter measurements use the rig name and optical properties.
+Check those readings after renaming or duplicating. Compare Rigs accepts a saved
+setup on either side, or an existing equipment URL.
+
+The library reuses the whitelist and parser for equipment bookmarks. It rejects
+malformed storage and stale edits instead of overwriting newer copies. If local
+storage is unavailable, keep a copy of your equipment URL.

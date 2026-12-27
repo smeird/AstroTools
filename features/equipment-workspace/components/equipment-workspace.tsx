@@ -1,6 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { publishEquipment } from "../publish-equipment";
+import {
+  changeRigs,
+  namedRig,
+  readRigs,
+  rigName as savedName,
+  rigError,
+  type SavedRig,
+} from "../rig-library";
+import { imagingTrainFromConfiguration } from "@/features/shared-equipment/telescope-selection";
+import library from "./rig-library.module.css";
 import {
   startTransition,
   useEffect,
@@ -18,23 +29,8 @@ import {
   resolveTelescopeInputs,
   type EquipmentConfigurationState,
 } from "@/features/field-of-view/model/equipment-configuration";
-import {
-  FIELD_OF_VIEW_PERSISTENCE_KEY,
-  serializePersistedFieldOfViewState,
-} from "@/features/field-of-view/model/persistence";
 import type { FieldOfViewShareNotice } from "@/features/field-of-view/schemas/shareable-state";
 import type { FieldOfViewCatalogue } from "@/features/field-of-view/services/calculator-catalogue";
-import {
-  cameraSelectionFromConfiguration,
-  imagingTrainFromConfiguration,
-  serializeSharedCameraSelection,
-  serializeSharedTelescopeSelection,
-  serializeSharedImagingTrain,
-  SHARED_CAMERA_SELECTION_KEY,
-  SHARED_TELESCOPE_SELECTION_KEY,
-  SHARED_IMAGING_TRAIN_KEY,
-  telescopeSelectionFromConfiguration,
-} from "@/features/shared-equipment/telescope-selection";
 import { calculateImagingSystem } from "@/lib/calculations";
 
 import {
@@ -80,6 +76,7 @@ export function EquipmentWorkspace({
     initialConfiguration,
   );
   const [copyStatus, setCopyStatus] = useState("");
+  const [replacement, setReplacement] = useState<SavedRig>();
   const [rigName, setRigName] = useState(initialRigName);
   const [site, setSite] = useState(initialSite);
   const [persistedStateLoaded, setPersistedStateLoaded] = useState(false);
@@ -105,9 +102,13 @@ export function EquipmentWorkspace({
   }, [camera, modifiers, state.binning, state.seeingFwhmArcsec, telescope]);
 
   useEffect(() => {
-    const stored = restorePersistedState
-      ? window.localStorage.getItem(EQUIPMENT_PERSISTENCE_KEY)
-      : null;
+    let stored = null;
+    try {
+      if (restorePersistedState)
+        stored = window.location.search.startsWith("?v=1&")
+          ? window.location.search
+          : localStorage.getItem(EQUIPMENT_PERSISTENCE_KEY);
+    } catch {}
     const parsedStored = stored
       ? parseEquipmentState(new URLSearchParams(stored), catalogue)
       : null;
@@ -128,36 +129,52 @@ export function EquipmentWorkspace({
     document.title = rigName
       ? `${rigName} · Equipment · Astrotools`
       : "Your Equipment Workspace · Astrotools";
-    const equipment = serializeEquipmentState(state, rigName, site);
-    if (equipment)
-      window.localStorage.setItem(
-        EQUIPMENT_PERSISTENCE_KEY,
-        equipment.toString(),
-      );
-    const persisted = serializePersistedFieldOfViewState(state);
-    if (persisted)
-      window.localStorage.setItem(FIELD_OF_VIEW_PERSISTENCE_KEY, persisted);
-    const selectedTelescope = telescopeSelectionFromConfiguration(
-      state.telescope,
-    );
-    if (selectedTelescope)
-      window.localStorage.setItem(
-        SHARED_TELESCOPE_SELECTION_KEY,
-        serializeSharedTelescopeSelection(selectedTelescope),
-      );
-    const selectedCamera = cameraSelectionFromConfiguration(state.camera);
-    if (selectedCamera)
-      window.localStorage.setItem(
-        SHARED_CAMERA_SELECTION_KEY,
-        serializeSharedCameraSelection(selectedCamera),
-      );
-    const imagingTrain = imagingTrainFromConfiguration(state, rigName, site);
-    if (imagingTrain)
-      window.localStorage.setItem(
-        SHARED_IMAGING_TRAIN_KEY,
-        serializeSharedImagingTrain(imagingTrain),
-      );
+    try {
+      publishEquipment(state, rigName, site);
+    } catch {
+      /* The bookmark address still works without storage. */
+    }
   }, [persistedStateLoaded, rigName, site, state]);
+
+  function saveRig() {
+    const equipment = serializeEquipmentState(state, rigName, site);
+    const train = imagingTrainFromConfiguration(state, rigName, site);
+    if (!equipment || !train) {
+      setCopyStatus("Complete the equipment fields before saving.");
+      return;
+    }
+    try {
+      const item = namedRig(
+        {
+          query: equipment.toString(),
+          telescope: train.telescopeLabel,
+          camera: train.cameraLabel,
+        },
+        rigName,
+      );
+      const same = readRigs().find(
+        (rig) => savedName(rig).toLowerCase() === savedName(item).toLowerCase(),
+      );
+      if (
+        same &&
+        same.query !== item.query &&
+        replacement?.query !== same.query
+      ) {
+        setReplacement(same);
+        setCopyStatus(
+          "This name is in use. Replace the saved setup or choose a different rig name.",
+        );
+        return;
+      }
+      changeRigs(same ?? null, item);
+      setReplacement(undefined);
+      setCopyStatus(
+        "Saved " + savedName(item) + " to My Rigs in this browser.",
+      );
+    } catch (err) {
+      setCopyStatus(rigError(err));
+    }
+  }
 
   async function copyBookmark() {
     const url = equipmentUrl(window.location.origin, state, rigName, site);
@@ -184,14 +201,38 @@ export function EquipmentWorkspace({
             <h1>My Equipment</h1>
             <p>Set up your imaging rig once and reuse it across calculators.</p>
           </div>
-          <button
-            className={styles.copyButton}
-            disabled={!persistedStateLoaded}
-            onClick={copyBookmark}
-            type="button"
-          >
-            Copy equipment URL
-          </button>
+          <div className={library.actions}>
+            <button
+              className={library.primary}
+              disabled={!persistedStateLoaded}
+              type="button"
+              onClick={saveRig}
+            >
+              {replacement ? "Replace saved rig" : "Save rig"}
+            </button>
+            {replacement && (
+              <button
+                type="button"
+                onClick={() => {
+                  setReplacement(undefined);
+                  setCopyStatus("");
+                }}
+              >
+                Cancel
+              </button>
+            )}
+            <Link prefetch={false} href="/rigs">
+              View saved rigs
+            </Link>
+            <button
+              className={styles.copyButton}
+              disabled={!persistedStateLoaded}
+              onClick={copyBookmark}
+              type="button"
+            >
+              Copy equipment URL
+            </button>
+          </div>
         </div>
         <p className={styles.copyStatus} aria-live="polite">
           {copyStatus}
@@ -202,7 +243,11 @@ export function EquipmentWorkspace({
             <input
               disabled={!persistedStateLoaded}
               maxLength={80}
-              onChange={(event) => setRigName(event.target.value)}
+              onChange={(event) => {
+                setRigName(event.target.value);
+                setReplacement(undefined);
+                setCopyStatus("");
+              }}
               placeholder="e.g. Garden wide-field rig"
               type="text"
               value={rigName}

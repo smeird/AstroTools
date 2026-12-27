@@ -238,3 +238,12 @@
     border-color: CanvasText;
   }
 }
+
+.targetLibrary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min-size);
+  color: var(--accent);
+  font-size: var(--font-size-small);
+  text-underline-offset: 0.25em;
+}

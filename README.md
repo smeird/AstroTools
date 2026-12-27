@@ -1,6 +1,6 @@
 # Astrotools
 
-Astrotools brings 23 astrophotography calculators into one planning workspace.
+Astrotools brings 27 astrophotography calculators into one planning workspace.
 Start with **My Equipment** to reuse your telescope, camera and accessories, or
 open a calculator from one of six groups in the sidebar. On small screens, open
 the menu at the top left.
@@ -9,9 +9,25 @@ the menu at the top left.
   tools.
 - **All calculators** lets you filter by discipline, search by result and browse
   the quantity index. Press **Ctrl+K** or **⌘K** on any page for quick search.
-- **Compare rigs** puts two equipment bookmarks side by side.
+- **My Rigs** saves named setups in this browser. Compare two saved rigs or
+  paste equipment links. **Rig compatibility** checks sampling and available
+  measurements for back-focus, filter clearance, power and payload.
+- **Target Catalogue** previews 176 deep-sky objects and custom fields. Send a
+  target to Field of View for rotation suggestions and mosaic planning.
+- **Tonight’s Planner** finds dark intervals for a date, site and target. Save
+  horizons and filter queues, estimate the effect of moonlight, then export CSV,
+  print a PDF or download a KStars Ekos capture sequence.
+- **Offline access** downloads the public workspace for observing without a
+  connection. The eye button enables red night vision.
 - **Calculation report** brings the results for your current setup together and
   provides an ordered PDF through the browser print dialog.
+
+See [saved rigs](docs/equipment-workspace.md),
+[target framing](docs/target-framing.md),
+[session planning](docs/observing-plan.md) and
+[field tools and local FITS analysis](docs/field-tools.md) for usage notes and
+model limits. The [workspace decision](docs/adr/006-observing-workspace.md)
+explains how browser storage and offline downloads work.
 
 See [the design system](docs/design-system.md) for the responsive layout,
 keyboard controls and local preferences.

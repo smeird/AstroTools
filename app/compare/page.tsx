@@ -10,8 +10,8 @@ export default function ComparePage() {
     <main id="main-content" tabIndex={-1} style={{ maxWidth: "84rem" }}>
       <h1>Compare rigs</h1>
       <p className="lede">
-        Paste two links from My Equipment to compare the optics, camera and
-        observing site side by side.
+        Select saved rigs or paste two links from My Equipment to compare the
+        optics, camera and observing site side by side.
       </p>
       <RigCompare />
     </main>

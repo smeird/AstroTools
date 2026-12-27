@@ -47,6 +47,32 @@ sudo -u astrotools git merge --ff-only origin/main &&
 sudo -u astrotools git rev-parse HEAD
 ```
 
+### Download the merged release
+
+The push-to-main quality job produces a standalone Linux x86-64 archive on
+Ubuntu 24.04 with the exact revision, a SHA-256 checksum, compiled static assets
+and the offline resource list. GitHub retains it for two days. Select the run
+matching the approved merge. From a trusted checkout of that revision, download
+into a fresh directory.
+
+```bash
+set -euo pipefail
+revision="$(git rev-parse HEAD)"
+run="$(gh run list --event push --workflow ci.yml --commit "$revision" --json databaseId --jq '.[0].databaseId')"
+bundle="$(mktemp -d)"
+gh run download "$run" --name "astrotools-linux-x64-$revision" --dir "$bundle"
+(
+  cd "$bundle"
+  sha256sum --check astrotools-linux-x64.sha256
+  tar -xzf astrotools-linux-x64.tar.gz
+  test "$(cat REVISION)" = "$revision"
+)
+PREBUILT_DIR="$bundle" scripts/deploy-release.sh --check-prebuilt
+```
+
+Use the transfer and activation steps below. The artifact never triggers
+automatic deployment. If expired, perform a clean matching build.
+
 ### Small servers and prebuilt releases
 
 Build on a trusted Ubuntu x86-64 machine matching the production OS,
@@ -86,9 +112,13 @@ It requires an active release under `releases/` whose directory ends with a
 12–40 character Git revision. The commit must be available locally and be an
 ancestor of the approved update. The script checks package manifests, lockfile,
 toolchain configuration, Prisma migrations and seed data, and target artwork.
-Changes to `prisma/schema.prisma` alone are permitted when CI confirms that the
-declarations match the migrated database. If an input changed or the release
-cannot be identified, arrange a full release.
+The only dependency change permitted in an application-only update is the
+reviewed addition of the zero-dependency Astronomy Engine 2.1.19 client library.
+The guard reconstructs both expected JSON files and checks every field,
+including the pinned package integrity. Any other dependency change requires a
+full release. Changes to `prisma/schema.prisma` alone are permitted when CI
+confirms that the declarations match the migrated database. If an input changed
+or the release cannot be identified, arrange a full release.
 
 ```bash
 cd /var/www/AstroTools &&

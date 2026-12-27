@@ -32,7 +32,7 @@ stable parameter order:
 | `m`        | Ordered optical modifier      | repeated entry described below, maximum 8   |
 | `b`        | Binning or effective grouping | `1`, `2`, `3`, or `4`                       |
 | `s`        | Stated seeing                 | 0.5–10 arcseconds                           |
-| `target`   | Astronomical target           | catalogue slug                              |
+| `target`   | Astronomical target           | catalogue slug or validated custom field ID |
 | `unit`     | Physical display unit         | `millimetres` or `inches`                   |
 | `zoom`     | Display-only zoom             | 0.5–4                                       |
 | `rot`      | Frame rotation                | integer −180–180 degrees                    |
@@ -86,6 +86,23 @@ label, original baseline, customisation status, and Reset semantics. If a record
 has been deleted or cannot be read, its canonical numerical values are retained
 as manual configuration and the adjustment is explained. Target records do not
 currently have an active flag and are all included in the catalogue read.
+
+## Target links and offline recovery
+
+The [Target Catalogue](target-framing.md) extends valid `target` values with
+local OpenNGC slugs and numeric custom fields. A custom ID follows
+`field-ra-dec-width-height-angle`. Each number uses its canonical decimal string
+with `p` for the decimal point and `m` for a minus sign. The decoder verifies
+bounds, exact re-encoding and the existing 191-character limit. No object name
+or other user-entered text is copied. Manually sharing a full Field of View link
+includes the target coordinates and dimensions.
+
+Catalogue links to the lab use a `#target=` fragment to keep the current
+equipment. A complete v1 query takes precedence over the fragment. Online, the
+request still resolves on the server. When an offline navigation reuses a cached
+bare page, the browser validates the original query through the same parser
+before enabling controls. Switching a target or changing the display preserves
+the current equipment name and site context.
 
 ## Copy interaction
 

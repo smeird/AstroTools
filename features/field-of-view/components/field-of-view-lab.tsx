@@ -8,6 +8,8 @@ import {
   useState,
 } from "react";
 
+import { findTarget } from "@/features/targets/catalogue";
+import { withLocalTargets } from "@/features/targets/framing-targets";
 import { currentOptics } from "@/components/diagrams/selected-optics";
 import { ResultCard, ResultGrid } from "@/components/design-system";
 import { calculateImagingSystem } from "@/lib/calculations";
@@ -33,10 +35,14 @@ import {
 } from "../model/target-framing";
 import type { FieldOfViewCatalogue } from "../services/calculator-catalogue";
 import type { EquipmentConfigurationState } from "../model/equipment-configuration";
-import type { FieldOfViewShareNotice } from "../schemas/shareable-state";
+import {
+  parseFieldOfViewShareState,
+  type FieldOfViewShareNotice,
+} from "../schemas/shareable-state";
 import {
   cameraSelectionFromConfiguration,
   imagingTrainFromConfiguration,
+  parseSharedImagingTrain,
   serializeSharedCameraSelection,
   serializeSharedTelescopeSelection,
   serializeSharedImagingTrain,
@@ -73,22 +79,43 @@ export function FieldOfViewLab({
   shareNotice?: FieldOfViewShareNotice | null | undefined;
   restorePersistedState?: boolean;
 }) {
+  const [offlineNotice, setOfflineNotice] =
+    useState<FieldOfViewShareNotice | null>(null);
   const [persistedStateLoaded, setPersistedStateLoaded] = useState(false);
   const [state, dispatch] = useReducer(
     equipmentConfigurationReducer,
     initialConfiguration ?? createEquipmentConfiguration(catalogue),
   );
   useEffect(() => {
-    const stored = restorePersistedState
-      ? window.localStorage.getItem(FIELD_OF_VIEW_PERSISTENCE_KEY)
-      : null;
+    // Offline navigation can return the cached bare page for a share URL.
+    // Apply exactly the same v1 validation as server rendering before restoring a rig.
+    const shared =
+      restorePersistedState && window.location.search
+        ? parseFieldOfViewShareState(
+            new URLSearchParams(window.location.search),
+            catalogue,
+          )
+        : null;
+    const stored =
+      restorePersistedState && !shared
+        ? window.localStorage.getItem(FIELD_OF_VIEW_PERSISTENCE_KEY)
+        : null;
     const restored = stored
       ? parsePersistedFieldOfViewState(stored, catalogue)
       : null;
+    const target =
+      restorePersistedState && !shared
+        ? findTarget(
+            new URLSearchParams(window.location.hash.slice(1)).get("target"),
+          )
+        : null;
     startTransition(() => {
-      if (restored) {
+      setOfflineNotice(shared?.notice ?? null);
+      if (shared) dispatch({ type: "hydrate", state: shared.state });
+      else if (restored) {
         dispatch({ type: "hydrate", state: restored });
       }
+      if (target) dispatch({ type: "target", slug: target.id });
       setPersistedStateLoaded(true);
     });
   }, [catalogue, restorePersistedState]);
@@ -121,16 +148,50 @@ export function FieldOfViewLab({
   useEffect(() => {
     if (!persistedStateLoaded) return;
     const train = imagingTrainFromConfiguration(state);
-    if (train)
-      window.localStorage.setItem(
-        SHARED_IMAGING_TRAIN_KEY,
-        serializeSharedImagingTrain(train),
-      );
+    if (!train) return;
+    // A different target, angle or seeing is still the same named rig.
+    const previous = parseSharedImagingTrain(
+      window.localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "",
+    );
+    if (
+      previous &&
+      previous.cameraLabel === train.cameraLabel &&
+      previous.telescopeLabel === train.telescopeLabel &&
+      (
+        [
+          "nativeFocalLengthMm",
+          "effectiveFocalLengthMm",
+          "apertureMm",
+          "pixelSizeUm",
+          "sensorWidthMm",
+          "sensorHeightMm",
+          "binningFactor",
+          "resolutionWidthPx",
+          "resolutionHeightPx",
+        ] as const
+      ).every(
+        (key) =>
+          previous[key] === train[key] ||
+          Number(previous[key]) === Number(train[key]),
+      )
+    )
+      return;
+    window.localStorage.setItem(
+      SHARED_IMAGING_TRAIN_KEY,
+      serializeSharedImagingTrain(train),
+    );
   }, [persistedStateLoaded, state]);
   const telescopeInputs = resolveTelescopeInputs(state.telescope);
   const cameraSensor = resolveCameraSensor(state.camera);
   const opticalMultipliers = resolveModifierMultipliers(state.modifiers);
-  const selectedTarget = catalogue.targets.find(
+  const localCatalogue = useMemo(
+    () => ({
+      ...catalogue,
+      targets: withLocalTargets(catalogue.targets, state.targetSlug),
+    }),
+    [catalogue, state.targetSlug],
+  );
+  const selectedTarget = localCatalogue.targets.find(
     ({ slug }) => slug === state.targetSlug,
   );
   const result = useMemo<ImagingSystemResult | null>(() => {
@@ -188,7 +249,7 @@ export function FieldOfViewLab({
 
   const controls = (
     <EquipmentConfigurationPanel
-      catalogue={catalogue}
+      catalogue={localCatalogue}
       dispatch={dispatch}
       state={state}
     />
@@ -324,6 +385,7 @@ export function FieldOfViewLab({
       dispatch={dispatch}
       framing={state.framing}
       geometry={framingGeometry}
+      result={result}
       target={selectedTarget}
     />
   );
@@ -453,7 +515,7 @@ export function FieldOfViewLab({
       optics={currentOptics(state, result)}
       controls={controls}
       equations={equations}
-      notice={shareNotice}
+      notice={offlineNotice ?? shareNotice}
       results={results}
       summary={summary}
       visualisation={visualisation}

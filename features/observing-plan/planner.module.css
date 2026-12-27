@@ -1,0 +1,484 @@
+.page {
+  max-width: 94rem;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  container: planner/inline-size;
+}
+.page p {
+  color: var(--color-text-soft);
+  line-height: 1.55;
+  font-size: 0.91rem;
+  margin: 0;
+}
+.head,
+.actions,
+.location,
+.reading,
+.intervals,
+.record,
+.key,
+.save {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.head,
+.record,
+.location {
+  justify-content: space-between;
+}
+.head > div > p {
+  margin-top: 0.3rem;
+}
+.head h1 {
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+}
+.page .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1.35rem;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  background: var(--color-surface-panel);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  padding: clamp(1rem, 2vw, 1.55rem);
+  min-width: 0;
+}
+.panel h2 {
+  font-size: 1.12rem;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  line-height: 1.35;
+  margin: 0;
+}
+.panel h2 svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.page button,
+.page a,
+.page summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 0.625rem 0.85rem;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.3;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.page button,
+.page a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  gap: 0.4rem;
+}
+.page button {
+  background: var(--color-surface-input);
+  border: 1px solid var(--color-border-control);
+  min-width: 44px;
+}
+.page button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.page button:enabled:hover,
+.page a:hover,
+.page summary:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.page a {
+  color: var(--accent);
+}
+.page .primary {
+  background: var(--accent);
+  color: var(--surface);
+  border: 1px solid var(--accent);
+  padding-inline: 1rem;
+}
+.page .primary:hover {
+  background: var(--ink);
+  color: var(--surface);
+}
+.page .siteLink {
+  background: var(--accent-soft);
+  align-self: end;
+}
+.columns,
+.choices,
+.fields,
+.four,
+.job {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.columns,
+.fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.choices {
+  grid-template-columns: minmax(12rem, 2fr) minmax(9.75rem, 1fr) auto minmax(
+      9rem,
+      1fr
+    );
+  align-items: end;
+}
+.choices > button {
+  align-self: end;
+}
+.fields,
+.four,
+.job {
+  align-items: end;
+}
+.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.field {
+  min-width: 0;
+  display: grid;
+  gap: 0.46rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--color-surface-input);
+  font: inherit;
+  font-weight: 400;
+  font-size: 0.975rem;
+  padding: 0.5rem 0.7rem;
+}
+.field input:invalid,
+.field input[aria-invalid="true"] {
+  border-color: var(--color-error-border);
+}
+.field input:hover,
+.field select:hover {
+  border-color: var(--color-border-control-hover);
+}
+.location {
+  font-size: 0.81rem;
+  color: var(--muted);
+  margin: -0.65rem 0 -0.65rem;
+}
+.location a {
+  font-size: 0.81rem;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-block: 1px solid var(--line);
+  padding-block: 0.95rem;
+  gap: 1rem;
+}
+.columns .metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.metrics dt {
+  color: var(--color-text-soft);
+  font-size: 0.84rem;
+  margin-bottom: 0.3rem;
+}
+.metrics dd {
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin: 0;
+  font-weight: 650;
+}
+.metrics div:first-child dd,
+.page .good {
+  color: var(--signal);
+}
+.page .error {
+  color: var(--color-error-text);
+}
+.page .good,
+.page .error {
+  font-weight: 600;
+}
+.key,
+.ticks,
+.axis,
+.reading,
+.intervals {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-text-soft);
+}
+.key {
+  column-gap: 1.2rem;
+  row-gap: 0.45rem;
+}
+.key span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.key span::before {
+  content: "";
+  width: 1.4rem;
+  border-top: 2px solid var(--signal);
+}
+.key span:nth-child(2)::before {
+  border-top: 2px dashed var(--diagram-trace);
+}
+.key span:nth-child(3)::before {
+  border-top: 2px dotted var(--muted);
+}
+.key span:nth-child(4)::before,
+.key span:nth-child(5)::before {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid var(--signal);
+  border-radius: 0.17rem;
+  background: color-mix(in srgb, var(--signal) 24%, transparent);
+}
+.key span:nth-child(5)::before {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.plot {
+  --plot-h: clamp(10rem, 18vw, 15rem);
+  position: relative;
+  padding-left: 2.25rem;
+  margin: 0.2rem 0.25rem -0.7rem 0;
+  min-width: 0;
+}
+.plot svg {
+  display: block;
+  overflow: hidden;
+  height: var(--plot-h);
+  width: 100%;
+  border-radius: 0.25rem;
+  background: var(--color-surface-visual);
+}
+.axis,
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.axis {
+  flex-direction: column;
+  position: absolute;
+  left: 0;
+  top: -0.55rem;
+  height: calc(var(--plot-h) + 1.1rem);
+}
+.ticks {
+  margin-top: 0.35rem;
+}
+.plot input {
+  width: 100%;
+  display: block;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.reading,
+.intervals {
+  gap: 0.5rem 1.25rem;
+  font-size: 0.88rem;
+}
+.reading {
+  background: var(--color-surface-input);
+  border-radius: 0.5rem;
+  padding: 0.7rem 1rem;
+}
+.reading strong,
+.intervals b {
+  color: var(--ink);
+}
+.intervals span {
+  color: var(--signal);
+  font-weight: 600;
+}
+.page details {
+  border-block: 1px solid var(--line);
+  padding-block: 0.3rem;
+}
+.page details summary {
+  padding-left: 0;
+}
+.page details[open] p,
+.page details[open] .four {
+  margin-bottom: 0.8rem;
+}
+.save {
+  align-items: end;
+}
+.save .field {
+  flex: 1 1 16rem;
+}
+.record {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.record p {
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.jobs,
+.schedule {
+  display: grid;
+  gap: 0.8rem;
+}
+.job {
+  grid-template-columns: 2fr 1.5fr 1fr 1fr auto;
+}
+.job b {
+  line-height: 44px;
+  color: var(--signal);
+}
+.schedule > div {
+  display: grid;
+  align-items: center;
+  gap: 0.6rem;
+  grid-template-columns: 2.5fr 1fr 1fr;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.schedule time {
+  color: var(--color-text-soft);
+}
+.print {
+  display: none;
+}
+@container planner (max-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choices {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .choices > :first-child {
+    grid-column: 1/-1;
+  }
+}
+@container planner (max-width: 42rem) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .choices > :last-child {
+    grid-column: 1/-1;
+  }
+  .four,
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .job {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    gap: 0.65rem;
+    border-top: 1px solid var(--line);
+    padding-top: 0.75rem;
+  }
+  .job > :first-child {
+    grid-column: 1/3;
+  }
+  .job button {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .job b {
+    font-size: 0.8rem;
+    line-height: 1.3;
+    align-self: center;
+  }
+  .schedule > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .schedule time {
+    grid-column: 1/-1;
+  }
+  .actions {
+    gap: 0.35rem;
+  }
+  .actions a {
+    padding-inline: 0.6rem;
+  }
+  .field input,
+  .field select {
+    font-size: 1rem;
+  }
+}
+@container planner (max-width: 28rem) {
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .head {
+    align-items: start;
+  }
+  .page .field {
+    font-size: 0.84rem;
+  }
+  .plot {
+    padding-left: 1.7rem;
+  }
+  .axis,
+  .ticks {
+    font-size: 0.7rem;
+  }
+  .page .metrics dt {
+    font-size: 0.77rem;
+  }
+  .panel {
+    gap: 0.9rem;
+  }
+  .actions {
+    row-gap: 0.5rem;
+  }
+  .record {
+    align-items: start;
+  }
+  .job {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  }
+  .page .job button {
+    padding: 0;
+  }
+}
+@media print {
+  .page .workspace,
+  .page header {
+    display: none;
+  }
+  .page .print {
+    display: block;
+  }
+  .page .print p {
+    color: #111;
+    margin: 0.5rem 0;
+  }
+  .print h2,
+  .print h3 {
+    break-after: avoid;
+  }
+}

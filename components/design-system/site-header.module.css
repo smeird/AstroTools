@@ -393,7 +393,7 @@
     gap: 0;
   }
 }
-@media (max-width: 359px) {
+@media (max-width: 409px) {
   .mobileBrand span {
     display: none;
   }
@@ -404,5 +404,17 @@
   }
   :global(body):has(.header) {
     padding: 0;
+  }
+}
+@media (max-width: 440px) {
+  .header .toolbar {
+    padding-inline: 8px;
+  }
+  .actions button {
+    width: 44px;
+    padding-inline: 4px;
+  }
+  .mobileBrand .brand svg {
+    width: 30px;
   }
 }

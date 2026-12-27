@@ -539,3 +539,41 @@ export function calculateTargetFramingGeometry({
     scaleBar: angularScaleBar(displayViewportDeg),
   };
 }
+
+/**
+ * Search every distinct whole-degree frame allowed by the rotation control.
+ * Maximise clearance on the tighter axis, breaking floating-point ties by the
+ * smallest movement from the current angle. Reuse the simulator's corner test.
+ */
+export function bestFramingRotation(geometry: TargetFramingGeometry) {
+  const { sensorFrame: frame, target } = geometry;
+  const current = frame.rotationDeg;
+  const tolerance =
+    Math.max(
+      frame.widthDeg,
+      frame.heightDeg,
+      target.widthDeg,
+      target.heightDeg,
+    ) *
+    Number.EPSILON *
+    32;
+  let best = { rotationDeg: current, fit: geometry.centeredTargetFit };
+  let score = Math.min(
+    best.fit.horizontalMarginDeg,
+    best.fit.verticalMarginDeg,
+  );
+  for (let offset = 1; offset <= 90; offset++) {
+    for (const direction of [1, -1]) {
+      const rotationDeg = normalizeRotationDegrees(
+        current + direction * offset,
+      );
+      const fit = centeredFitAssessment({ ...frame, rotationDeg }, target);
+      const margin = Math.min(fit.horizontalMarginDeg, fit.verticalMarginDeg);
+      if (margin > score + tolerance || (fit.fits && !best.fit.fits)) {
+        best = { rotationDeg, fit };
+        score = margin;
+      }
+    }
+  }
+  return best;
+}

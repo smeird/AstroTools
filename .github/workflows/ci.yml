@@ -82,6 +82,28 @@ jobs:
       - name: Build standalone application
         run: npm run build
 
+      - name: Package clean Linux runtime for the merged revision
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          test -f .next/standalone/public/offline-assets.json
+          test -z "$(find .next/standalone -name '.env*' -print -quit)"
+          test -s .next/standalone/node_modules/pg/package.json
+          printf '%s\n' "$GITHUB_SHA" > .next/REVISION
+          tar -czf astrotools-linux-x64.tar.gz -C .next REVISION standalone
+          sha256sum astrotools-linux-x64.tar.gz > astrotools-linux-x64.sha256
+
+      - name: Retain prebuilt application for approved deployments
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: astrotools-linux-x64-${{ github.sha }}
+          path: |
+            astrotools-linux-x64.tar.gz
+            astrotools-linux-x64.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+
   end-to-end:
     name: End-to-end (${{ matrix.project }})
     needs: quality

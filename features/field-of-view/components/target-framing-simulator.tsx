@@ -8,7 +8,13 @@ import type {
   EquipmentConfigurationState,
   SensorOrientation,
 } from "../model/equipment-configuration";
-import type { TargetFramingGeometry } from "../model/target-framing";
+import { findTarget, planningUrl } from "@/features/targets/catalogue";
+import { mosaicFromFraming } from "@/features/mosaic-planning/model/framing-transfer";
+import type { ImagingSystemResult } from "@/lib/calculations";
+import {
+  bestFramingRotation,
+  type TargetFramingGeometry,
+} from "../model/target-framing";
 import type { AstronomicalTargetDto } from "../services/catalogue-types";
 
 import styles from "./target-framing-simulator.module.css";
@@ -22,11 +28,14 @@ interface TargetFramingSimulatorProps {
   readonly dispatch: Dispatch<EquipmentConfigurationAction>;
   readonly framing: EquipmentConfigurationState["framing"];
   readonly geometry: TargetFramingGeometry | null;
+  readonly result: ImagingSystemResult | null;
   readonly target: AstronomicalTargetDto | undefined;
 }
 
 function formatDegrees(value: number, fractionDigits = 2): string {
-  return value.toFixed(fractionDigits) + "°";
+  return value > 0 && value < 0.01
+    ? formatSignificant(value) + "°"
+    : value.toFixed(fractionDigits) + "°";
 }
 
 function formatAngularScale(valueDeg: number): string {
@@ -88,7 +97,7 @@ function formatRotation(value: number): string {
 
 function formatPositionAngle(value: number): string {
   const normalized = ((value % 180) + 180) % 180;
-  return normalized.toFixed(0) + " degrees east of north";
+  return Number(normalized.toFixed(4)) + " degrees east of north";
 }
 
 function safeTargetAssetPath(path: string | null): string | null {
@@ -262,12 +271,15 @@ export function TargetFramingSimulator({
   dispatch,
   framing,
   geometry,
+  result,
   target,
 }: TargetFramingSimulatorProps) {
   const titleId = useId();
   const descriptionId = useId();
   const assetPath = safeTargetAssetPath(target?.assetPath ?? null);
   const targetPositionAngleDeg = Number(target?.defaultRotationDeg);
+  const suggestion = geometry ? bestFramingRotation(geometry) : null;
+  const planningTarget = findTarget(target?.slug ?? null);
 
   return (
     <section
@@ -325,6 +337,48 @@ export function TargetFramingSimulator({
           options={SENSOR_ORIENTATION_OPTIONS}
           value={framing.sensorOrientation}
         />
+        {suggestion && result && geometry && (
+          <div className={styles.advice}>
+            <h3>Smart framing</h3>
+            <p>
+              {suggestion.fit.fits
+                ? suggestion.rotationDeg === framing.frameRotationDeg
+                  ? "This angle gives the most clearance on the tighter axis."
+                  : "For the most clearance, set the frame to " +
+                    formatRotation(suggestion.rotationDeg) +
+                    "."
+                : "No whole-degree rotation fits this footprint. At " +
+                  formatRotation(suggestion.rotationDeg) +
+                  ", the worst crop is " +
+                  formatAngularScale(
+                    -Math.min(
+                      suggestion.fit.horizontalMarginDeg,
+                      suggestion.fit.verticalMarginDeg,
+                    ),
+                  ) +
+                  " across both edges."}
+            </p>
+            {suggestion.rotationDeg !== framing.frameRotationDeg && (
+              <button
+                type="button"
+                onClick={() =>
+                  dispatch({
+                    type: "framing-rotation",
+                    value: suggestion.rotationDeg,
+                  })
+                }
+              >
+                Apply best rotation ({suggestion.rotationDeg}°)
+              </button>
+            )}
+            <a href={mosaicFromFraming(geometry, result)}>
+              Plan a mosaic at {framing.frameRotationDeg}° →
+            </a>
+            {planningTarget && (
+              <a href={planningUrl(planningTarget)}>Plan a session →</a>
+            )}
+          </div>
+        )}
       </div>
 
       {target && geometry ? (
@@ -461,9 +515,18 @@ export function TargetFramingSimulator({
               </span>
             </div>
             <figcaption className={styles.caption}>
-              <strong>Illustrative representation.</strong> The target artwork
-              is recognisable but is not a calibrated sky survey and does not
-              represent surface brightness or faint extensions.
+              {assetPath ? (
+                <>
+                  <strong>Illustrative representation.</strong> The target
+                  artwork is recognisable but is not a calibrated sky survey and
+                  does not represent surface brightness or faint extensions.
+                </>
+              ) : (
+                <>
+                  <strong>Angular outline.</strong> The ellipse shows the
+                  entered span. The surrounding rectangle determines the fit.
+                </>
+              )}
               {target.framingNote ? (
                 <span
                   className={styles.footprintNote}
@@ -521,13 +584,19 @@ export function TargetFramingSimulator({
               <dd>
                 {target.assetCredit ?? "No local illustration credit supplied"}.{" "}
                 {target.assetLicenseUrl ? (
-                  <a href={target.assetLicenseUrl}>Asset licence</a>
+                  <a href={target.assetLicenseUrl}>
+                    {assetPath ? "Asset licence" : "Data licence"}
+                  </a>
                 ) : null}{" "}
-                <a href={target.sourceUrl}>Angular-size source</a>, verified{" "}
-                <time dateTime={target.verifiedAt}>
-                  {target.verifiedAt.slice(0, 10)}
-                </time>
-                .
+                {target.sourceUrl ? (
+                  <>
+                    <a href={target.sourceUrl}>Angular-size source</a>, verified{" "}
+                    <time dateTime={target.verifiedAt}>
+                      {target.verifiedAt.slice(0, 10)}
+                    </time>
+                    .
+                  </>
+                ) : null}
               </dd>
             </div>
           </dl>

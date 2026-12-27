@@ -224,3 +224,17 @@ values in a monospace family. There are no external font requests.
 The view toggle updates the document colour scheme, browser theme colour and
 accessible action label. Switching modes leaves the canonical inputs, results
 and shared URLs unchanged. Printed reports omit the sidebar and toolbar.
+
+## Planning and night vision
+
+The sidebar links to My Rigs, Target Catalogue, Tonight’s Planner, Rig
+compatibility and Offline access. The dashboard includes direct links to
+observing sites and saved sessions. Search also matches workspace features. The
+four field tools use calculator-specific measurements, summary panels and the
+same registry as the original calculators.
+
+The eye button switches the presentation to a red night view. The setting is
+restored before page paint and uses an SVG colour matrix on the document so the
+charts, artwork and controls change together. Print output is unfiltered. Device
+brightness, operating system prompts and browser chrome remain under the user's
+control. The ordinary Presentation and Academic views are still available.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { startTransition, useEffect, useState } from "react";
 
+import { fieldReportSections } from "@/features/field-tools/model";
 import { advancedCalculatorDefinitions } from "@/features/advanced-planning/advanced-calculator-definitions";
 import {
   parseBackfocusSpacing,
@@ -639,7 +640,7 @@ function buildSections(train: SharedImagingTrain): ResultSection[] {
         : `Open ${definition.eyebrow} to add its session-specific measurements.`,
     });
   }
-  return sections;
+  return [...sections, ...fieldReportSections(train)];
 }
 
 export function CalculationsOverview() {

@@ -36,7 +36,29 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-GB" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('astrotools.view-mode.v1')==='night')document.documentElement.dataset.viewMode='night'}catch{}`,
+          }}
+        />
+      </head>
       <body>
+        <svg
+          aria-hidden="true"
+          width="0"
+          height="0"
+          style={{ position: "absolute" }}
+        >
+          <defs>
+            <filter id="night-spectrum" colorInterpolationFilters="sRGB">
+              <feColorMatrix
+                type="matrix"
+                values="0.43 0.88 0.20 0 -0.08 0.04 0.07 0.02 0 0 0.02 0.02 0.01 0 0 0 0 0 1 0"
+              />
+            </filter>
+          </defs>
+        </svg>
         <SkipLink />
         <SiteHeader />
         {children}

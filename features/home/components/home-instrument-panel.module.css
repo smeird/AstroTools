@@ -456,3 +456,52 @@
     font-size: 0.65rem;
   }
 }
+.plan {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+  margin-block: 1rem 1.5rem;
+  padding: 0.4rem;
+}
+.plan a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+  text-decoration: none;
+  font-weight: 550;
+  border-radius: 0.4rem;
+  text-align: center;
+}
+.plan a:hover {
+  background: var(--accent-soft);
+}
+.plan a svg {
+  color: var(--signal);
+  flex: none;
+}
+@media (max-width: 870px) {
+  .plan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan a {
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 410px) {
+  .plan a {
+    font-size: 0.78rem;
+    gap: 0.25rem;
+  }
+  .plan a svg {
+    width: 15px;
+  }
+}
+:global(html[data-view-mode="night"]) .actions a:first-child {
+  background: var(--accent);
+  color: var(--surface);
+}

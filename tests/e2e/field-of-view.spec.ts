@@ -36,7 +36,12 @@ async function chooseComboboxOption(
 ) {
   const combobox = page.getByRole("combobox", { name: label });
   await combobox.fill(query);
-  await page.getByRole("option", { name: optionName }).click();
+  await page
+    .getByRole("option", {
+      name: optionName,
+      exact: label === "Astronomical target",
+    })
+    .click();
 }
 
 async function openCalculator(page: Page, url = "/calculators/field-of-view") {

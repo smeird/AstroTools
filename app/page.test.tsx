@@ -22,7 +22,7 @@ describe("dashboard", () => {
       screen.getByRole("link", { name: "Set up equipment" }),
     ).toHaveAttribute("href", "/equipment");
     expect(
-      screen.getByRole("link", { name: "View all 23 calculators" }),
+      screen.getByRole("link", { name: "View all 27 calculators" }),
     ).toHaveAttribute("href", "/find");
     expect(screen.getAllByRole("listitem")).toHaveLength(
       calculatorGroups.length,

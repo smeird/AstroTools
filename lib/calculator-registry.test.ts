@@ -8,8 +8,8 @@ import {
 
 describe("calculator registry", () => {
   it("is complete and internally linked", () => {
-    expect(calculatorRegistry).toHaveLength(23);
-    expect(new Set(calculatorRegistry.map(({ slug }) => slug)).size).toBe(23);
+    expect(calculatorRegistry).toHaveLength(27);
+    expect(new Set(calculatorRegistry.map(({ slug }) => slug)).size).toBe(27);
     for (const calculator of calculatorRegistry) {
       expect(calculator.formula).not.toBe("");
       expect(calculator.inputSources.length).toBeGreaterThan(0);

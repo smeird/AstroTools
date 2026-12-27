@@ -217,6 +217,14 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
   return (
     <main id="main-content" className={styles.page} tabIndex={-1}>
       <CalculatorExplainer slug={kind} guidance={definition.note} />
+      {kind === "imaging-window" && (
+        <div className="session-handoff">
+          <a href="/planner">
+            Calculate tonight’s times for a date and location →
+          </a>
+          <a href="/planner#sky">Check light pollution and Moon impact →</a>
+        </div>
+      )}
       <CalculatorLineDiagram kind={kind} />
       <EquipmentInheritanceNotice
         appliedFields={equipmentFields}

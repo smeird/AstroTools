@@ -54,9 +54,19 @@ check_app_only() {
   # CI checks Prisma client declarations against the migrated catalogue.
   # Schema annotations alone do not change the deployed PostgreSQL tables.
   "${git_command[@]}" diff --quiet "$previous_sha" "$revision" -- \
-    package.json package-lock.json .nvmrc .npmrc tsconfig.json \
+    .nvmrc .npmrc tsconfig.json \
     prisma.config.ts prisma/ public/targets/ ':(exclude)prisma/schema.prisma' ||
-    die "dependencies, database or seed inputs changed. Use a full release."
+    die "toolchain, database or seed inputs changed. Use a full release."
+  if ! "${git_command[@]}" diff --quiet "$previous_sha" "$revision" -- package.json package-lock.json; then
+    local node_bin="$NODE_DIR/node"
+    if [[ ! -x "$node_bin" && "$(id -u)" != 0 ]]; then node_bin="$(command -v node)"; fi
+    "$node_bin" scripts/check-client-dependency.mjs \
+      <("${git_command[@]}" show "$previous_sha:package.json") \
+      <("${git_command[@]}" show "$revision:package.json") \
+      <("${git_command[@]}" show "$previous_sha:package-lock.json") \
+      <("${git_command[@]}" show "$revision:package-lock.json") ||
+      die "unreviewed dependency change. Use a full release."
+  fi
 }
 
 [[ -e .git ]] || die "run from the Git checkout root"
