@@ -50,6 +50,10 @@
 }
 
 @media (max-width: 30rem) {
+  .actions button {
+    flex: 1 1 0;
+    padding-inline: 0.5rem;
+  }
   .actions button span {
     display: none;
   }

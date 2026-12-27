@@ -188,7 +188,9 @@ export function OfflineDownload() {
           <button
             type="button"
             disabled={state === "checking"}
-            aria-label={updated ? "Refresh download" : undefined}
+            aria-label={
+              updated ? "Refresh download" : "Download for offline use"
+            }
             onClick={save}
           >
             {updated ? (
@@ -196,7 +198,9 @@ export function OfflineDownload() {
                 Refresh<span> download</span>
               </>
             ) : (
-              "Download for offline use"
+              <>
+                Download<span> for offline use</span>
+              </>
             )}
           </button>
           {updated && (
