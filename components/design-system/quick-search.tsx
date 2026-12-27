@@ -96,8 +96,11 @@ export function QuickSearch() {
               results.current?.scrollTo(0, 0);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter")
-                results.current?.querySelector("a")?.click();
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+              // Closing the dialog restores focus to the opener. Consume Enter
+              // so its default click cannot immediately reopen the dialog.
+              e.preventDefault();
+              results.current?.querySelector("a")?.click();
             }}
           />
           <button type="button" onClick={close} aria-label="Close search">

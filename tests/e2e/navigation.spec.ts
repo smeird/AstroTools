@@ -71,6 +71,20 @@ test("the keyboard finder handles no matches, cancellation and navigation", asyn
   await expect(dialog).toBeHidden();
 });
 
+test("Enter from the search box opens the first match and leaves the calculator usable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search calculators" }).click();
+  const input = page.getByRole("searchbox");
+  await input.fill("pixel scale");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/calculators\/resolution-and-sampling/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("link", { name: "Jump to inputs" }).click();
+  await expect(page.locator("#calculator-workspace")).toBeFocused();
+});
+
 test("the compact sidebar and mobile drawer preserve keyboard access", async ({
   page,
 }) => {
