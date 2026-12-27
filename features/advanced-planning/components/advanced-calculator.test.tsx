@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { calculatorBySlug } from "@/lib/calculator-registry";
 
@@ -15,6 +16,47 @@ const kinds = Object.keys(
 
 describe("advanced calculator pages", () => {
   beforeEach(() => window.localStorage.clear());
+
+  it("enables editing only after restoring the saved integration target", () => {
+    const planner = <AdvancedCalculator kind="integration-planner" />;
+    const html = new DOMParser().parseFromString(
+      renderToStaticMarkup(planner),
+      "text/html",
+    );
+    expect(
+      html.querySelector('input[name="totalHours"]:disabled'),
+    ).not.toBeNull();
+    localStorage.setItem(
+      "astrotools.integration-planner.settings.v1",
+      JSON.stringify({ version: 1, values: { totalHours: "12" } }),
+    );
+    render(planner);
+    const target = screen.getByLabelText("Target integration");
+    expect(target).toBeEnabled();
+    expect(target).toHaveValue(12);
+  });
+
+  it("keeps planning usable when browser storage is blocked", () => {
+    const blocked = () => {
+      throw new DOMException("Storage blocked", "SecurityError");
+    };
+    const read = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(blocked);
+    const write = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(blocked);
+    try {
+      render(<AdvancedCalculator kind="integration-planner" />);
+      const target = screen.getByLabelText("Target integration");
+      expect(target).toBeEnabled();
+      fireEvent.change(target, { target: { value: "10" } });
+      expect(screen.getAllByText("200").length).toBeGreaterThan(0);
+    } finally {
+      read.mockRestore();
+      write.mockRestore();
+    }
+  });
 
   it.each(kinds)(
     "renders %s with inputs, results, formula and diagram",

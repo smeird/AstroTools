@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, startTransition, useEffect, useMemo, useState } from "react";
+import { z } from "zod";
 
 import { CalculatorExplainer } from "@/components/design-system/calculator-explainer";
 import { EquipmentInheritanceNotice } from "@/components/design-system/equipment-inheritance-notice";
@@ -19,6 +20,12 @@ import {
   type AdvancedField,
 } from "../advanced-calculator-definitions";
 import styles from "./advanced-calculator.module.css";
+
+const savedSettings = z.object({
+  version: z.literal(1),
+  values: z.record(z.string(), z.string()),
+  train: z.string().optional(),
+});
 
 function sharedValue(
   field: AdvancedField,
@@ -143,18 +150,19 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
   useEffect(() => {
     let restored = defaults;
     let previousTrain = "";
+    let rawTrain = "";
     try {
-      const stored = JSON.parse(localStorage.getItem(persistenceKey) ?? "") as {
-        version?: number;
-        values?: Record<string, string>;
-        train?: string;
-      };
-      if (stored.version === 1 && stored.values)
+      rawTrain = localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "";
+      const raw = localStorage.getItem(persistenceKey);
+      if (raw) {
+        const stored = savedSettings.parse(JSON.parse(raw));
         restored = { ...defaults, ...stored.values };
-      previousTrain = stored.train ?? "";
-    } catch {}
+        previousTrain = stored.train ?? "";
+      }
+    } catch {
+      // Unavailable or invalid settings must not block editing.
+    }
 
-    const rawTrain = localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "";
     const train = rawTrain ? parseSharedImagingTrain(rawTrain) : null;
     let restoredRigLabel: string | null = null;
     if (train) {
@@ -179,14 +187,18 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
 
   useEffect(() => {
     if (!loaded) return;
-    localStorage.setItem(
-      persistenceKey,
-      JSON.stringify({
-        version: 1,
-        values,
-        train: localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "",
-      }),
-    );
+    try {
+      localStorage.setItem(
+        persistenceKey,
+        JSON.stringify({
+          version: 1,
+          values,
+          train: localStorage.getItem(SHARED_IMAGING_TRAIN_KEY) ?? "",
+        }),
+      );
+    } catch {
+      // The calculator still works in memory when storage is blocked or full.
+    }
   }, [loaded, persistenceKey, values]);
 
   const results = useMemo(() => {
@@ -223,6 +235,7 @@ export function AdvancedCalculator({ kind }: { kind: AdvancedCalculatorKind }) {
                 label={field.label}
                 name={field.key}
                 unit={field.unit}
+                disabled={!loaded}
                 {...(field.min === undefined ? {} : { min: field.min })}
                 {...(field.max === undefined ? {} : { max: field.max })}
                 step="any"
