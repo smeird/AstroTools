@@ -253,7 +253,7 @@ export function evaluate(kind: FieldTool, draft: Draft) {
       return {
         message:
           p.marginMm < 0
-            ? "Possible corner vignetting. Check for a larger clear opening or move the filter closer."
+            ? "Possible corner vignetting. Try a wider opening or less spacing."
             : p.marginMm === 0
               ? "The opening just covers the modelled beam. There is no margin."
               : "The opening clears the modelled beam.",

@@ -2,8 +2,13 @@
   --rail: 15.5rem;
   padding-inline-start: var(--rail);
 }
-:global(body):has(.header[data-compact="true"]) {
+:global(html[data-compact-sidebar] body):has(.header) {
   --rail: 4.5rem;
+}
+@media (max-width: 1199px) {
+  :global(body):has(.header) {
+    --rail: 4.5rem;
+  }
 }
 .header {
   position: sticky;
@@ -48,6 +53,7 @@
   background: var(--sidebar);
 }
 .sidebar {
+  container: sidebar / inline-size;
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--rail);
@@ -148,10 +154,6 @@
   padding: 0;
   color: var(--muted);
 }
-.header[data-compact="true"] .sidebar .collapse {
-  position: static;
-  margin: 0.25rem 0.65rem 0;
-}
 .utilities {
   display: flex;
   padding: 0.4rem 0.65rem;
@@ -163,23 +165,27 @@
   justify-content: center;
   font-size: 0.84rem;
 }
-.header[data-compact="true"] .sidebar .utilities {
-  flex-direction: column;
-}
-.header[data-compact="true"]
-  .sidebar
-  :is(span, .section, .group button svg:last-child, .tools) {
-  display: none;
-}
-.header[data-compact="true"] .sidebar :is(button, a) {
-  justify-content: center;
-  padding-inline: 0;
-}
-.header[data-compact="true"] .sidebar .scroll {
-  padding: 0.3rem 0.65rem;
-}
-.header[data-compact="true"] .sidebar button[data-active="true"] {
-  background: var(--accent-soft);
+@container sidebar (max-width: 5rem) {
+  .header .sidebar .collapse {
+    position: static;
+    margin: 0.25rem 0.65rem 0;
+  }
+  .header .sidebar .utilities {
+    flex-direction: column;
+  }
+  .header .sidebar :is(span, .section, .group button svg:last-child, .tools) {
+    display: none;
+  }
+  .header .sidebar :is(button, a) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .header .sidebar .scroll {
+    padding: 0.3rem 0.65rem;
+  }
+  .header .sidebar button[data-active="true"] {
+    background: var(--accent-soft);
+  }
 }
 
 .toolbar,

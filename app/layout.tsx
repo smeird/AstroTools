@@ -39,7 +39,11 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('astrotools.view-mode.v1')==='night')document.documentElement.dataset.viewMode='night'}catch{}`,
+            __html: `try {
+              const root = document.documentElement;
+              if (localStorage.getItem('astrotools.view-mode.v1') === 'night') root.dataset.viewMode = 'night';
+              if (localStorage.getItem('astrotools.sidebar.compact') === 'true') root.setAttribute('data-compact-sidebar', '');
+            } catch {}`,
           }}
         />
       </head>
